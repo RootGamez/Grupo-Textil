@@ -6,7 +6,7 @@
  *   - Solo intercepta GET del mismo origen. La API (fa-textil-api.*.workers.dev)
  *     es otro origen, así que ni pasa por aquí.
  *   - Navegaciones (HTML): siempre red; si no hay internet, /offline.html.
- *   - /catalogo/p/* queda fuera: lo resuelve el Worker de Cloudflare (vista
+ *   - /catalogo/p/* y /catalogo/s/* quedan fuera: lo resuelve el Worker de Cloudflare (vista
  *     previa de WhatsApp + redirección) y no debe cachearse.
  *   - Estáticos con hash (/_next/static/) e íconos: cache-first (inmutables).
  *   - Imágenes de /images/: stale-while-revalidate.
@@ -14,7 +14,7 @@
  *
  * Al cambiar la lógica, subir CACHE_VERSION para invalidar lo anterior.
  */
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE = `fa-static-${CACHE_VERSION}`;
 const IMAGE_CACHE = `fa-images-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
@@ -101,7 +101,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/catalogo/p/")) return;
+  if (url.pathname.startsWith("/catalogo/p/") || url.pathname.startsWith("/catalogo/s/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(navigationWithOfflineFallback(request));

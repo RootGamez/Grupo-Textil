@@ -1,12 +1,20 @@
-// Temporal: migrar a @fa/shared cuando el dominio esté listo.
-// Cotización por tramos de cantidad. Todo el dinero va en CÉNTIMOS enteros.
+/**
+ * Cotizador de la landing: envoltorio fino sobre `@fa/shared` (pricing y
+ * whatsapp). Las reglas de escala viven en un solo lugar; aquí solo se adapta
+ * la forma que usan QuoteTeaser, FeaturedProducts y TierRuler.
+ */
+import {
+  buildQuoteMessage as buildSharedQuoteMessage,
+  buildWhatsappUrl,
+  estimateQuote,
+  formatPEN,
+  resolveTier,
+  retailPriceCents,
+  sortTiers,
+  type PriceTier,
+} from "@fa/shared";
 
-export interface PriceTier {
-  /** Cantidad mínima (inclusive) para que aplique este precio. */
-  minQty: number;
-  /** Precio por prenda en céntimos de sol. */
-  unitCents: number;
-}
+export type { PriceTier };
 
 export interface Estimate {
   unitCents: number;
@@ -14,48 +22,37 @@ export interface Estimate {
   savingsCents: number;
 }
 
-const byMinQty = (tiers: readonly PriceTier[]): PriceTier[] =>
-  [...tiers].sort((a, b) => a.minQty - b.minQty);
+const safeQuantity = (qty: number): number => Math.max(1, Math.floor(qty));
 
 /** Índice del tramo (ordenado por cantidad) que aplica a `qty`. */
 export function tierIndexFor(tiers: readonly PriceTier[], qty: number): number {
-  const sorted = byMinQty(tiers);
-  let idx = 0;
-  sorted.forEach((t, i) => {
-    if (qty >= t.minQty) idx = i;
-  });
-  return idx;
+  const tier = resolveTier(tiers, safeQuantity(qty));
+  if (!tier) return 0;
+  return Math.max(0, sortTiers(tiers).findIndex((t) => t.minQty === tier.minQty));
 }
 
 /** Tramo que aplica a `qty`. */
 export function tierFor(tiers: readonly PriceTier[], qty: number): PriceTier {
-  const sorted = byMinQty(tiers);
-  const tier = sorted[tierIndexFor(tiers, qty)];
+  const tier = resolveTier(tiers, safeQuantity(qty)) ?? sortTiers(tiers)[0];
   if (!tier) throw new Error("tierFor: se requiere al menos un tramo");
   return tier;
 }
 
-/** Unitario, total y ahorro frente al precio del primer tramo. */
+/** Unitario, total y ahorro frente al precio por menor. */
 export function estimate(tiers: readonly PriceTier[], qty: number): Estimate {
-  const base = byMinQty(tiers)[0];
-  if (!base) throw new Error("estimate: se requiere al menos un tramo");
-  const safeQty = Math.max(1, Math.floor(qty));
-  const { unitCents } = tierFor(tiers, safeQty);
+  const { unitPriceCents } = tierFor(tiers, qty);
+  const quantity = safeQuantity(qty);
+  const base = retailPriceCents(tiers) ?? unitPriceCents;
   return {
-    unitCents,
-    totalCents: unitCents * safeQty,
-    savingsCents: Math.max(0, (base.unitCents - unitCents) * safeQty),
+    unitCents: unitPriceCents,
+    totalCents: unitPriceCents * quantity,
+    savingsCents: Math.max(0, (base - unitPriceCents) * quantity),
   };
 }
 
-/** 2500 -> "S/ 25"; 2550 -> "S/ 25.50" (formato es-PE). */
+/** 2500 -> "S/ 25"; 2550 -> "S/ 25.50". */
 export function formatSoles(cents: number): string {
-  const hasDecimals = cents % 100 !== 0;
-  const value = (cents / 100).toLocaleString("es-PE", {
-    minimumFractionDigits: hasDecimals ? 2 : 0,
-    maximumFractionDigits: 2,
-  });
-  return `S/ ${value}`;
+  return formatPEN(cents).replace(/\.00$/, "");
 }
 
 export interface QuoteMessageInput {
@@ -65,17 +62,23 @@ export interface QuoteMessageInput {
   totalCents: number;
 }
 
-/** Mensaje de WhatsApp con precio aproximado. */
+const TEASER_TEMPLATE = "Hola F&A, quiero cotizar:";
+
+/** Mensaje de WhatsApp (formato compartido) para una sola prenda. */
 export function buildQuoteMessage(input: QuoteMessageInput): string {
-  return [
-    "Hola F&A, quiero cotizar:",
-    `• ${input.qty} × ${input.productName} a ${formatSoles(input.unitCents)} c/u`,
-    `Precio aproximado total: ${formatSoles(input.totalCents)}`,
-    "¿Me confirman precio final y tiempo de entrega?",
-  ].join("\n");
+  const quote = estimateQuote([
+    {
+      kind: "product",
+      productId: 0,
+      name: input.productName,
+      quantity: safeQuantity(input.qty),
+      tiers: [{ minQty: 1, unitPriceCents: input.unitCents }],
+    },
+  ]);
+  return buildSharedQuoteMessage({ quote }, { messageTemplate: TEASER_TEMPLATE });
 }
 
 /** Enlace wa.me con el texto codificado. */
 export function buildWhatsAppUrl(number: string, message: string): string {
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  return buildWhatsappUrl(number, message);
 }

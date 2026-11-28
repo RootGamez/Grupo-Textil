@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type ButtonVariant = "tejida" | "denim" | "hilo";
+export type ButtonVariant = "tejida" | "blanca" | "denim" | "hilo";
 
 interface BaseProps {
   variant?: ButtonVariant;
@@ -20,6 +20,7 @@ type ButtonProps = BaseProps & {
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   tejida: "btn-tejida relieve",
+  blanca: "btn-blanca relieve",
   denim: "btn-denim tx-denim relieve",
   hilo: "btn-hilo",
 };

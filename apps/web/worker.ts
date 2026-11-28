@@ -1,30 +1,26 @@
-import { formatPrice, type MenuItemDetail } from "@fa/shared";
+import type { ProductDetail, ServiceDetail } from "@fa/shared";
+import { injectHeadMeta, renderHeadMeta, type ShareKind } from "./lib/ogMeta";
 
 /**
- * Worker de Cloudflare (BLUEPRINT: vista previa de producto en WhatsApp). El
- * proyecto en Cloudflare es "Workers con assets estáticos" (Settings → Builds
- * → Deploy command: `npx wrangler deploy`), NO Cloudflare Pages — así que la
- * carpeta `functions/` (convención exclusiva de Pages) no sirve aquí; esto es
- * lo que realmente intercepta requests en este tipo de proyecto.
+ * Worker de Cloudflare: vista previa de producto/servicio en WhatsApp. El
+ * proyecto es "Workers con assets estáticos" (NO Cloudflare Pages), así que la
+ * carpeta `functions/` no sirve; esto es lo que realmente intercepta requests.
  *
- * `wrangler.jsonc` solo invoca este Worker para `/catalogo/p/*`
- * (`run_worker_first`) — todo lo demás lo sirve Cloudflare directo desde
- * `assets` sin pasar por aquí, cero cambio de latencia/costo para el resto
- * del sitio.
+ * `wrangler.jsonc` solo invoca este Worker para `/catalogo/p/*` y
+ * `/catalogo/s/*` (`run_worker_first`); el resto del sitio lo sirve Cloudflare
+ * directo desde `assets`, sin pasar por aquí.
  *
- * El sitio es 100% export estático (`output: "export"`), así que el link que
- * antes se mandaba por WhatsApp — `/catalogo/#item-slug` — es un ancla: el
- * crawler de WhatsApp nunca la ve (los fragmentos nunca viajan al servidor),
- * así que todo producto compartía la misma vista previa genérica de /catalogo (o
- * ninguna). Esta ruta resuelve el ítem contra la API pública en tiempo real y
- * devuelve HTML con Open Graph reales (foto, nombre, precio) — siempre al día
- * con el CMS, sin rebuild. Un visitante real (o el propio crawler, que no
- * ejecuta el redirect) cae aquí un instante; el <head> ya tiene todo lo que
- * necesita el unfurling y el body redirige de inmediato al ítem real dentro
- * de /catalogo.
+ * El sitio es export estático (`output: "export"`): solo existen las páginas
+ * "molde" `/catalogo/p/_/` y `/catalogo/s/_/`. Para `/catalogo/p/{slug}` este
+ * Worker:
+ *   1. consulta la API pública (siempre al día con el CMS, sin rebuild),
+ *   2. toma el HTML del molde y le reemplaza título, descripción y Open Graph
+ *      (foto, nombre, "desde S/ X") por los del ítem,
+ *   3. lo devuelve en la URL real. El crawler de WhatsApp ve el Open Graph y el
+ *      navegador hidrata la página, que lee el slug de la URL y carga el detalle.
  *
- * `lib/whatsapp.ts` arma el `[link]` del mensaje apuntando aquí
- * (`/catalogo/p/{slug}`) en vez de al ancla.
+ * Si la API falla se sirve el molde sin tocar (el cliente muestra su propio
+ * estado de error); si el ítem no existe, el mismo molde con status 404.
  */
 
 interface Fetcher {
@@ -36,114 +32,72 @@ interface Env {
   API_BASE_URL?: string;
 }
 
-// TODO: reemplazar por las URLs reales (*.workers.dev) al desplegar.
+// TODO: reemplazar por la URL real (*.workers.dev) al desplegar.
 const DEFAULT_API_BASE_URL = "https://fa-textil-api.<subdominio>.workers.dev";
-const FALLBACK_IMAGE = "https://fa-textil-web.<subdominio>.workers.dev/images/og-default.jpg";
-const SITE_NAME = "F&A Grupo Textil";
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+const SHARE_ROUTE = /^\/catalogo\/([ps])\/([^/]+)\/?$/;
+const SHELL_SLUG = "_";
+const API_TIMEOUT_MS = 4000;
 
-function priceDescription(item: MenuItemDetail): string {
-  // Varios precios (tallas u opciones): precio "desde".
-  if (item.prices.length > 1 || (item.category.hasSizes && item.prices.length > 0)) {
-    const min = Math.min(...item.prices.map((p) => p.price));
-    return `Desde ${formatPrice(min)} · ${SITE_NAME}`;
-  }
-  if (item.price != null) return `${formatPrice(item.price)} · ${SITE_NAME}`;
-  return SITE_NAME;
-}
+const KIND_BY_SEGMENT: Record<string, ShareKind> = { p: "product", s: "service" };
+const API_PATH_BY_KIND: Record<ShareKind, string> = { product: "products", service: "services" };
 
-/**
- * Opciones de Cloudflare Image Transformations para la vista previa. Las
- * fotos que sube el CMS son el original de la cámara (2–3 MB, a veces PNG) y
- * WhatsApp descarta en silencio cualquier og:image de más de ~600 KB: la
- * vista previa quedaba sin foto. Reducida a 800 px en JPEG queda en ~100 KB.
- * Requiere "Image Transformations" habilitado en la zona del sitio
- * (Cloudflare → Images → Transformations); sin eso /cdn-cgi/image/ da 404.
- */
-const OG_IMAGE_TRANSFORM = "width=800,quality=75,fit=scale-down,format=jpeg";
+type Lookup =
+  | { status: "found"; item: ProductDetail | ServiceDetail }
+  | { status: "missing" }
+  | { status: "unavailable" };
 
-function coverImageUrl(item: MenuItemDetail, apiBaseUrl: string, origin: string): string {
-  const cover = item.media.find((m) => m.type === "image");
-  if (!cover) return FALLBACK_IMAGE;
-  return `${origin}/cdn-cgi/image/${OG_IMAGE_TRANSFORM}/${apiBaseUrl}/api/media/${cover.r2Key}`;
-}
-
-function renderShareHtml(item: MenuItemDetail, origin: string, apiBaseUrl: string): string {
-  const pageUrl = `${origin}/catalogo/p/${item.slug}`;
-  const targetUrl = `${origin}/catalogo/#item-${item.slug}`;
-  const title = escapeHtml(item.nameEs);
-  const description = escapeHtml(priceDescription(item));
-  const image = escapeHtml(coverImageUrl(item, apiBaseUrl, origin));
-
-  return `<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} | ${SITE_NAME}</title>
-<meta property="og:type" content="product">
-<meta property="og:site_name" content="${SITE_NAME}">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${description}">
-<meta property="og:image" content="${image}">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:url" content="${pageUrl}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="${description}">
-<link rel="canonical" href="${pageUrl}">
-<meta http-equiv="refresh" content="0; url=${targetUrl}">
-<script>location.replace(${JSON.stringify(targetUrl)});</script>
-<style>
-  body { margin:0; min-height:100dvh; display:flex; align-items:center; justify-content:center;
-    background:#fdf6e9; font-family:system-ui,sans-serif; color:#00247d; text-align:center; padding:24px; }
-  a { color:#cf142b; font-weight:600; }
-</style>
-</head>
-<body>
-  <p>Abriendo ${title} en el catálogo… si no pasa nada, <a href="${targetUrl}">toca aquí</a>.</p>
-</body>
-</html>`;
-}
-
-async function handleItemShare(slug: string, origin: string, env: Env): Promise<Response> {
-  const apiBaseUrl = (env.API_BASE_URL ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
-
-  let item: MenuItemDetail | undefined;
+async function lookupItem(kind: ShareKind, slug: string, apiBaseUrl: string): Promise<Lookup> {
   try {
-    const res = await fetch(`${apiBaseUrl}/api/menu-items/${encodeURIComponent(slug)}`);
-    if (res.ok) item = await res.json();
+    const res = await fetch(`${apiBaseUrl}/api/public/${API_PATH_BY_KIND[kind]}/${encodeURIComponent(slug)}`, {
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+    });
+    if (res.status === 404) return { status: "missing" };
+    if (!res.ok) return { status: "unavailable" };
+    return { status: "found", item: (await res.json()) as ProductDetail | ServiceDetail };
   } catch {
-    // Falla de red hacia la API: se degrada al mismo fallback que un 404 —
-    // nunca deja al visitante (o al crawler) con un error crudo.
+    // Red caída o timeout: se degrada al molde, nunca un error crudo.
+    return { status: "unavailable" };
   }
+}
 
-  // Ítem inexistente/inactivo o API caída: no hay nada que unfurlear, se
-  // manda directo al catálogo en vez de mostrar una vista previa vacía.
-  if (!item) return Response.redirect(`${origin}/catalogo/`, 302);
+async function handleShare(request: Request, env: Env, kind: ShareKind, slug: string): Promise<Response> {
+  const url = new URL(request.url);
+  const shellPath = `/catalogo/${kind === "product" ? "p" : "s"}/${SHELL_SLUG}/`;
+  const shell = await env.ASSETS.fetch(new Request(new URL(shellPath, url.origin), request));
+  if (!shell.ok) return shell;
 
-  return new Response(renderShareHtml(item, origin, apiBaseUrl), {
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      // Corto a propósito: un cambio de foto/precio en el CMS tarda como
-      // mucho esto en reflejarse en un link ya compartido.
-      "cache-control": "public, max-age=300",
-    },
-  });
+  const apiBaseUrl = (env.API_BASE_URL ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
+  const lookup = await lookupItem(kind, slug, apiBaseUrl);
+
+  const html = await shell.text();
+  const body =
+    lookup.status === "found" ? injectHeadMeta(html, renderHeadMeta(kind, lookup.item, url.origin, apiBaseUrl)) : html;
+
+  const headers = new Headers({ "content-type": "text/html; charset=utf-8" });
+  // Corto a propósito: un cambio de foto/precio en el CMS tarda como mucho esto
+  // en reflejarse en un link ya compartido. Sin caché cuando la API falló.
+  headers.set("cache-control", lookup.status === "unavailable" ? "no-store" : "public, max-age=300");
+  return new Response(body, { status: lookup.status === "missing" ? 404 : 200, headers });
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const match = /^\/catalogo\/p\/([^/]+)\/?$/.exec(url.pathname);
-    if (match) return handleItemShare(decodeURIComponent(match[1]!), url.origin, env);
-    return env.ASSETS.fetch(request);
+    const match = SHARE_ROUTE.exec(url.pathname);
+    const kind = match?.[1] ? KIND_BY_SEGMENT[match[1]] : undefined;
+    const rawSlug = match?.[2];
+    if (!kind || !rawSlug || (request.method !== "GET" && request.method !== "HEAD")) {
+      return env.ASSETS.fetch(request);
+    }
+
+    let slug: string;
+    try {
+      slug = decodeURIComponent(rawSlug);
+    } catch {
+      return env.ASSETS.fetch(request);
+    }
+    if (slug === SHELL_SLUG) return env.ASSETS.fetch(request);
+    return handleShare(request, env, kind, slug);
   },
 };

@@ -3,13 +3,16 @@
  * (BLUEPRINT §2.6): `request<T>()` prefija la base de la API, lanza
  * `ApiError(status, message)` en respuestas no-2xx (leyendo `body.error`),
  * y devuelve `undefined` cuando el body viene vacío (204/205, o 201 sin
- * contenido como `POST /api/events`). El sitio es `output: "export"` (sin
+ * contenido como `POST /api/public/events`). El sitio es `output: "export"` (sin
  * SSR), así que todas las llamadas ocurren client-side en el navegador.
  */
 
 /** Base pública de la API. Fallback razonable a `wrangler dev` local (:8787). */
-export const API_BASE_URL: string =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") || "http://localhost:8787";
+export const API_BASE_URL: string = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "http://localhost:8787"
+).replace(/\/$/, "");
 
 export class ApiError extends Error {
   status: number;
@@ -70,7 +73,8 @@ export const api = {
   patch: <T>(path: string, body?: unknown): Promise<T | undefined> => request<T>(path, { method: "PATCH", body }),
 };
 
-/** URL pública de un archivo de media servido por la API (GET /api/media/:key). */
+/** URL pública de un archivo de media servido por la API (GET /api/media/*). */
 export function mediaUrl(key: string): string {
-  return `${API_BASE_URL}/api/media/${key}`;
+  const encoded = key.split("/").map(encodeURIComponent).join("/");
+  return `${API_BASE_URL}/api/media/${encoded}`;
 }

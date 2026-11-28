@@ -1,6 +1,4 @@
-import { WhatsAppIcon } from "@/components/fabric/icons";
 import { WovenButton } from "@/components/fabric/WovenButton";
-import { siteConfig } from "@/lib/siteConfig";
 
 const TAPE_MARKS = [0, 5, 10, 15, 20, 25, 30] as const;
 
@@ -27,13 +25,12 @@ export function Hero() {
           <br />
           prendas
         </h1>
-        <p className="mb-3 max-w-[32ch] text-base text-[#d5e4f2] md:max-w-[44ch] md:text-lg">
+        <p className="mb-3 max-w-[32ch] text-base text-[#eaf5fd] md:max-w-[44ch] md:text-lg">
           Taller familiar que fabrica, borda y estampa en Pisco. Te cotizamos con el precio por cantidad que te toca.
         </p>
         <div className="md:max-w-[360px]">
-          <WovenButton href={siteConfig.whatsapp.url} external block>
-            <WhatsAppIcon />
-            Cotiza por WhatsApp
+          <WovenButton href="/catalogo/" variant="blanca" block>
+            Arma tu cotización
           </WovenButton>
         </div>
         <div className="cinta" aria-hidden="true">

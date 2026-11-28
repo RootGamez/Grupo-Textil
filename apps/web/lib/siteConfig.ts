@@ -14,7 +14,7 @@ export const siteConfig = {
     "F&A Grupo Textil en Pisco, Ica: ropa, bordado y sublimado personalizados. Calidad, creatividad y compromiso en cada detalle. Cotiza por WhatsApp.",
 
   /** URL pública del sitio (TODO: reemplazar por la URL *.workers.dev real o el dominio definitivo) */
-  url: "https://fa-textil-web.<subdominio>.workers.dev",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://fa-textil-web.workers.dev",
 
   // TODO: teléfono real del negocio
   phone: "+51 000 000 000",
@@ -62,7 +62,7 @@ export const siteConfig = {
     { id: "bordado", title: "Bordado", fabric: "felt", thread: "", light: false, blurb: "Acabados para prendas, uniformes, gorras y accesorios.", items: ["Computarizado", "3D / alto relieve", "Plano y satinado", "Parches bordados", "Personalizado"] },
     { id: "sublimado", title: "Sublimado", fabric: "poly", thread: "", light: false, blurb: "Diseños a color para prendas y artículos compatibles.", items: ["Sublimado total", "Localizado", "Deportivo", "Diseños personalizados", "En poliéster"] },
     { id: "estampado", title: "Estampado", fabric: "canvas", thread: "hilo-navy", light: true, blurb: "Logotipos, nombres e ilustraciones aplicados a tu prenda.", items: ["Serigrafía", "DTF textil", "Vinil textil", "Plastisol", "Alto relieve", "Personalizado"] },
-    { id: "confeccion", title: "Confección deportiva", fabric: "jersey", thread: "hilo-oro", light: false, blurb: "Prendas funcionales para equipos, empresas y grupos.", items: ["Polos deportivos", "Shorts y bermudas", "Pantalones y buzos", "Conjuntos y casacas", "Uniformes deportivos", "Confección a medida"] },
+    { id: "confeccion", title: "Confección deportiva", fabric: "jersey-l", thread: "hilo-navy", light: true, blurb: "Prendas funcionales para equipos, empresas y grupos.", items: ["Polos deportivos", "Shorts y bermudas", "Pantalones y buzos", "Conjuntos y casacas", "Uniformes deportivos", "Confección a medida"] },
   ],
 
   /** Orden orientativo de ligero a pesado (legacy). */

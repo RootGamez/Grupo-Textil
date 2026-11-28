@@ -23,7 +23,7 @@ export function TierRuler({ tiers, activeIndex, label = "Precio por cantidad" }:
         return (
           <div key={tier.minQty} role="listitem" className={active ? "on" : undefined} aria-current={active || undefined}>
             {range} u.
-            <b>{formatSoles(tier.unitCents)}</b>
+            <b>{formatSoles(tier.unitPriceCents)}</b>
           </div>
         );
       })}

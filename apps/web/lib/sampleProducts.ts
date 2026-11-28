@@ -16,9 +16,9 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     name: "Polo jersey 30/1",
     detail: "Tallas S a XXL · 8 colores",
     tiers: [
-      { minQty: 1, unitCents: 2500 },
-      { minQty: 12, unitCents: 2000 },
-      { minQty: 50, unitCents: 1700 },
+      { minQty: 1, unitPriceCents: 2500 },
+      { minQty: 12, unitPriceCents: 2000 },
+      { minQty: 50, unitPriceCents: 1700 },
     ],
   },
   {
@@ -26,9 +26,9 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     name: "Polerón de felpa",
     detail: "Tallas S a XL · bordado incluido en el pedido",
     tiers: [
-      { minQty: 1, unitCents: 5500 },
-      { minQty: 12, unitCents: 4800 },
-      { minQty: 50, unitCents: 4200 },
+      { minQty: 1, unitPriceCents: 5500 },
+      { minQty: 12, unitPriceCents: 4800 },
+      { minQty: 50, unitPriceCents: 4200 },
     ],
   },
   {
@@ -36,9 +36,9 @@ export const SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     name: "Camiseta sublimada",
     detail: "Poliéster · sublimado total o localizado",
     tiers: [
-      { minQty: 1, unitCents: 3500 },
-      { minQty: 12, unitCents: 2800 },
-      { minQty: 50, unitCents: 2400 },
+      { minQty: 1, unitPriceCents: 3500 },
+      { minQty: 12, unitPriceCents: 2800 },
+      { minQty: 50, unitPriceCents: 2400 },
     ],
   },
 ];

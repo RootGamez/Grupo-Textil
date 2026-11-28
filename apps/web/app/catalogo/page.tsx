@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CatalogShell } from "@/components/catalog/CatalogShell";
+import { CatalogView } from "@/components/catalog/CatalogView";
 import { siteConfig } from "@/lib/siteConfig";
 
 const PAGE_DESCRIPTION = `Catálogo de ${siteConfig.fullName}: ropa, bordado y sublimado. Cotiza por WhatsApp.`;
@@ -23,11 +25,10 @@ export const metadata: Metadata = {
   },
 };
 
-// Placeholder: el catálogo se rearma sobre components/menu y lib/menuData en la siguiente ola.
 export default function CatalogoPage() {
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6 text-center">
-      <h1 className="font-display text-3xl tracking-wide text-ink">Catálogo — en construcción</h1>
-    </main>
+    <CatalogShell>
+      <CatalogView />
+    </CatalogShell>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, Caveat } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { QuoteProvider } from "@/lib/quote";
 import { siteConfig } from "@/lib/siteConfig";
 import "./globals.css";
 
@@ -27,7 +28,7 @@ const caveat = Caveat({
 
 // Color de la barra del navegador (= --navy).
 export const viewport: Viewport = {
-  themeColor: "#06325f",
+  themeColor: "#0a6aa8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -101,7 +102,7 @@ export default function RootLayout({
       className={`${barlowCondensed.variable} ${barlow.variable} ${caveat.variable}`}
     >
       <body>
-        {children}
+        <QuoteProvider>{children}</QuoteProvider>
         <ServiceWorkerRegister />
         <script
           type="application/ld+json"

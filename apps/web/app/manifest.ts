@@ -6,8 +6,8 @@ export const dynamic = "force-static";
 
 // Mismos valores que `--color-brand-blue` / `--color-cream` de globals.css:
 // el manifest es JSON puro y no puede leer variables CSS.
-const THEME_COLOR = "#06325f";
-const BACKGROUND_COLOR = "#eef3f8";
+const THEME_COLOR = "#0a6aa8";
+const BACKGROUND_COLOR = "#f2f9fe";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

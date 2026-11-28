@@ -1,14 +1,25 @@
 /**
- * Registro de eventos de analítica del catálogo (BLUEPRINT §2.6, patrón
- * OrderButton de Jaw). Fire-and-forget: nunca bloquea ni rompe la UI si la
- * API no responde — es telemetría, no una operación crítica del negocio.
+ * Eventos de analítica del catálogo (POST /public/events). Fire-and-forget.
+ * Una vista por ítem y sesión de pestaña, para no inflar el conteo al recargar.
  */
-import { api } from "@/lib/api";
+import { trackEvent } from "@/lib/catalogApi";
 
-export function trackOrderClick(itemId: number): void {
-  api.post("/events", { itemId, type: "order_click" }).catch(() => {
-    // Silencioso a propósito: perder un evento de analítica no debe
-    // interrumpir el flujo de pedido del usuario (el link de WhatsApp
-    // ya se abrió independientemente de esta llamada).
-  });
+type Target = { productId: number } | { serviceId: number };
+
+const viewedKey = (target: Target): string =>
+  "productId" in target ? `fa-view-p-${target.productId}` : `fa-view-s-${target.serviceId}`;
+
+export function trackView(target: Target): void {
+  try {
+    const key = viewedKey(target);
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // Sin sessionStorage (modo privado): se registra igual.
+  }
+  trackEvent({ ...target, type: "view" });
+}
+
+export function trackQuoteClick(target: Target): void {
+  trackEvent({ ...target, type: "quote_click" });
 }

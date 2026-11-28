@@ -16,6 +16,6 @@
     // latencia/costo para el resto del sitio (regla "Selective Worker-First
     // Routing" de Cloudflare). Sin esto, run_worker_first queda en `false`
     // por default y el Worker nunca se invoca aunque `main` ya esté.
-    "run_worker_first": ["/catalogo/p/*"]
+    "run_worker_first": ["/catalogo/p/*", "/catalogo/s/*"]
   }
 }
