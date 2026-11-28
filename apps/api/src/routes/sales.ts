@@ -1,192 +1,109 @@
 import { Hono, type Context } from 'hono';
-import {
-  DEFAULT_PAYMENT_METHOD,
-  createSaleSchema,
-  isValidLocalDate,
-  localDayRangeUtc,
-  toCents,
-  voidSaleSchema,
-  type CreateSaleInput,
-  type PaginatedResult,
-  type PendingWebOrder,
-  type Sale,
-} from '@fa/shared';
+import { createSaleSchema, summarizeLines, voidSchema, type PaginatedResult, type Sale } from '@fa/shared';
 import type { AppEnv } from '../env';
-import { mapOrder, type OrderRow, type SaleRow } from '../db/rows';
+import { mapSale, type SaleRow } from '../db/opsRows';
 import { badRequest, conflict, forbidden, notFound } from '../lib/http-error';
-import { assertPaymentMethodActive } from '../lib/payment-method-check';
-import { parseBody } from '../lib/validate';
 import { parsePagination, requireIdParam } from '../lib/params';
+import { optionalIdQuery, parseOptionalDays, utcDayConditions } from '../lib/period';
+import { requirePaymentMethod } from '../lib/payment-method-check';
+import { parseBody } from '../lib/validate';
 import { insertSale } from '../lib/sale-create';
-import { linesFromOrder, priceCartLines, sumLines, type SaleLine } from '../lib/sale-pricing';
-import { findOpenSession, findSaleRow, findSaleRowByUuid, hydrateSales } from '../lib/sale-queries';
-import { refreshClosedSessionSnapshot } from '../lib/session-refresh';
-import { CASH_METHOD_KEY } from '../lib/session-summary';
-import { orderItemsByOrder } from './orders';
-import { requireAuth, requireRole } from '../middleware/auth';
+import { priceLines } from '../lib/sale-pricing';
+import { findSaleRow, findSaleRowByUuid, loadSaleDetail, snapshotCustomer } from '../lib/sale-queries';
+import { saleVoidMovementsStatement } from '../lib/sale-statements';
+import {
+  assertLocationInScope,
+  findOpenSession,
+  resolveLocationId,
+  sellerLocationId,
+} from '../lib/session-access';
+import { requireAuth } from '../middleware/auth';
 
-/** Ventas del POS: owner/admin/cashier operan; el alcance del cajero se limita a la caja abierta. */
+/** Ventas del POS: un seller opera en SU puesto; owner/admin en cualquiera. */
 export const saleRoutes = new Hono<AppEnv>();
-saleRoutes.use('*', requireAuth, requireRole('owner', 'admin', 'cashier'));
-
-/** Ventana de "Cobrar pedido web": evita que pedidos confirmados antes del POS inunden la lista. */
-const PENDING_WEB_ORDERS_DAYS = 7;
-const PENDING_WEB_ORDERS_LIMIT = 100;
-
-/** Solo el efectivo lleva "recibido" (≥ total) para calcular el vuelto; no se acepta en otros métodos. */
-export function resolveCashReceived(
-  body: Pick<CreateSaleInput, 'cashReceivedCents'>,
-  paymentMethod: string,
-  totalCents: number,
-): number | null {
-  if (body.cashReceivedCents === undefined) return null;
-  if (paymentMethod !== CASH_METHOD_KEY) {
-    throw badRequest('cashReceivedCents solo aplica al pagar en efectivo');
-  }
-  if (body.cashReceivedCents < totalCents) {
-    throw badRequest('El efectivo recibido no alcanza para cubrir el total');
-  }
-  return body.cashReceivedCents;
-}
-
-async function linesForSale(db: D1Database, body: CreateSaleInput): Promise<SaleLine[]> {
-  if (body.orderId !== undefined) return linesFromOrder(db, body.orderId);
-  return priceCartLines(db, body.items ?? []);
-}
+saleRoutes.use('*', requireAuth);
 
 async function respondWithSale(c: Context<AppEnv>, row: SaleRow, status: 200 | 201): Promise<Response> {
-  const [sale] = await hydrateSales(c.env.DB, [row]);
-  return c.json(sale as Sale, status);
+  return c.json(await loadSaleDetail(c.env.DB, row), status);
 }
 
 saleRoutes.post('/', async (c) => {
   const body = await parseBody(c, createSaleSchema);
-  const user = c.get('user');
   const db = c.env.DB;
-  // Los descuentos son decisión del dueño/admin: el cajero no puede rebajar el total.
-  if (body.discountCents > 0 && user.role === 'cashier') throw forbidden('El cajero no puede aplicar descuentos');
+  const user = c.get('user');
+  const scope = await sellerLocationId(db, user);
 
-  // Idempotencia (D13): el reintento de un POST ya guardado devuelve la misma venta.
+  // Idempotencia: el reintento de un POST ya guardado devuelve la misma venta (200).
   const existing = await findSaleRowByUuid(db, body.clientUuid);
   if (existing) {
-    if (user.role === 'cashier' && existing.created_by !== user.id) throw forbidden();
+    assertLocationInScope(scope, existing.location_id);
     return respondWithSale(c, existing, 200);
   }
 
-  const session = await findOpenSession(db);
+  const locationId = await resolveLocationId(db, user, body.locationId);
+  const session = await findOpenSession(db, locationId);
   if (!session) throw conflict('Abre la caja antes de registrar ventas');
-  // D15: sin método elegido se registra Yape.
-  const paymentMethod = body.paymentMethod ?? DEFAULT_PAYMENT_METHOD;
-  await assertPaymentMethodActive(db, paymentMethod);
 
-  const lines = await linesForSale(db, body);
-  const subtotalCents = sumLines(lines);
-  if (body.discountCents > subtotalCents) throw badRequest('El descuento no puede superar el subtotal');
-  const cashReceivedCents = resolveCashReceived(body, paymentMethod, subtotalCents - body.discountCents);
+  const method = await requirePaymentMethod(db, body.paymentMethod);
+  const lines = await priceLines(db, body.lines);
+  const totals = summarizeLines(lines);
+  const cashReceived = body.cashReceivedCents ?? null;
+  if (cashReceived !== null && !method.isCash) throw badRequest('cashReceivedCents solo aplica al pagar en efectivo');
+  if (cashReceived !== null && cashReceived < totals.totalCents) {
+    throw badRequest('El efectivo recibido no alcanza para cubrir el total');
+  }
+  const customer = await snapshotCustomer(db, body.customerId, body.customerName, body.customerDocument);
 
   const result = await insertSale(db, {
-    sessionId: session.id,
-    createdBy: user.id,
-    paymentMethod,
-    discountCents: body.discountCents,
-    cashReceivedCents,
-    orderId: body.orderId ?? null,
     clientUuid: body.clientUuid,
+    sessionId: session.id,
+    userId: user.id,
+    paymentMethod: method.key,
+    cashReceivedCents: cashReceived,
+    ...customer,
+    note: body.note,
     lines,
+    totals,
   });
   if (result === 'session_closed') throw conflict('La caja se cerró, abre una nueva para vender');
 
   const saved = await findSaleRowByUuid(db, body.clientUuid);
-  return respondWithSale(c, saved as SaleRow, result === 'created' ? 201 : 200);
+  return respondWithSale(c, saved!, result === 'created' ? 201 : 200);
 });
 
-saleRoutes.get('/pending-web-orders', async (c) => {
-  const { results } = await c.env.DB.prepare(
-    `SELECT o.*, cu.name AS customer_name, cu.phone AS customer_phone
-       FROM orders o LEFT JOIN customers cu ON cu.id = o.customer_id
-      WHERE o.status = 'confirmed' AND o.source = 'storefront'
-        AND o.confirmed_at >= datetime('now', ?)
-        AND NOT EXISTS (SELECT 1 FROM sales s WHERE s.order_id = o.id)
-      ORDER BY o.confirmed_at ASC, o.id ASC LIMIT ?`,
-  )
-    .bind(`-${PENDING_WEB_ORDERS_DAYS} days`, PENDING_WEB_ORDERS_LIMIT)
-    .all<OrderRow>();
-  const itemsByOrder = await orderItemsByOrder(c.env.DB, results.map((r) => r.id));
-  const body: PendingWebOrder[] = results.map((row) => {
-    const items = itemsByOrder.get(row.id) ?? [];
-    const totalCents = items.reduce((sum, item) => sum + toCents(item.unitPrice) * item.quantity, 0);
-    return { ...mapOrder(row), items, totalCents };
-  });
-  return c.json(body);
-});
+async function saleFilters(c: Context<AppEnv>, scope: number | null): Promise<{ where: string; params: Array<string | number> }> {
+  const requested = optionalIdQuery(c, 'locationId');
+  if (scope !== null && requested !== undefined) assertLocationInScope(scope, requested);
+  const locationId = scope ?? requested;
+  const sessionId = optionalIdQuery(c, 'sessionId');
+  const days = utcDayConditions('s.created_at', parseOptionalDays(c));
 
-interface SaleFilters {
-  where: string;
-  params: Array<string | number>;
-}
-
-function dateFilter(value: string | undefined, name: 'from' | 'to'): string | undefined {
-  if (value === undefined) return undefined;
-  if (!isValidLocalDate(value)) throw badRequest(`${name} inválido (formato esperado: YYYY-MM-DD)`);
-  return value;
-}
-
-/** Filtros del listado. El cajero queda fijado a la caja abierta (no ve historial ni otros días). */
-async function buildSaleFilters(c: Context<AppEnv>): Promise<SaleFilters | null> {
-  const sessionParam = c.req.query('session_id');
-  const from = dateFilter(c.req.query('from'), 'from');
-  const to = dateFilter(c.req.query('to'), 'to');
-  if (from && to && from > to) throw badRequest('from no puede ser posterior a to');
-  const sessionId = sessionParam === undefined ? undefined : Number(sessionParam);
-  if (sessionId !== undefined && (!Number.isInteger(sessionId) || sessionId <= 0)) {
-    throw badRequest('session_id inválido');
+  const conditions = [...days.conditions];
+  const params: Array<string | number> = [...days.params];
+  if (locationId !== undefined) {
+    conditions.push('s.location_id = ?');
+    params.push(locationId);
   }
-
-  let effectiveSession = sessionId;
-  if (c.get('user').role === 'cashier') {
-    if (from || to) throw forbidden('El cajero solo ve las ventas de la caja abierta');
-    const open = await findOpenSession(c.env.DB);
-    if (sessionId !== undefined && sessionId !== open?.id) {
-      throw forbidden('El cajero solo ve las ventas de la caja abierta');
-    }
-    if (!open) return null;
-    effectiveSession = open.id;
-  }
-
-  const conditions: string[] = [];
-  const params: Array<string | number> = [];
-  if (effectiveSession !== undefined) {
+  if (sessionId !== undefined) {
     conditions.push('s.session_id = ?');
-    params.push(effectiveSession);
+    params.push(sessionId);
   }
-  if (from) {
-    conditions.push('s.created_at >= ?');
-    params.push(localDayRangeUtc(from).fromUtc);
-  }
-  if (to) {
-    conditions.push('s.created_at < ?');
-    params.push(localDayRangeUtc(to).toUtc);
-  }
-  return { where: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', params };
+  return { where: conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '', params };
 }
 
 saleRoutes.get('/', async (c) => {
+  const db = c.env.DB;
   const { page, pageSize } = parsePagination(c);
-  const filters = await buildSaleFilters(c);
-  if (!filters) return c.json({ items: [], page, pageSize, total: 0 } satisfies PaginatedResult<Sale>);
-
+  const { where, params } = await saleFilters(c, await sellerLocationId(db, c.get('user')));
   const [count, { results }] = await Promise.all([
-    c.env.DB.prepare(`SELECT COUNT(*) AS total FROM sales s ${filters.where}`)
-      .bind(...filters.params)
-      .first<{ total: number }>(),
-    c.env.DB.prepare(
-      `SELECT s.* FROM sales s ${filters.where} ORDER BY s.created_at DESC, s.id DESC LIMIT ? OFFSET ?`,
-    )
-      .bind(...filters.params, pageSize, (page - 1) * pageSize)
+    db.prepare(`SELECT COUNT(*) AS total FROM sales s ${where}`).bind(...params).first<{ total: number }>(),
+    db
+      .prepare(`SELECT s.* FROM sales s ${where} ORDER BY s.created_at DESC, s.id DESC LIMIT ? OFFSET ?`)
+      .bind(...params, pageSize, (page - 1) * pageSize)
       .all<SaleRow>(),
   ]);
   const body: PaginatedResult<Sale> = {
-    items: await hydrateSales(c.env.DB, results),
+    items: results.map(mapSale),
     page,
     pageSize,
     total: count?.total ?? 0,
@@ -194,46 +111,48 @@ saleRoutes.get('/', async (c) => {
   return c.json(body);
 });
 
-/** `true` si la venta pertenece a la caja abierta (único alcance del cajero). */
-async function isInOpenSession(db: D1Database, row: SaleRow): Promise<boolean> {
-  const open = await findOpenSession(db);
-  return open?.id === row.session_id;
+async function loadSaleInScope(db: D1Database, id: number, scope: number | null): Promise<SaleRow> {
+  const row = await findSaleRow(db, id);
+  if (!row) throw notFound('Venta no encontrada');
+  assertLocationInScope(scope, row.location_id);
+  return row;
 }
 
 saleRoutes.get('/:id', async (c) => {
-  const row = await findSaleRow(c.env.DB, requireIdParam(c));
-  if (!row) throw notFound('Venta no encontrada');
-  if (c.get('user').role === 'cashier' && !(await isInOpenSession(c.env.DB, row))) throw forbidden();
+  const db = c.env.DB;
+  const row = await loadSaleInScope(db, requireIdParam(c), await sellerLocationId(db, c.get('user')));
   return respondWithSale(c, row, 200);
 });
 
 /**
- * Anular (D4): con motivo, nunca borra. Owner siempre; admin/cajero solo
- * mientras la caja de esa venta siga abierta (la regla vive en el UPDATE: sin
- * ventana de carrera con el cierre). Libera `order_id` para poder volver a
- * cobrar el pedido web con otro método.
+ * Anular: con motivo, nunca borra. Un seller solo anula ventas de la caja
+ * ABIERTA de su puesto; un admin, cualquiera (el snapshot de una caja cerrada
+ * no cambia). La regla vive en el UPDATE (sin carrera con el cierre) y el
+ * movimiento `sale_void` va en el mismo batch.
  */
 saleRoutes.post('/:id/void', async (c) => {
   const id = requireIdParam(c);
-  const body = await parseBody(c, voidSaleSchema);
+  const body = await parseBody(c, voidSchema);
+  const db = c.env.DB;
   const user = c.get('user');
-
-  const voided = await c.env.DB.prepare(
-    `UPDATE sales SET voided_at = datetime('now'), voided_by = ?1, void_reason = ?2, order_id = NULL
-      WHERE id = ?3 AND voided_at IS NULL
-        AND (?4 = 1 OR EXISTS (SELECT 1 FROM cash_sessions cs WHERE cs.id = sales.session_id AND cs.closed_at IS NULL))
-    RETURNING *`,
-  )
-    .bind(user.id, body.reason, id, user.role === 'owner' ? 1 : 0)
-    .first<SaleRow>();
-  if (voided) {
-    // Solo el owner llega acá con una caja cerrada: el snapshot debe reflejar la corrección.
-    await refreshClosedSessionSnapshot(c.env.DB, voided.session_id);
-    return respondWithSale(c, voided, 200);
-  }
-
-  const current = await findSaleRow(c.env.DB, id);
-  if (!current) throw notFound('Venta no encontrada');
+  const scope = await sellerLocationId(db, user);
+  const current = await loadSaleInScope(db, id, scope);
   if (current.voided_at) throw conflict('La venta ya está anulada');
-  throw forbidden('Solo el dueño puede anular ventas de una caja cerrada');
+
+  const [update] = await db.batch([
+    db
+      .prepare(
+        `UPDATE sales SET voided_at = datetime('now'), voided_by = ?1, void_reason = ?2
+          WHERE id = ?3 AND voided_at IS NULL
+            AND (?4 = 1 OR EXISTS (SELECT 1 FROM cash_sessions cs WHERE cs.id = sales.session_id AND cs.closed_at IS NULL))`,
+      )
+      .bind(user.id, body.reason, id, scope === null ? 1 : 0),
+    saleVoidMovementsStatement(db, id, user.id),
+  ]);
+  const after = (await findSaleRow(db, id))!;
+  if (update!.meta.changes === 0) {
+    if (after.voided_at) throw conflict('La venta ya está anulada');
+    throw forbidden('Solo puedes anular ventas de tu caja abierta');
+  }
+  return respondWithSale(c, after, 200);
 });

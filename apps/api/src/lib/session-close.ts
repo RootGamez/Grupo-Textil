@@ -1,12 +1,12 @@
-import type { CashSessionRow } from '../db/rows';
+import type { CashSessionRow } from '../db/opsRows';
 import { conflict } from './http-error';
 import { buildCloseSnapshot, expectedForSnapshot } from './session-snapshot';
-import { computeSessionSummary } from './session-summary';
+import { computeSessionSummary, SESSION_FINGERPRINT_SQL, sessionFingerprint } from './session-summary';
 
 const MAX_CLOSE_ATTEMPTS = 3;
 
 export interface CloseInput {
-  /** `null` = cierre sin cuadrar (D15): no se guarda esperado ni contado. */
+  /** `null` = cierre sin cuadrar: no se guarda esperado ni contado. */
   countedCashCents: number | null;
   notes: string;
   closedBy: number;
@@ -18,11 +18,10 @@ function nowSqliteUtc(): string {
 }
 
 /**
- * Cierra la caja guardando el snapshot. El UPDATE solo aplica si lo recién
- * calculado (nº de ventas, anuladas y gastos de caja) sigue siendo cierto y
- * la sesión sigue abierta; si alguien vendió/anuló/gastó entre el cálculo y
- * el UPDATE, se recalcula (hasta 3 veces). Así el snapshot nunca queda
- * desfasado respecto de las ventas reales y el cierre es atómico.
+ * Cierra la caja guardando el snapshot. El UPDATE solo aplica si la huella de
+ * ventas/abonos/gastos sigue igual a la usada en el resumen; si cambió entre
+ * medio se recalcula (hasta 3 veces). El cierre es atómico y el snapshot nunca
+ * queda desfasado.
  */
 export async function closeCashSession(
   db: D1Database,
@@ -31,37 +30,35 @@ export async function closeCashSession(
 ): Promise<CashSessionRow> {
   const notes = [session.notes, input.notes].filter((part) => part.length > 0).join(' — ');
   for (let attempt = 0; attempt < MAX_CLOSE_ATTEMPTS; attempt += 1) {
+    const fingerprint = await sessionFingerprint(db, session.id);
     const summary = await computeSessionSummary(db, session);
     const closedAt = nowSqliteUtc();
     const snapshot = buildCloseSnapshot(summary, closedAt, input.countedCashCents);
     const closed = await db
       .prepare(
         `UPDATE cash_sessions
-            SET closed_at = ?1, closed_by = ?2, counted_cash_cents = ?3, expected_cash_cents = ?4,
-                notes = ?5, close_snapshot_json = ?6
-          WHERE id = ?7 AND closed_at IS NULL
-            AND (SELECT COUNT(*) FROM sales WHERE session_id = ?7) = ?8
-            AND (SELECT COUNT(*) FROM sales WHERE session_id = ?7 AND voided_at IS NOT NULL) = ?9
-            AND (SELECT COALESCE(SUM(amount_cents), 0) FROM expenses
-                  WHERE session_id = ?7 AND paid_from_register = 1 AND deleted_at IS NULL) = ?10
+            SET closed_at = ?2, closed_by = ?3, counted_cash_cents = ?4, expected_cash_cents = ?5,
+                notes = ?6, close_snapshot_json = ?7
+          WHERE id = ?1 AND closed_at IS NULL AND ${SESSION_FINGERPRINT_SQL} = ?8
         RETURNING *`,
       )
       .bind(
+        session.id,
         closedAt,
         input.closedBy,
         input.countedCashCents,
         expectedForSnapshot(snapshot),
         notes,
         JSON.stringify(snapshot),
-        session.id,
-        summary.salesCount + summary.voidedCount,
-        summary.voidedCount,
-        summary.cashExpensesCents,
+        fingerprint,
       )
       .first<CashSessionRow>();
     if (closed) return closed;
 
-    const current = await db.prepare('SELECT closed_at FROM cash_sessions WHERE id = ?').bind(session.id).first<{ closed_at: string | null }>();
+    const current = await db
+      .prepare('SELECT closed_at FROM cash_sessions WHERE id = ?')
+      .bind(session.id)
+      .first<{ closed_at: string | null }>();
     if (current?.closed_at) throw conflict('La caja ya está cerrada');
   }
   throw conflict('La caja cambió mientras se cerraba, intenta de nuevo');

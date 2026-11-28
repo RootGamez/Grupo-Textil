@@ -1,509 +1,205 @@
 import { env } from 'cloudflare:workers';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CashSessionDetail, PaginatedResult, PendingWebOrder, Sale } from '@fa/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { formatReceiptNumber, type PaginatedResult, type Sale, type SaleDetail } from '@fa/shared';
 import {
   api,
-  createConfirmedOrder,
-  createUser,
+  createProduct,
+  createService,
+  createWorld,
+  movementsOf,
   openCash,
-  resetPos,
-  seedMenu,
-  type MenuFixture,
-  type TestUser,
-} from '../../test/pos-fixtures';
-
-type SaleBody = {
-  clientUuid?: string;
-  items?: Array<{ itemId: number; sizeId?: number; quantity: number }>;
-  paymentMethod?: string;
-  discountCents?: number;
-  cashReceivedCents?: number;
-  orderId?: number;
-};
+  stockOf,
+  type TestProduct,
+  type TestService,
+  type World,
+} from '../../test/ops/fixtures';
 
 describe('routes/sales', () => {
-  let owner: TestUser;
-  let admin: TestUser;
-  let cashier: TestUser;
-  let cashier2: TestUser;
-  let menu: MenuFixture;
+  let w: World;
+  let polo: TestProduct;
+  let service: TestService;
 
   beforeAll(async () => {
-    owner = await createUser('sales-owner@test.local', 'owner');
-    admin = await createUser('sales-admin@test.local', 'admin');
-    cashier = await createUser('sales-cashier@test.local', 'cashier');
-    cashier2 = await createUser('sales-cashier2@test.local', 'cashier');
-    menu = await seedMenu();
+    w = await createWorld();
+    polo = await createProduct([['M', 'Blanco'], ['L', 'Blanco']]); // 1→25.00, 12→20.00
+    service = await createService(); // 1→10.00, 50→8.00
+    await openCash(w.seller.token);
   });
 
-  beforeEach(resetPos);
-
-  const postSale = (token: string | undefined, body: SaleBody) =>
-    api<Sale & { error?: string }>('/sales', {
+  const post = (token: string | undefined, body: Record<string, unknown>) =>
+    api<SaleDetail & { error?: string }>('/sales', {
       token,
       method: 'POST',
       body: { clientUuid: crypto.randomUUID(), paymentMethod: 'efectivo', ...body },
     });
-
-  describe('POST / (crear)', () => {
-    it('rechaza sin token (401)', async () => {
-      expect((await postSale(undefined, { items: [{ itemId: menu.gaseosa, quantity: 1 }] })).status).toBe(401);
-    });
-
-    it('rechaza vender sin caja abierta (409)', async () => {
-      const res = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      expect(res.status).toBe(409);
-    });
-
-    it('recalcula precios server-side e ignora los que manda el cliente', async () => {
-      await openCash(cashier.token);
-      const res = await api<Sale>('/sales', {
-        token: cashier.token,
-        method: 'POST',
-        body: {
-          clientUuid: crypto.randomUUID(),
-          paymentMethod: 'yape',
-          totalCents: 1,
-          unitPriceCents: 1,
-          items: [
-            { itemId: menu.pizza, sizeId: menu.sizeGrande, quantity: 2, unitPriceCents: 1 },
-            { itemId: menu.gaseosa, quantity: 3 },
-          ],
-        },
-      });
-      expect(res.status).toBe(201);
-      expect(res.body.subtotalCents).toBe(6_000 + 1_650);
-      expect(res.body.totalCents).toBe(7_650);
-      expect(res.body.paymentMethod).toBe('yape');
-      expect(res.body.createdBy).toBe(cashier.id);
-      expect(res.body.items).toHaveLength(2);
-      const pizza = res.body.items.find((i) => i.itemId === menu.pizza)!;
-      expect(pizza).toMatchObject({ unitPriceCents: 3_000, quantity: 2, lineTotalCents: 6_000, sizeLabel: 'Grande' });
-    });
-
-    it('usa el override de precio del ítem sobre el de la categoría', async () => {
-      await env.DB.prepare('INSERT INTO item_prices (item_id, size_id, price) VALUES (?, ?, 27.9)')
-        .bind(menu.pizza, menu.sizeMediana)
-        .run();
-      await openCash(cashier.token);
-      const res = await postSale(cashier.token, { items: [{ itemId: menu.pizza, sizeId: menu.sizeMediana, quantity: 1 }] });
-      expect(res.body.items[0]!.unitPriceCents).toBe(2_790);
-      await env.DB.prepare('DELETE FROM item_prices').run();
-    });
-
-    it('numera correlativamente por sesión', async () => {
-      const first = await openCash(cashier.token);
-      const a = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      const b = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      expect([a.body.number, b.body.number]).toEqual([1, 2]);
-      expect(a.body.sessionId).toBe(first);
-      await api(`/cash-sessions/${first}/close`, { token: cashier.token, method: 'POST', body: { reconcile: true, countedCashCents: 0 } });
-      await openCash(cashier.token);
-      const c = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      expect(c.body.number).toBe(1);
-    });
-
-    it('es idempotente por clientUuid: el reintento devuelve la misma venta (200) sin duplicar', async () => {
-      await openCash(cashier.token);
-      const body = { clientUuid: crypto.randomUUID(), items: [{ itemId: menu.gaseosa, quantity: 2 }] };
-      const first = await postSale(cashier.token, body);
-      const retry = await postSale(cashier.token, body);
-      expect(first.status).toBe(201);
-      expect(retry.status).toBe(200);
-      expect(retry.body.id).toBe(first.body.id);
-      expect(retry.body.items).toHaveLength(1);
-      const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM sales').first<{ n: number }>();
-      expect(count!.n).toBe(1);
-    });
-
-    it('el reintento sigue siendo idempotente aunque la caja ya se haya cerrado', async () => {
-      const id = await openCash(cashier.token);
-      const body = { clientUuid: crypto.randomUUID(), items: [{ itemId: menu.gaseosa, quantity: 1 }] };
-      const first = await postSale(cashier.token, body);
-      await api(`/cash-sessions/${id}/close`, { token: cashier.token, method: 'POST', body: { reconcile: true, countedCashCents: 0 } });
-      const retry = await postSale(cashier.token, body);
-      expect(retry.status).toBe(200);
-      expect(retry.body.id).toBe(first.body.id);
-      const lines = await env.DB.prepare('SELECT COUNT(*) AS n FROM sale_items').first<{ n: number }>();
-      expect(lines!.n).toBe(1);
-    });
-
-    it('dos peticiones concurrentes con el mismo clientUuid crean una sola venta', async () => {
-      await openCash(cashier.token);
-      const body = { clientUuid: crypto.randomUUID(), items: [{ itemId: menu.gaseosa, quantity: 1 }] };
-      const [a, b] = await Promise.all([postSale(cashier.token, body), postSale(cashier.token, body)]);
-      expect([a.status, b.status].sort()).toEqual([200, 201]);
-      expect(a.body.id).toBe(b.body.id);
-      const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM sales').first<{ n: number }>();
-      expect(count!.n).toBe(1);
-    });
-
-    it('ventas concurrentes distintas reciben números distintos', async () => {
-      await openCash(cashier.token);
-      const results = await Promise.all(
-        Array.from({ length: 4 }, () => postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] })),
-      );
-      expect(results.every((r) => r.status === 201)).toBe(true);
-      expect(results.map((r) => r.body.number).sort()).toEqual([1, 2, 3, 4]);
-    });
-
-    it('rechaza ítems inactivos, solo-web, inexistentes o sin sizeId (400)', async () => {
-      await openCash(cashier.token);
-      const invalid: SaleBody[] = [
-        { items: [{ itemId: menu.pizzaInactive, sizeId: menu.sizeGrande, quantity: 1 }] },
-        { items: [{ itemId: menu.pizzaWebOnly, sizeId: menu.sizeGrande, quantity: 1 }] },
-        { items: [{ itemId: 99_999, quantity: 1 }] },
-        { items: [{ itemId: menu.pizza, quantity: 1 }] },
-        { items: [{ itemId: menu.gaseosa, sizeId: menu.sizeGrande, quantity: 1 }] },
-        { items: [{ itemId: menu.gaseosa, quantity: 0 }] },
-        { items: [] },
-      ];
-      for (const body of invalid) {
-        expect((await postSale(cashier.token, body)).status, JSON.stringify(body)).toBe(400);
-      }
-    });
-
-    it('permite ítems solo-POS', async () => {
-      await openCash(cashier.token);
-      const res = await postSale(cashier.token, { items: [{ itemId: menu.gaseosaPosOnly, quantity: 2 }] });
-      expect(res.status).toBe(201);
-      expect(res.body.totalCents).toBe(600);
-    });
-
-    it('valida el método de pago contra payment_methods (400)', async () => {
-      await openCash(cashier.token);
-      const items = [{ itemId: menu.gaseosa, quantity: 1 }];
-      expect((await postSale(cashier.token, { items, paymentMethod: 'bitcoin' })).status).toBe(400);
-      await env.DB.prepare("UPDATE payment_methods SET is_active = 0 WHERE key = 'plin'").run();
-      expect((await postSale(cashier.token, { items, paymentMethod: 'plin' })).status).toBe(400);
-      await env.DB.prepare("UPDATE payment_methods SET is_active = 1 WHERE key = 'plin'").run();
-    });
-
-    it('efectivo: guarda lo recibido y calcula vuelto; rechaza recibido menor al total', async () => {
-      await openCash(cashier.token);
-      const items = [{ itemId: menu.gaseosa, quantity: 2 }]; // 11.00
-      const ok = await postSale(cashier.token, { items, cashReceivedCents: 2_000 });
-      expect(ok.status).toBe(201);
-      expect(ok.body.cashReceivedCents).toBe(2_000);
-      expect(ok.body.changeCents).toBe(900);
-      expect((await postSale(cashier.token, { items, cashReceivedCents: 1_099 })).status).toBe(400);
-    });
-
-    it('cashReceivedCents solo aplica a efectivo (400 en otros métodos)', async () => {
-      await openCash(cashier.token);
-      const res = await postSale(cashier.token, {
-        items: [{ itemId: menu.gaseosa, quantity: 1 }],
-        paymentMethod: 'yape',
-        cashReceivedCents: 1_000,
-      });
-      expect(res.status).toBe(400);
-    });
-
-    it('aplica descuento a nivel venta (owner/admin) y rechaza uno mayor al subtotal (400)', async () => {
-      await openCash(admin.token);
-      const items = [{ itemId: menu.gaseosa, quantity: 2 }]; // 11.00
-      const ok = await postSale(admin.token, { items, discountCents: 100 });
-      expect(ok.body).toMatchObject({ subtotalCents: 1_100, discountCents: 100, totalCents: 1_000 });
-      expect((await postSale(admin.token, { items, discountCents: 1_101 })).status).toBe(400);
-    });
-
-    it('el cajero no puede aplicar descuentos (403) pero sí vender sin descuento', async () => {
-      await openCash(cashier.token);
-      const items = [{ itemId: menu.gaseosa, quantity: 2 }];
-      expect((await postSale(cashier.token, { items, discountCents: 100 })).status).toBe(403);
-      expect((await postSale(cashier.token, { items, discountCents: 0 })).status).toBe(201);
-      const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM sales').first<{ n: number }>();
-      expect(count!.n).toBe(1);
-    });
-
-    it('el admin y el owner también pueden vender', async () => {
-      await openCash(owner.token);
-      for (const staff of [admin, owner]) {
-        expect((await postSale(staff.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] })).status).toBe(201);
-      }
-    });
+  const productLine = (index: number, quantity: number, unitPriceCents?: number) => ({
+    kind: 'product',
+    variantId: polo.variantIds[index],
+    quantity,
+    ...(unitPriceCents === undefined ? {} : { unitPriceCents }),
   });
 
-  describe('POST / sin paymentMethod (D15: por defecto Yape)', () => {
-    const postWithoutMethod = (body: Omit<SaleBody, 'paymentMethod'>) =>
-      api<Sale & { error?: string }>('/sales', {
-        token: cashier.token,
-        method: 'POST',
-        body: { clientUuid: crypto.randomUUID(), ...body },
-      });
-
-    it('guarda yape cuando no se manda método', async () => {
-      await openCash(cashier.token);
-      const res = await postWithoutMethod({ items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      expect(res.status).toBe(201);
-      expect(res.body.paymentMethod).toBe('yape');
-      expect(res.body.cashReceivedCents).toBeNull();
-      expect(res.body.changeCents).toBeNull();
-    });
-
-    it('rechaza cashReceivedCents sin método: el default no es efectivo (400)', async () => {
-      await openCash(cashier.token);
-      const res = await postWithoutMethod({ items: [{ itemId: menu.gaseosa, quantity: 1 }], cashReceivedCents: 1_000 });
-      expect(res.status).toBe(400);
-    });
-
-    it('si Yape está desactivado, la venta sin método se rechaza (400)', async () => {
-      await openCash(cashier.token);
-      await env.DB.prepare("UPDATE payment_methods SET is_active = 0 WHERE key = 'yape'").run();
-      const res = await postWithoutMethod({ items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      await env.DB.prepare("UPDATE payment_methods SET is_active = 1 WHERE key = 'yape'").run();
-      expect(res.status).toBe(400);
-    });
-
-    it('cobrar un pedido web sin método también queda en yape', async () => {
-      await openCash(cashier.token);
-      const orderId = await createConfirmedOrder(menu.pizza, 28.9, 1);
-      const res = await postWithoutMethod({ orderId });
-      expect(res.status).toBe(201);
-      expect(res.body.paymentMethod).toBe('yape');
-    });
-
-    it('con efectivo explícito sigue calculando el vuelto', async () => {
-      await openCash(cashier.token);
-      const res = await postSale(cashier.token, {
-        items: [{ itemId: menu.gaseosa, quantity: 2 }],
-        paymentMethod: 'efectivo',
-        cashReceivedCents: 2_000,
-      });
-      expect(res.status).toBe(201);
-      expect(res.body.changeCents).toBe(900);
-    });
+  it('rechaza sin token (401) y sin caja abierta (409 "Abre la caja")', async () => {
+    expect((await post(undefined, { lines: [productLine(0, 1)] })).status).toBe(401);
+    const sinCaja = await post(w.sellerOther.token, { lines: [productLine(0, 1)] });
+    expect(sinCaja.status).toBe(409);
+    expect(sinCaja.body.error).toMatch(/Abre la caja/);
   });
 
-  describe('POST / con orderId (cobrar pedido web)', () => {
-    it('toma ítems y total del pedido, enlaza la venta y no deja cobrarlo dos veces', async () => {
-      await openCash(cashier.token);
-      const orderId = await createConfirmedOrder(menu.pizza, 28.9, 2); // 57.80
-      const res = await postSale(cashier.token, { orderId, paymentMethod: 'yape' });
-      expect(res.status).toBe(201);
-      expect(res.body.orderId).toBe(orderId);
-      expect(res.body.totalCents).toBe(5_780);
-      expect(res.body.items[0]).toMatchObject({ unitPriceCents: 2_890, quantity: 2, sizeLabel: 'Grande' });
-
-      const again = await postSale(cashier.token, { orderId, paymentMethod: 'efectivo' });
-      expect(again.status).toBe(409);
-    });
-
-    it('rechaza pedidos pendientes o inexistentes (409/404)', async () => {
-      await openCash(cashier.token);
-      const pending = await createConfirmedOrder(menu.pizza, 10, 1, 'pending');
-      expect((await postSale(cashier.token, { orderId: pending })).status).toBe(409);
-      expect((await postSale(cashier.token, { orderId: 99_999 })).status).toBe(404);
-    });
-
-    it('con orderId ignora los items del cliente: manda el pedido', async () => {
-      await openCash(cashier.token);
-      const confirmed = await createConfirmedOrder(menu.pizza, 10, 1);
-      const res = await postSale(cashier.token, { orderId: confirmed, items: [{ itemId: menu.gaseosa, quantity: 9 }] });
-      expect(res.status).toBe(201);
-      expect(res.body.totalCents).toBe(1_000);
-      expect(res.body.items).toHaveLength(1);
-    });
-
-    it('anular la venta libera el pedido para volver a cobrarlo', async () => {
-      await openCash(cashier.token);
-      const orderId = await createConfirmedOrder(menu.pizza, 20, 1);
-      const sale = await postSale(cashier.token, { orderId, paymentMethod: 'efectivo' });
-      await api(`/sales/${sale.body.id}/void`, { token: cashier.token, method: 'POST', body: { reason: 'Método equivocado' } });
-      expect((await postSale(cashier.token, { orderId, paymentMethod: 'yape' })).status).toBe(201);
-    });
+  it('recalcula la lista con la escala por cantidad TOTAL del producto (6 M + 6 L = precio de 12)', async () => {
+    const res = await post(w.seller.token, { lines: [productLine(0, 6), productLine(1, 6)] });
+    expect(res.status).toBe(201);
+    expect(res.body.items.map((i) => i.listUnitPriceCents)).toEqual([2_000, 2_000]);
+    expect(res.body).toMatchObject({ listTotalCents: 24_000, totalCents: 24_000, discountCents: 0, locationId: w.loc.id });
   });
 
-  describe('GET /pending-web-orders', () => {
-    it('lista pedidos confirmados sin cobrar, con total en céntimos', async () => {
-      await openCash(cashier.token);
-      const toCharge = await createConfirmedOrder(menu.pizza, 25, 2);
-      const charged = await createConfirmedOrder(menu.pizza, 10, 1);
-      await createConfirmedOrder(menu.pizza, 10, 1, 'pending');
-      await postSale(cashier.token, { orderId: charged });
+  it('regateo: guarda el precio real por línea y mide el descuento; el correlativo avanza por puesto', async () => {
+    const first = await post(w.seller.token, { lines: [productLine(0, 2, 2_200)], cashReceivedCents: 5_000 });
+    expect(first.body.items[0]).toMatchObject({ listUnitPriceCents: 2_500, unitPriceCents: 2_200, lineTotalCents: 4_400 });
+    expect(first.body).toMatchObject({ listTotalCents: 5_000, totalCents: 4_400, discountCents: 600, changeCents: 600 });
 
-      const res = await api<PendingWebOrder[]>('/sales/pending-web-orders', { token: cashier.token });
-      expect(res.status).toBe(200);
-      const ids = res.body.map((o) => o.id);
-      expect(ids).toContain(toCharge);
-      expect(ids).not.toContain(charged);
-      expect(res.body.every((o) => o.status === 'confirmed')).toBe(true);
-      expect(res.body.find((o) => o.id === toCharge)).toMatchObject({ totalCents: 5_000 });
-      expect(res.body.find((o) => o.id === toCharge)!.items).toHaveLength(1);
-    });
-
-    it('exige autenticación (401)', async () => {
-      expect((await api('/sales/pending-web-orders')).status).toBe(401);
-    });
+    const second = await post(w.seller.token, { lines: [productLine(0, 1)] });
+    const seq = (n: string) => Number(n.split('-')[1]);
+    expect(seq(second.body.receiptNumber)).toBe(seq(first.body.receiptNumber) + 1);
+    expect(first.body.receiptNumber).toBe(formatReceiptNumber(w.loc.series, seq(first.body.receiptNumber)));
+    expect(first.body.location).toMatchObject({ id: w.loc.id, receiptSeries: w.loc.series });
+    expect(first.body.sellerName).toBe('Test seller');
   });
 
-  describe('POST /:id/void', () => {
-    it('exige motivo (400)', async () => {
-      await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      for (const reason of ['', '   ', undefined]) {
-        const res = await api(`/sales/${sale.body.id}/void`, { token: cashier.token, method: 'POST', body: { reason } });
-        expect(res.status).toBe(400);
-      }
-    });
-
-    it('anula con motivo y deja trazabilidad; no se puede anular dos veces (409)', async () => {
-      await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      const res = await api<Sale>(`/sales/${sale.body.id}/void`, {
-        token: cashier.token,
-        method: 'POST',
-        body: { reason: 'Cliente se arrepintió' },
-      });
-      expect(res.status).toBe(200);
-      expect(res.body.voidedAt).not.toBeNull();
-      expect(res.body.voidedBy).toBe(cashier.id);
-      expect(res.body.voidReason).toBe('Cliente se arrepintió');
-      const again = await api(`/sales/${sale.body.id}/void`, { token: cashier.token, method: 'POST', body: { reason: 'otra vez' } });
-      expect(again.status).toBe(409);
-    });
-
-    it('cajero y admin no anulan ventas de una sesión cerrada (403); el owner sí', async () => {
-      const id = await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      await api(`/cash-sessions/${id}/close`, { token: cashier.token, method: 'POST', body: { reconcile: true, countedCashCents: 0 } });
-      for (const staff of [cashier, admin]) {
-        const res = await api(`/sales/${sale.body.id}/void`, { token: staff.token, method: 'POST', body: { reason: 'tarde' } });
-        expect(res.status).toBe(403);
-      }
-      const ok = await api(`/sales/${sale.body.id}/void`, { token: owner.token, method: 'POST', body: { reason: 'Corrección contable' } });
-      expect(ok.status).toBe(200);
-    });
-
-    it('anular una venta de una sesión cerrada recalcula el snapshot y el esperado, sin tocar lo contado', async () => {
-      const id = await openCash(cashier.token, 10_000);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 2 }] }); // 11.00 efectivo
-      await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }], paymentMethod: 'yape' }); // 5.50 yape
-      await api(`/cash-sessions/${id}/close`, { token: cashier.token, method: 'POST', body: { reconcile: true, countedCashCents: 11_100 } });
-
-      const before = await api<CashSessionDetail>(`/cash-sessions/${id}`, { token: owner.token });
-      expect(before.body.expectedCashCents).toBe(11_100);
-      expect(before.body.closeSnapshot).toMatchObject({ salesCount: 2, voidedCount: 0, totalSalesCents: 1_650 });
-
-      const res = await api(`/sales/${sale.body.id}/void`, { token: owner.token, method: 'POST', body: { reason: 'Corrección contable' } });
-      expect(res.status).toBe(200);
-
-      const after = await api<CashSessionDetail>(`/cash-sessions/${id}`, { token: owner.token });
-      expect(after.body.expectedCashCents).toBe(10_000);
-      expect(after.body.countedCashCents).toBe(11_100);
-      expect(after.body.closeSnapshot).toMatchObject({
-        salesCount: 1,
-        voidedCount: 1,
-        totalSalesCents: 550,
-        expectedCashCents: 10_000,
-        countedCashCents: 11_100,
-        differenceCents: 1_100,
-        closedAt: before.body.closedAt,
-      });
-    });
-
-    it('anular en una caja cerrada sin cuadrar mantiene reconciled=false y no calcula diferencia', async () => {
-      const id = await openCash(cashier.token, 10_000);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 2 }] });
-      await api(`/cash-sessions/${id}/close`, { token: cashier.token, method: 'POST', body: {} });
-
-      const res = await api(`/sales/${sale.body.id}/void`, { token: owner.token, method: 'POST', body: { reason: 'Corrección contable' } });
-      expect(res.status).toBe(200);
-
-      const after = await api<CashSessionDetail>(`/cash-sessions/${id}`, { token: owner.token });
-      expect(after.body.expectedCashCents).toBeNull();
-      expect(after.body.countedCashCents).toBeNull();
-      expect(after.body.closeSnapshot).toMatchObject({ reconciled: false, salesCount: 0, voidedCount: 1, totalSalesCents: 0 });
-      for (const key of ['expectedCashCents', 'countedCashCents', 'differenceCents']) {
-        expect(after.body.closeSnapshot).not.toHaveProperty(key);
-      }
-    });
-
-    it('anular en una sesión abierta no toca ningún snapshot', async () => {
-      const id = await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      await api(`/sales/${sale.body.id}/void`, { token: owner.token, method: 'POST', body: { reason: 'Prueba' } });
-      const row = await env.DB.prepare('SELECT close_snapshot_json, expected_cash_cents FROM cash_sessions WHERE id = ?')
-        .bind(id)
-        .first<{ close_snapshot_json: string | null; expected_cash_cents: number | null }>();
-      expect(row).toEqual({ close_snapshot_json: null, expected_cash_cents: null });
-    });
-
-    it('el admin puede anular mientras la caja siga abierta', async () => {
-      await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      const res = await api(`/sales/${sale.body.id}/void`, { token: admin.token, method: 'POST', body: { reason: 'Duplicada' } });
-      expect(res.status).toBe(200);
-    });
-
-    it('404 si no existe', async () => {
-      const res = await api('/sales/99999/void', { token: owner.token, method: 'POST', body: { reason: 'x' } });
-      expect(res.status).toBe(404);
-    });
+  it('cobrar por encima de lista da descuento negativo', async () => {
+    const res = await post(w.seller.token, { lines: [productLine(0, 1, 3_000)] });
+    expect(res.body.discountCents).toBe(-500);
   });
 
-  describe('GET / y GET /:id', () => {
-    it('lista paginada con filtro por sesión e incluye anuladas', async () => {
-      const first = await openCash(cashier.token);
-      const a = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 2 }] });
-      await api(`/sales/${a.body.id}/void`, { token: cashier.token, method: 'POST', body: { reason: 'Prueba' } });
-      await api(`/cash-sessions/${first}/close`, { token: cashier.token, method: 'POST', body: { reconcile: true, countedCashCents: 0 } });
-      const second = await openCash(cashier.token);
-      await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 3 }] });
-
-      const all = await api<PaginatedResult<Sale>>('/sales', { token: owner.token });
-      expect(all.body.total).toBe(3);
-      const firstOnly = await api<PaginatedResult<Sale>>(`/sales?session_id=${first}`, { token: admin.token });
-      expect(firstOnly.body.total).toBe(2);
-      expect(firstOnly.body.items.some((s) => s.voidedAt !== null)).toBe(true);
-      expect(firstOnly.body.items.every((s) => s.items.length === 1)).toBe(true);
-      const page = await api<PaginatedResult<Sale>>(`/sales?session_id=${second}&pageSize=1&page=1`, { token: owner.token });
-      expect(page.body).toMatchObject({ total: 1, pageSize: 1 });
+  it('servicios: valida opciones, suma recargos y no exige stock; línea libre lista = real', async () => {
+    const bad = await post(w.seller.token, { lines: [{ kind: 'service', serviceId: service.serviceId, optionIds: [], quantity: 1 }] });
+    expect(bad.status).toBe(400);
+    const ok = await post(w.seller.token, {
+      lines: [
+        { kind: 'service', serviceId: service.serviceId, optionIds: [service.optionIds.grande], quantity: 2 },
+        { kind: 'custom', description: 'Arreglo de dobladillo', quantity: 1, unitPriceCents: 700 },
+      ],
     });
+    expect(ok.status).toBe(201);
+    expect(ok.body.items[0]).toMatchObject({ lineKind: 'service', listUnitPriceCents: 1_150, lineTotalCents: 2_300 });
+    expect(ok.body.items[0]!.options).toHaveLength(1);
+    expect(ok.body.items[1]).toMatchObject({ lineKind: 'custom', listUnitPriceCents: 700, unitPriceCents: 700 });
+    expect(ok.body.totalCents).toBe(3_000);
+  });
 
-    it('filtra por fecha local de Lima (UTC-5)', async () => {
-      await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      // 2026-03-10 02:30 UTC = 2026-03-09 21:30 en Lima.
-      await env.DB.prepare("UPDATE sales SET created_at = '2026-03-10 02:30:00' WHERE id = ?").bind(sale.body.id).run();
-
-      const lima9 = await api<PaginatedResult<Sale>>('/sales?from=2026-03-09&to=2026-03-09', { token: owner.token });
-      expect(lima9.body.total).toBe(1);
-      const lima10 = await api<PaginatedResult<Sale>>('/sales?from=2026-03-10&to=2026-03-10', { token: owner.token });
-      expect(lima10.body.total).toBe(0);
+  it('movimientos de stock: una venta descuenta, permite stock negativo, y anular lo devuelve', async () => {
+    const world = await createWorld();
+    const p = await createProduct();
+    await openCash(world.seller.token);
+    const sale = await api<SaleDetail>('/sales', {
+      token: world.seller.token,
+      method: 'POST',
+      body: { clientUuid: crypto.randomUUID(), lines: [{ kind: 'product', variantId: p.variantIds[0], quantity: 3 }] },
     });
+    expect(sale.status).toBe(201);
+    expect(await stockOf(p.variantIds[0]!, world.loc.id)).toBe(-3);
 
-    it('rechaza fechas o session_id inválidos (400)', async () => {
-      for (const qs of ['from=ayer', 'to=2026-02-30', 'session_id=abc', 'from=2026-03-10&to=2026-03-01']) {
-        expect((await api(`/sales?${qs}`, { token: owner.token })).status, qs).toBe(400);
-      }
+    const voided = await api<SaleDetail>(`/sales/${sale.body.id}/void`, {
+      token: world.seller.token,
+      method: 'POST',
+      body: { reason: 'cliente se arrepintió' },
     });
+    expect(voided.status).toBe(200);
+    expect(voided.body).toMatchObject({ voidReason: 'cliente se arrepintió', voidedBy: world.seller.id });
+    expect(await stockOf(p.variantIds[0]!, world.loc.id)).toBe(0);
+    expect((await movementsOf(p.variantIds[0]!, world.loc.id)).map((m) => m.type)).toEqual(['sale', 'sale_void']);
 
-    it('el cajero solo ve las ventas de la caja abierta', async () => {
-      const first = await openCash(cashier.token);
-      const old = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      await api(`/cash-sessions/${first}/close`, { token: cashier.token, method: 'POST', body: { reconcile: true, countedCashCents: 0 } });
-      const second = await openCash(cashier2.token);
-      const current = await postSale(cashier2.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
+    const again = await api(`/sales/${sale.body.id}/void`, { token: world.seller.token, method: 'POST', body: { reason: 'otra vez' } });
+    expect(again.status).toBe(409);
+    expect(await stockOf(p.variantIds[0]!, world.loc.id)).toBe(0);
+  });
 
-      const list = await api<PaginatedResult<Sale>>('/sales', { token: cashier.token });
-      expect(list.body.items.map((s) => s.id)).toEqual([current.body.id]);
-      expect((await api(`/sales?session_id=${first}`, { token: cashier.token })).status).toBe(403);
-      expect((await api('/sales?from=2026-01-01', { token: cashier.token })).status).toBe(403);
-      expect((await api(`/sales?session_id=${second}`, { token: cashier.token })).status).toBe(200);
-      expect((await api(`/sales/${old.body.id}`, { token: cashier.token })).status).toBe(403);
-      expect((await api(`/sales/${current.body.id}`, { token: cashier.token })).status).toBe(200);
+  it('idempotencia: repetir el clientUuid devuelve 200 con la misma venta, sin duplicar stock', async () => {
+    const clientUuid = crypto.randomUUID();
+    const p = await createProduct();
+    const body = { clientUuid, lines: [{ kind: 'product', variantId: p.variantIds[0], quantity: 1 }] };
+    const first = await api<SaleDetail>('/sales', { token: w.seller.token, method: 'POST', body });
+    const retry = await api<SaleDetail>('/sales', { token: w.seller.token, method: 'POST', body });
+    expect(first.status).toBe(201);
+    expect(retry.status).toBe(200);
+    expect(retry.body.id).toBe(first.body.id);
+    expect(await stockOf(p.variantIds[0]!, w.loc.id)).toBe(-1);
+    // otro puesto no puede leer la venta ajena por reintento
+    const spy = await api('/sales', { token: w.sellerOther.token, method: 'POST', body });
+    expect(spy.status).toBe(403);
+  });
+
+  it('efectivo recibido: solo en métodos de efectivo y debe cubrir el total (400)', async () => {
+    const short = await post(w.seller.token, { lines: [productLine(0, 1)], cashReceivedCents: 100 });
+    expect(short.status).toBe(400);
+    const wrongMethod = await post(w.seller.token, { lines: [productLine(0, 1)], paymentMethod: 'yape', cashReceivedCents: 5_000 });
+    expect(wrongMethod.status).toBe(400);
+    const unknown = await post(w.seller.token, { lines: [productLine(0, 1)], paymentMethod: 'bitcoin' });
+    expect(unknown.status).toBe(400);
+  });
+
+  it('variantes repetidas o inexistentes: 400', async () => {
+    expect((await post(w.seller.token, { lines: [productLine(0, 1), productLine(0, 2)] })).status).toBe(400);
+    expect((await post(w.seller.token, { lines: [{ kind: 'product', variantId: 999_999, quantity: 1 }] })).status).toBe(400);
+  });
+
+  it('ítem sin escalas: exige el precio real', async () => {
+    const free = await createProduct([['', '']], []);
+    const missing = await post(w.seller.token, { lines: [{ kind: 'product', variantId: free.variantIds[0], quantity: 1 }] });
+    expect(missing.status).toBe(400);
+    const priced = await post(w.seller.token, { lines: [{ kind: 'product', variantId: free.variantIds[0], quantity: 1, unitPriceCents: 900 }] });
+    expect(priced.body).toMatchObject({ listTotalCents: 900, totalCents: 900 });
+  });
+
+  it('GET: el seller solo ve las de su puesto; el admin filtra por puesto y rango; detalle ajeno 403', async () => {
+    const mine = await api<PaginatedResult<Sale>>('/sales', { token: w.seller.token });
+    expect(mine.body.total).toBeGreaterThan(0);
+    expect(mine.body.items.every((s) => s.locationId === w.loc.id)).toBe(true);
+    expect((await api(`/sales?locationId=${w.other.id}`, { token: w.seller.token })).status).toBe(403);
+
+    const admin = await api<PaginatedResult<Sale>>(`/sales?locationId=${w.loc.id}`, { token: w.admin.token });
+    expect(admin.body.total).toBe(mine.body.total);
+    const future = await api<PaginatedResult<Sale>>(`/sales?locationId=${w.loc.id}&from=2999-01-01`, { token: w.admin.token });
+    expect(future.body.total).toBe(0);
+
+    const id = mine.body.items[0]!.id;
+    expect((await api(`/sales/${id}`, { token: w.seller.token })).status).toBe(200);
+    expect((await api(`/sales/${id}`, { token: w.sellerOther.token })).status).toBe(403);
+    expect((await api('/sales/999999', { token: w.admin.token })).status).toBe(404);
+  });
+
+  it('anular: el seller solo ventas de su caja abierta; el admin también de cajas cerradas (snapshot intacto)', async () => {
+    const world = await createWorld();
+    const p = await createProduct();
+    const sessionId = await openCash(world.seller.token);
+    const sale = await api<SaleDetail>('/sales', {
+      token: world.seller.token,
+      method: 'POST',
+      body: { clientUuid: crypto.randomUUID(), lines: [{ kind: 'product', variantId: p.variantIds[0], quantity: 1 }] },
     });
+    // otro puesto no puede anular
+    const foreign = await api(`/sales/${sale.body.id}/void`, { token: world.sellerOther.token, method: 'POST', body: { reason: 'x' } });
+    expect(foreign.status).toBe(403);
+    // motivo obligatorio
+    expect((await api(`/sales/${sale.body.id}/void`, { token: world.seller.token, method: 'POST', body: {} })).status).toBe(400);
 
-    it('detalle por id con sus líneas y 404 si no existe', async () => {
-      await openCash(cashier.token);
-      const sale = await postSale(cashier.token, { items: [{ itemId: menu.gaseosa, quantity: 1 }] });
-      const res = await api<Sale>(`/sales/${sale.body.id}`, { token: owner.token });
-      expect(res.status).toBe(200);
-      expect(res.body.items).toHaveLength(1);
-      expect((await api('/sales/99999', { token: owner.token })).status).toBe(404);
-      expect((await api('/sales/abc', { token: owner.token })).status).toBe(400);
-    });
+    await api(`/cash-sessions/${sessionId}/close`, { token: world.seller.token, method: 'POST', body: { reconcile: true, countedCashCents: 12_500 } });
+    const late = await api(`/sales/${sale.body.id}/void`, { token: world.seller.token, method: 'POST', body: { reason: 'tarde' } });
+    expect(late.status).toBe(403);
+    const byAdmin = await api(`/sales/${sale.body.id}/void`, { token: world.admin.token, method: 'POST', body: { reason: 'corrección' } });
+    expect(byAdmin.status).toBe(200);
+    const row = await env.DB.prepare('SELECT close_snapshot_json AS s FROM cash_sessions WHERE id = ?').bind(sessionId).first<{ s: string }>();
+    expect(JSON.parse(row!.s)).toMatchObject({ salesCount: 1, salesTotalCents: 2_500 });
+  });
+
+  it('el admin vende indicando locationId; sin él, 400', async () => {
+    const world = await createWorld();
+    const p = await createProduct();
+    await openCash(world.seller.token);
+    const line = [{ kind: 'product', variantId: p.variantIds[0], quantity: 1 }];
+    expect((await post(world.admin.token, { lines: line })).status).toBe(400);
+    const ok = await post(world.admin.token, { lines: line, locationId: world.loc.id });
+    expect(ok.status).toBe(201);
+    expect(ok.body.createdBy).toBe(world.admin.id);
   });
 });

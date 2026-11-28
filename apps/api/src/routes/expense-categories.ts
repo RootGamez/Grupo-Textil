@@ -6,7 +6,7 @@ import {
   type ExpenseCategoryNode,
 } from '@fa/shared';
 import type { AppEnv } from '../env';
-import { mapExpenseCategory, type ExpenseCategoryRow } from '../db/rows';
+import { mapExpenseCategory, type ExpenseCategoryRow } from '../db/opsRows';
 import { badRequest, conflict, notFound } from '../lib/http-error';
 import { requireIdParam } from '../lib/params';
 import { parseBody } from '../lib/validate';

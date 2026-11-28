@@ -1,64 +1,77 @@
-import type { Sale } from '@fa/shared';
+import type { SaleDetail } from '@fa/shared';
 import {
   mapSale,
   mapSaleItem,
-  type CashSessionRow,
   type SaleItemRow,
   type SaleRow,
-} from '../db/rows';
+} from '../db/opsRows';
+import { badRequest } from './http-error';
 
-/** Caja abierta actual (a lo sumo una: índice único parcial en la DB). */
-export async function findOpenSession(db: D1Database): Promise<CashSessionRow | null> {
-  return db.prepare('SELECT * FROM cash_sessions WHERE closed_at IS NULL LIMIT 1').first<CashSessionRow>();
-}
+export const findSaleRow = (db: D1Database, id: number): Promise<SaleRow | null> =>
+  db.prepare('SELECT * FROM sales WHERE id = ?').bind(id).first<SaleRow>();
 
-/** D1 admite como máximo 100 variables enlazadas (`?`) por consulta. */
-export const D1_MAX_BOUND_VARIABLES = 100;
-/**
- * Ids por `IN (?, ...)` en la hidratación: 90, con margen bajo el tope de D1.
- * Una página normal (`PAGE_SIZE_MAX` = 100 como máximo, ver params.ts) cabe en
- * 2 consultas hasta 90 ventas y en 4 con 91-100; nunca se supera el tope de D1.
- */
-export const HYDRATE_CHUNK_SIZE = 90;
+export const findSaleRowByUuid = (db: D1Database, clientUuid: string): Promise<SaleRow | null> =>
+  db.prepare('SELECT * FROM sales WHERE client_uuid = ?').bind(clientUuid).first<SaleRow>();
 
-/** Parte la lista en lotes de a lo sumo `size` elementos (sin mutar la original). */
-export function chunkIds(ids: readonly number[], size: number = HYDRATE_CHUNK_SIZE): number[][] {
-  const chunks: number[][] = [];
-  for (let start = 0; start < ids.length; start += size) chunks.push(ids.slice(start, start + size));
-  return chunks;
-}
-
-/** Líneas de un lote de ventas (a lo sumo `HYDRATE_CHUNK_SIZE` ids), ordenadas por id. */
-async function loadItemChunk(db: D1Database, saleIds: readonly number[]): Promise<SaleItemRow[]> {
-  const { results } = await db
-    .prepare(`SELECT * FROM sale_items WHERE sale_id IN (${saleIds.map(() => '?').join(',')}) ORDER BY id ASC`)
-    .bind(...saleIds)
-    .all<SaleItemRow>();
-  return results;
-}
-
-async function loadItemsBySale(db: D1Database, saleIds: readonly number[]): Promise<Map<number, SaleItemRow[]>> {
-  const chunks = await Promise.all(chunkIds(saleIds).map((ids) => loadItemChunk(db, ids)));
-  const bySale = new Map<number, SaleItemRow[]>();
-  for (const item of chunks.flat()) bySale.set(item.sale_id, [...(bySale.get(item.sale_id) ?? []), item]);
-  return bySale;
+export interface CustomerSnapshot {
+  customerId: number | null;
+  customerName: string;
+  customerDocument: string;
 }
 
 /**
- * Anti-N+1: carga las líneas de varias ventas (un SELECT por
- * lote de `HYDRATE_CHUNK_SIZE` ids) y arma los DTO.
+ * Cliente de la venta: si hay `customerId` debe existir; el nombre/documento
+ * escritos a mano mandan, y si faltan se copia el snapshot del cliente.
  */
-export async function hydrateSales(db: D1Database, rows: readonly SaleRow[]): Promise<Sale[]> {
-  if (rows.length === 0) return [];
-  const saleIds = rows.map((row) => row.id);
-  const itemsBySale = await loadItemsBySale(db, saleIds);
-  return rows.map((row) => mapSale(row, (itemsBySale.get(row.id) ?? []).map(mapSaleItem)));
+export async function snapshotCustomer(
+  db: D1Database,
+  customerId: number | undefined,
+  name: string,
+  document: string,
+): Promise<CustomerSnapshot> {
+  if (customerId === undefined) return { customerId: null, customerName: name, customerDocument: document };
+  const customer = await db
+    .prepare('SELECT name, document_number FROM customers WHERE id = ?')
+    .bind(customerId)
+    .first<{ name: string; document_number: string }>();
+  if (!customer) throw badRequest('El cliente no existe');
+  return {
+    customerId,
+    customerName: name || customer.name,
+    customerDocument: document || customer.document_number,
+  };
 }
 
-export async function findSaleRow(db: D1Database, id: number): Promise<SaleRow | null> {
-  return db.prepare('SELECT * FROM sales WHERE id = ?').bind(id).first<SaleRow>();
+interface SaleContextRow {
+  location_name: string;
+  receipt_series: string;
+  seller_name: string | null;
 }
 
-export async function findSaleRowByUuid(db: D1Database, clientUuid: string): Promise<SaleRow | null> {
-  return db.prepare('SELECT * FROM sales WHERE client_uuid = ?').bind(clientUuid).first<SaleRow>();
+/** `SaleDetail` para la nota de venta: líneas, puesto, vendedor, descuento y vuelto. */
+export async function loadSaleDetail(db: D1Database, row: SaleRow): Promise<SaleDetail> {
+  const [items, context] = await Promise.all([
+    db.prepare('SELECT * FROM sale_items WHERE sale_id = ? ORDER BY id').bind(row.id).all<SaleItemRow>(),
+    db
+      .prepare(
+        `SELECT l.name AS location_name, l.receipt_series AS receipt_series, u.name AS seller_name
+           FROM locations l LEFT JOIN users u ON u.id = ?
+          WHERE l.id = ?`,
+      )
+      .bind(row.created_by, row.location_id)
+      .first<SaleContextRow>(),
+  ]);
+  const sale = mapSale(row);
+  return {
+    ...sale,
+    items: items.results.map(mapSaleItem),
+    location: {
+      id: row.location_id,
+      name: context?.location_name ?? '',
+      receiptSeries: context?.receipt_series ?? row.receipt_series,
+    },
+    sellerName: context?.seller_name ?? null,
+    discountCents: row.list_total_cents - row.total_cents,
+    changeCents: row.cash_received_cents === null ? null : row.cash_received_cents - row.total_cents,
+  };
 }

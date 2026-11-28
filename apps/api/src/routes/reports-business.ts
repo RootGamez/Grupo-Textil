@@ -1,55 +1,61 @@
 import { Hono } from 'hono';
-import { comparisonRange } from '@fa/shared';
-import type {
-  ExpensesByCategoryReport,
-  ReportSummary,
-  SalesByHourRow,
-  SalesByPaymentRow,
-  SalesByWeekdayRow,
-  SalesDistributionReport,
-  TimeseriesReport,
-  TopCategoriesReport,
-  TopCategoryRow,
-  TopProductRow,
-  TopProductsReport,
+import {
+  autoGranularity,
+  comparisonRange,
+  discountPercent,
+  todayLocal,
+  type DiscountBySellerRow,
+  type ExpensesByCategoryReport,
+  type LocationReportRow,
+  type NegativeStockRow,
+  type ReceivablesReport,
+  type ReportSummary,
+  type SalesByHourRow,
+  type SalesByPaymentRow,
+  type TimeseriesReport,
+  type TopProductRow,
+  type TopProductsReport,
 } from '@fa/shared';
 import type { AppEnv } from '../env';
-import { requireAuth, requireRole } from '../middleware/auth';
+import { requireRole } from '../middleware/auth';
 import { badRequest } from '../lib/http-error';
+import { optionalIdQuery } from '../lib/period';
 import {
   bucketTimeseries,
   fillHours,
-  fillWeekdays,
   groupCategories,
   toDeltas,
   toPeriodTotals,
   type CategoryAmountRow,
   type DayAmountRow,
   type KeyedCountRow,
-  type SalesTotalsRow,
+  type TotalsRow,
 } from '../lib/report-aggregate';
 import {
+  byLocationStatement,
+  byPaymentStatement,
+  discountsBySellerStatement,
   expensesByCategoryStatement,
   expensesByDayStatement,
-  expensesTotalStatement,
-  HOUR_KEY,
   incomeByDayStatement,
-  salesByKeyStatement,
-  salesByPaymentStatement,
-  salesTotalsStatement,
-  summaryIncomeStatement,
-  topCategoriesStatement,
+  negativeStockStatement,
+  receivablesStatement,
+  salesByHourStatement,
   topProductsStatement,
-  WEEKDAY_KEY,
+  totalsStatement,
 } from '../lib/report-queries';
-import { parseGranularity, parseReportRange } from '../lib/report-range';
+import { parseGranularityOr, parseReportQuery } from '../lib/report-range';
 
-/** Reportes del dashboard general (Plan Parte 3, F9). Solo owner/admin; el cajero recibe 403. */
+/**
+ * Reportes del dashboard (solo owner/admin). Se montan bajo `reportRoutes`, que
+ * ya exige sesión; acá se exige el rol. Todos aceptan `from`, `to` y `locationId`.
+ */
 export const businessReportRoutes = new Hono<AppEnv>();
-businessReportRoutes.use('*', requireAuth, requireRole('owner', 'admin'));
+businessReportRoutes.use('*', requireRole('owner', 'admin'));
 
 const TOP_LIMIT_DEFAULT = 10;
 const TOP_LIMIT_MAX = 50;
+const EMPTY_TOTALS: TotalsRow = { salesCount: 0, salesCents: 0, discountCents: 0, orderPaymentsCents: 0, expensesCents: 0 };
 
 function parseLimit(raw: string | undefined): number {
   if (raw === undefined || raw === '') return TOP_LIMIT_DEFAULT;
@@ -60,120 +66,99 @@ function parseLimit(raw: string | undefined): number {
   return limit;
 }
 
-const firstRow = <T>(result: D1Result | undefined, fallback: T): T => (result?.results[0] as T | undefined) ?? fallback;
 const rowsOf = <T>(result: D1Result | undefined): T[] => (result?.results ?? []) as T[];
-const totalOf = (result: D1Result | undefined): number => firstRow<{ total: number }>(result, { total: 0 }).total;
-
-const EMPTY_SALES: SalesTotalsRow = { incomeCents: 0, ticketIncomeCents: 0, tickets: 0, summaryIncomeCents: 0 };
 
 businessReportRoutes.get('/summary', async (c) => {
-  const range = parseReportRange(c);
-  const previous = comparisonRange(range);
+  const query = parseReportQuery(c);
+  const previousRange = comparisonRange(query);
   const db = c.env.DB;
-  const [sales, expenses, prevSales, prevExpenses] = await db.batch([
-    salesTotalsStatement(db, range),
-    expensesTotalStatement(db, range),
-    salesTotalsStatement(db, previous),
-    expensesTotalStatement(db, previous),
-  ]);
-  const salesRow = firstRow(sales, EMPTY_SALES);
-  const current = toPeriodTotals(salesRow, totalOf(expenses));
-  const prior = toPeriodTotals(firstRow(prevSales, EMPTY_SALES), totalOf(prevExpenses));
+  const [now, before] = await db.batch([totalsStatement(db, query), totalsStatement(db, { ...query, ...previousRange })]);
+  const current = toPeriodTotals(rowsOf<TotalsRow>(now)[0] ?? EMPTY_TOTALS);
+  const previous = toPeriodTotals(rowsOf<TotalsRow>(before)[0] ?? EMPTY_TOTALS);
   const body: ReportSummary = {
-    range,
-    previousRange: previous,
+    range: { from: query.from, to: query.to },
+    previousRange,
     current,
-    previous: prior,
-    deltaPct: toDeltas(current, prior),
-    summaryIncomeCents: salesRow.summaryIncomeCents,
+    previous,
+    deltaPct: toDeltas(current, previous),
   };
   return c.json(body);
 });
 
 businessReportRoutes.get('/timeseries', async (c) => {
-  const range = parseReportRange(c);
-  const granularity = parseGranularity(c);
+  const query = parseReportQuery(c);
+  const granularity = parseGranularityOr(c, autoGranularity(query));
   const db = c.env.DB;
-  const [income, expenses] = await db.batch([incomeByDayStatement(db, range), expensesByDayStatement(db, range)]);
+  const [income, expenses] = await db.batch([incomeByDayStatement(db, query), expensesByDayStatement(db, query)]);
   const body: TimeseriesReport = {
-    range,
+    range: { from: query.from, to: query.to },
     granularity,
-    points: bucketTimeseries(range, granularity, rowsOf<DayAmountRow>(income), rowsOf<DayAmountRow>(expenses)),
+    points: bucketTimeseries(query, granularity, rowsOf<DayAmountRow>(income), rowsOf<DayAmountRow>(expenses)),
   };
   return c.json(body);
 });
 
 businessReportRoutes.get('/top-products', async (c) => {
-  const range = parseReportRange(c);
+  const query = parseReportQuery(c);
   const limit = parseLimit(c.req.query('limit'));
   const db = c.env.DB;
   const [byQuantity, byAmount] = await db.batch([
-    topProductsStatement(db, range, 'quantity', limit),
-    topProductsStatement(db, range, 'amount', limit),
+    topProductsStatement(db, query, 'quantity', limit),
+    topProductsStatement(db, query, 'amount', limit),
   ]);
   const body: TopProductsReport = {
-    range,
+    range: { from: query.from, to: query.to },
     byQuantity: rowsOf<TopProductRow>(byQuantity),
     byAmount: rowsOf<TopProductRow>(byAmount),
   };
   return c.json(body);
 });
 
-businessReportRoutes.get('/top-categories', async (c) => {
-  const range = parseReportRange(c);
-  const limit = parseLimit(c.req.query('limit'));
-  const { results } = await topCategoriesStatement(c.env.DB, range, limit).all<TopCategoryRow>();
-  const body: TopCategoriesReport = { range, rows: results };
+businessReportRoutes.get('/by-location', async (c) => {
+  const rows = await byLocationStatement(c.env.DB, parseReportQuery(c)).all<Omit<LocationReportRow, 'incomeCents'>>();
+  const body: LocationReportRow[] = rows.results.map((r) => ({ ...r, incomeCents: r.salesCents + r.orderPaymentsCents }));
   return c.json(body);
 });
 
-businessReportRoutes.get('/sales-by-hour', async (c) => {
-  const range = parseReportRange(c);
-  const db = c.env.DB;
-  const [rows, excluded] = await db.batch([salesByKeyStatement(db, range, HOUR_KEY), summaryIncomeStatement(db, range)]);
-  const body: SalesDistributionReport<SalesByHourRow> = {
-    range,
-    rows: fillHours(rowsOf<KeyedCountRow>(rows)),
-    excludedSummaryCents: totalOf(excluded),
-  };
+businessReportRoutes.get('/discounts-by-seller', async (c) => {
+  const rows = await discountsBySellerStatement(c.env.DB, parseReportQuery(c)).all<Omit<DiscountBySellerRow, 'discountPct'>>();
+  const body: DiscountBySellerRow[] = rows.results.map((r) => ({
+    ...r,
+    discountPct: discountPercent(r.listTotalCents, r.totalCents),
+  }));
   return c.json(body);
 });
 
-businessReportRoutes.get('/sales-by-weekday', async (c) => {
-  const range = parseReportRange(c);
-  const db = c.env.DB;
-  const [rows, excluded] = await db.batch([
-    salesByKeyStatement(db, range, WEEKDAY_KEY),
-    summaryIncomeStatement(db, range),
-  ]);
-  const body: SalesDistributionReport<SalesByWeekdayRow> = {
-    range,
-    rows: fillWeekdays(rowsOf<KeyedCountRow>(rows)),
-    excludedSummaryCents: totalOf(excluded),
-  };
+/** Foto actual (sin rango): pedidos abiertos con saldo. Acepta `locationId`. */
+businessReportRoutes.get('/receivables', async (c) => {
+  const row = await receivablesStatement(c.env.DB, optionalIdQuery(c, 'locationId'), todayLocal()).first<ReceivablesReport>();
+  const body: ReceivablesReport = row ?? { ordersCount: 0, balanceCents: 0, overdueCount: 0 };
   return c.json(body);
+});
+
+businessReportRoutes.get('/by-payment', async (c) => {
+  const rows = await byPaymentStatement(c.env.DB, parseReportQuery(c)).all<SalesByPaymentRow>();
+  return c.json(rows.results satisfies SalesByPaymentRow[]);
+});
+
+businessReportRoutes.get('/by-hour', async (c) => {
+  const rows = await salesByHourStatement(c.env.DB, parseReportQuery(c)).all<KeyedCountRow>();
+  return c.json(fillHours(rows.results) satisfies SalesByHourRow[]);
 });
 
 businessReportRoutes.get('/expenses-by-category', async (c) => {
-  const range = parseReportRange(c);
-  const { results } = await expensesByCategoryStatement(c.env.DB, range).all<CategoryAmountRow>();
+  const query = parseReportQuery(c);
+  const { results } = await expensesByCategoryStatement(c.env.DB, query).all<CategoryAmountRow>();
   const rows = groupCategories(results);
   const body: ExpensesByCategoryReport = {
-    range,
+    range: { from: query.from, to: query.to },
     totalCents: rows.reduce((sum, r) => sum + r.totalCents, 0),
     rows,
   };
   return c.json(body);
 });
 
-businessReportRoutes.get('/sales-by-payment', async (c) => {
-  const range = parseReportRange(c);
-  const db = c.env.DB;
-  const [rows, excluded] = await db.batch([salesByPaymentStatement(db, range), summaryIncomeStatement(db, range)]);
-  const body: SalesDistributionReport<SalesByPaymentRow> = {
-    range,
-    rows: rowsOf<SalesByPaymentRow>(rows),
-    excludedSummaryCents: totalOf(excluded),
-  };
-  return c.json(body);
+businessReportRoutes.get('/negative-stock', async (c) => {
+  const rows = await negativeStockStatement(c.env.DB, optionalIdQuery(c, 'locationId')).all<NegativeStockRow>();
+  return c.json(rows.results satisfies NegativeStockRow[]);
 });

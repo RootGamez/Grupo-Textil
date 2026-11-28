@@ -1,58 +1,49 @@
 import { Hono } from 'hono';
+import { todayLocal, type PeriodTotals, type ReportQuery, type SalesByPaymentRow } from '@fa/shared';
 import type { AppEnv } from '../env';
-import { requireAuth, requireRole } from '../middleware/auth';
-import { badRequest } from '../lib/http-error';
+import { requireAuth } from '../middleware/auth';
+import { optionalIdQuery } from '../lib/period';
+import { toPeriodTotals, type TotalsRow } from '../lib/report-aggregate';
+import { byPaymentStatement, totalsStatement } from '../lib/report-queries';
+import { assertLocationInScope, sellerLocationId } from '../lib/session-access';
 import { businessReportRoutes } from './reports-business';
 
-// Alcance recortado (BLUEPRINT §4.4/§7.1): sin low-stock ni most-viewed —
-// el catálogo es vitrina sin stock, y "view" no se registra por defecto.
+/**
+ * Ingresos del día de un puesto, sin gastos ni utilidad (un seller no los ve).
+ * TODO(shared): mover a `reports.ts` de @fa/shared cuando se pueda tocar el paquete.
+ */
+export type TodayReport = { date: string; locationId: number | null; byPayment: SalesByPaymentRow[] } & Pick<
+  PeriodTotals,
+  'incomeCents' | 'salesCents' | 'orderPaymentsCents' | 'salesCount' | 'averageTicketCents'
+>;
+
 export const reportRoutes = new Hono<AppEnv>();
-reportRoutes.use('*', requireAuth, requireRole('owner', 'admin'));
-// Dashboard general (F9): resumen, series, top productos y distribuciones.
+reportRoutes.use('*', requireAuth);
+
+/** `GET /reports/today`: seller → su puesto; admin → `?locationId=` o todos. */
+reportRoutes.get('/today', async (c) => {
+  const db = c.env.DB;
+  const scope = await sellerLocationId(db, c.get('user'));
+  const requested = optionalIdQuery(c, 'locationId');
+  if (scope !== null && requested !== undefined) assertLocationInScope(scope, requested);
+  const locationId = scope ?? requested;
+  const date = todayLocal();
+  const query: ReportQuery = { from: date, to: date, ...(locationId === undefined ? {} : { locationId }) };
+
+  const [totals, payments] = await db.batch([totalsStatement(db, query), byPaymentStatement(db, query)]);
+  const t = toPeriodTotals(totals!.results[0] as unknown as TotalsRow);
+  const body: TodayReport = {
+    date,
+    locationId: locationId ?? null,
+    incomeCents: t.incomeCents,
+    salesCents: t.salesCents,
+    orderPaymentsCents: t.orderPaymentsCents,
+    salesCount: t.salesCount,
+    averageTicketCents: t.averageTicketCents,
+    byPayment: payments!.results as unknown as SalesByPaymentRow[],
+  };
+  return c.json(body);
+});
+
+// Todo lo demás: solo owner/admin (el rol se exige en el sub-router).
 reportRoutes.route('/', businessReportRoutes);
-
-const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Rango de fechas opcional, mismo formato en los reportes (patrón de Jaw). */
-function dateRange(c: { req: { query: (k: string) => string | undefined } }) {
-  const fromParam = c.req.query('from');
-  const toParam = c.req.query('to');
-  if (fromParam !== undefined && !DATE_ONLY_REGEX.test(fromParam)) {
-    throw badRequest('from inválido (formato esperado: YYYY-MM-DD)');
-  }
-  if (toParam !== undefined && !DATE_ONLY_REGEX.test(toParam)) {
-    throw badRequest('to inválido (formato esperado: YYYY-MM-DD)');
-  }
-  const from = fromParam ?? '0000-01-01'; // ISO date, inclusivo
-  const to = toParam ?? '9999-12-31';
-  // Se compara por rango sobre la columna cruda ('YYYY-MM-DD HH:MM:SS') en vez de
-  // envolverla con date(), para poder usar idx_events_type_date. El límite
-  // superior incluye todo el día indicado.
-  return { from, toEnd: `${to} 23:59:59` };
-}
-
-reportRoutes.get('/order-clicks', async (c) => {
-  const { from, toEnd } = dateRange(c);
-  const { results } = await c.env.DB.prepare(
-    `SELECT mi.id as itemId, mi.name_es as nameEs, mi.name_en as nameEn, COUNT(e.id) as clicks
-     FROM events e
-     JOIN menu_items mi ON mi.id = e.item_id
-     WHERE e.type = 'order_click' AND e.created_at >= ? AND e.created_at <= ?
-     GROUP BY mi.id
-     ORDER BY clicks DESC`,
-  )
-    .bind(from, toEnd)
-    .all();
-  return c.json(results);
-});
-
-reportRoutes.get('/by-category', async (c) => {
-  const { results } = await c.env.DB.prepare(
-    `SELECT c.id as categoryId, c.name_es as nameEs, c.name_en as nameEn, COUNT(mi.id) as total
-     FROM categories c
-     LEFT JOIN menu_items mi ON mi.category_id = c.id AND mi.is_active = 1
-     GROUP BY c.id
-     ORDER BY c.display_order ASC`,
-  ).all();
-  return c.json(results);
-});

@@ -1,86 +1,218 @@
-import { normalizeLineNote, toCents, type OrderItemInput } from '@fa/shared';
-import type { OrderItemRow, OrderRow } from '../db/rows';
-import { badRequest, conflict, notFound } from './http-error';
-import { buildOrderLine, loadPricingContext } from '../routes/orders';
+import {
+  estimateQuote,
+  resolveServiceOptions,
+  variantLabel,
+  type LineInput,
+  type LineKind,
+  type OptionGroupForSelection,
+  type PriceTier,
+  type QuoteLineInput,
+  type SelectedServiceOption,
+} from '@fa/shared';
+import { badRequest } from './http-error';
 
-/** Línea de venta ya tasada en céntimos, lista para `sale_items` (snapshot D5). */
-export interface SaleLine {
-  itemId: number | null;
-  sizeId: number | null;
-  name: string;
-  sizeLabel: string | null;
-  unitPriceCents: number;
+/** Línea ya validada y con precios (lista recalculada por la API + real cobrado). */
+export interface PricedLineData {
+  lineKind: LineKind;
+  variantId: number | null;
+  serviceId: number | null;
+  description: string;
+  variantLabel: string;
+  options: SelectedServiceOption[] | null;
+  note: string;
   quantity: number;
-  /** Nota libre ya saneada. */
-  note?: string | null;
+  listUnitPriceCents: number;
+  unitPriceCents: number;
 }
 
-/** Línea del carrito del POS: ids + cantidad + (opcional) nota. Nunca precios. */
-export type CartLineInput = OrderItemInput & {
-  note?: string;
-};
-
-export function sumLines(lines: readonly SaleLine[]): number {
-  return lines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0);
+interface VariantRow {
+  id: number;
+  product_id: number;
+  size: string;
+  color: string;
+  variant_active: number;
+  product_name: string;
+  product_active: number;
 }
 
-function assertPriced(unitPriceCents: number, name: string): void {
-  if (unitPriceCents <= 0) throw badRequest(`"${name}" no tiene un precio válido configurado`);
+interface ItemRow {
+  id: number;
+  name: string;
+  is_active: number;
 }
 
-/**
- * Tasa el carrito del POS 100% server-side: solo se leen itemId/sizeId/
- * quantity del cliente; el precio sale de `menu_items`/`category_prices`/
- * `item_prices` con la misma lógica pura que los pedidos web. Ítems inactivos
- * o solo-web se rechazan con 400.
- */
-export async function priceCartLines(db: D1Database, inputs: readonly CartLineInput[]): Promise<SaleLine[]> {
-  const plainInputs = inputs.map(({ itemId, sizeId, quantity }) => ({ itemId, quantity, ...(sizeId !== undefined ? { sizeId } : {}) }));
-  const ctx = await loadPricingContext(db, plainInputs);
-  return inputs.map((input, index) => {
-    const line = buildOrderLine(plainInputs[index]!, ctx);
-    const unitPriceCents = toCents(line.unitPrice);
-    assertPriced(unitPriceCents, line.nameEs);
+interface TierRow {
+  item_id: number;
+  min_qty: number;
+  unit_price_cents: number;
+}
+
+interface GroupRow {
+  id: number;
+  service_id: number;
+  name: string;
+  selection: 'single' | 'multiple';
+  is_required: number;
+}
+
+interface OptionRow {
+  id: number;
+  group_id: number;
+  label: string;
+  surcharge_cents: number;
+  is_active: number;
+}
+
+/** Ejecuta `sql` con un `IN ({IN})` expandido a los ids (vacío ⇒ sin consulta). */
+async function selectIn<T>(db: D1Database, sql: string, ids: readonly number[]): Promise<T[]> {
+  if (ids.length === 0) return [];
+  const marks = ids.map(() => '?').join(', ');
+  const { results } = await db.prepare(sql.replace('{IN}', marks)).bind(...ids).all<T>();
+  return results;
+}
+
+const unique = (values: readonly number[]): number[] => [...new Set(values)];
+
+const toTiers = (rows: readonly TierRow[], itemId: number): PriceTier[] =>
+  rows.filter((r) => r.item_id === itemId).map((r) => ({ minQty: r.min_qty, unitPriceCents: r.unit_price_cents }));
+
+interface Catalog {
+  variants: Map<number, VariantRow>;
+  services: Map<number, ItemRow>;
+  productTiers: TierRow[];
+  serviceTiers: TierRow[];
+  groups: GroupRow[];
+  options: OptionRow[];
+}
+
+/** Carga, en pocas consultas, lo que el catálogo necesita para valorar las líneas. */
+async function loadCatalog(db: D1Database, lines: readonly LineInput[]): Promise<Catalog> {
+  const variantIds = unique(lines.flatMap((l) => (l.kind === 'product' ? [l.variantId] : [])));
+  const serviceIds = unique(lines.flatMap((l) => (l.kind === 'service' ? [l.serviceId] : [])));
+  const variants = await selectIn<VariantRow>(
+    db,
+    `SELECT v.id, v.product_id, v.size, v.color, v.is_active AS variant_active,
+            p.name AS product_name, p.is_active AS product_active
+       FROM product_variants v JOIN products p ON p.id = v.product_id WHERE v.id IN ({IN})`,
+    variantIds,
+  );
+  const productIds = unique(variants.map((v) => v.product_id));
+  const [productTiers, services, serviceTiers, groups, options] = await Promise.all([
+    selectIn<TierRow>(db, 'SELECT product_id AS item_id, min_qty, unit_price_cents FROM price_tiers WHERE product_id IN ({IN})', productIds),
+    selectIn<ItemRow>(db, 'SELECT id, name, is_active FROM services WHERE id IN ({IN})', serviceIds),
+    selectIn<TierRow>(db, 'SELECT service_id AS item_id, min_qty, unit_price_cents FROM service_price_tiers WHERE service_id IN ({IN})', serviceIds),
+    selectIn<GroupRow>(
+      db,
+      'SELECT id, service_id, name, selection, is_required FROM service_option_groups WHERE service_id IN ({IN}) ORDER BY display_order, id',
+      serviceIds,
+    ),
+    selectIn<OptionRow>(
+      db,
+      `SELECT o.id, o.group_id, o.label, o.surcharge_cents, o.is_active FROM service_options o
+        JOIN service_option_groups g ON g.id = o.group_id WHERE g.service_id IN ({IN}) ORDER BY o.display_order, o.id`,
+      serviceIds,
+    ),
+  ]);
+  return {
+    variants: new Map(variants.map((v) => [v.id, v])),
+    services: new Map(services.map((s) => [s.id, s])),
+    productTiers,
+    serviceTiers,
+    groups,
+    options,
+  };
+}
+
+function groupsOfService(catalog: Catalog, serviceId: number): OptionGroupForSelection[] {
+  return catalog.groups
+    .filter((g) => g.service_id === serviceId)
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      selection: g.selection,
+      isRequired: g.is_required === 1,
+      options: catalog.options
+        .filter((o) => o.group_id === g.id)
+        .map((o) => ({ id: o.id, label: o.label, surchargeCents: o.surcharge_cents, isActive: o.is_active === 1 })),
+    }));
+}
+
+/** Línea del cotizador con las escalas del catálogo (la cantidad total por ítem la suma `estimateQuote`). */
+function toQuoteLine(line: LineInput, catalog: Catalog): QuoteLineInput {
+  if (line.kind === 'product') {
+    const variant = catalog.variants.get(line.variantId);
+    if (!variant || !variant.variant_active || !variant.product_active) {
+      throw badRequest(`La variante ${line.variantId} no existe o está inactiva`);
+    }
     return {
-      itemId: line.itemId,
-      sizeId: input.sizeId ?? null,
-      name: line.nameEs,
-      sizeLabel: line.sizeLabel,
-      unitPriceCents,
+      kind: 'product',
+      productId: variant.product_id,
+      variantId: variant.id,
+      variantLabel: variantLabel(variant),
+      name: variant.product_name,
       quantity: line.quantity,
-      note: normalizeLineNote(input.note),
+      tiers: toTiers(catalog.productTiers, variant.product_id),
     };
-  });
+  }
+  if (line.kind === 'service') {
+    const service = catalog.services.get(line.serviceId);
+    if (!service || !service.is_active) throw badRequest(`El servicio ${line.serviceId} no existe o está inactivo`);
+    const selection = resolveServiceOptions(groupsOfService(catalog, service.id), line.optionIds);
+    if (!selection.ok) throw badRequest(`${service.name}: ${selection.error}`);
+    return {
+      kind: 'service',
+      serviceId: service.id,
+      name: service.name,
+      quantity: line.quantity,
+      tiers: toTiers(catalog.serviceTiers, service.id),
+      options: selection.options,
+    };
+  }
+  throw new RangeError('las líneas libres no se cotizan');
 }
 
 /**
- * Líneas de un pedido web para "Cobrar pedido web" (D7): el pedido debe ser
- * un `storefront` confirmado y no cobrado antes; precios y cantidades salen
- * de su snapshot de `order_items`, nunca del cliente.
+ * Valora las líneas de una venta o pedido. La lista sale SIEMPRE del catálogo
+ * (`estimateQuote`, escala por cantidad total del ítem); el cliente solo manda
+ * el precio real. Sin precio de lista (ítem sin escalas) el real es obligatorio
+ * y la lista queda igual a él (sin regateo medible).
  */
-export async function linesFromOrder(db: D1Database, orderId: number): Promise<SaleLine[]> {
-  const order = await db.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first<OrderRow>();
-  if (!order) throw notFound('Pedido no encontrado');
-  if (order.source !== 'storefront') throw badRequest('Los pedidos de canje de premio no se cobran en caja');
-  if (order.status !== 'confirmed') throw conflict(`El pedido está en estado '${order.status}': solo se cobran pedidos confirmados`);
-  const charged = await db.prepare('SELECT id FROM sales WHERE order_id = ?').bind(orderId).first();
-  if (charged) throw conflict('Ese pedido ya fue cobrado');
+export async function priceLines(db: D1Database, lines: readonly LineInput[]): Promise<PricedLineData[]> {
+  const catalog = await loadCatalog(db, lines);
+  const catalogLines = lines.filter((l) => l.kind !== 'custom');
+  const quoteLines = catalogLines.map((l) => toQuoteLine(l, catalog));
+  const estimated = estimateQuote(quoteLines).lines;
 
-  const { results } = await db
-    .prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC')
-    .bind(orderId)
-    .all<OrderItemRow>();
-  if (results.length === 0) throw badRequest('El pedido no tiene ítems');
-  return results.map((row) => {
-    const unitPriceCents = toCents(row.unit_price);
-    assertPriced(unitPriceCents, row.name_es);
+  let cursor = 0;
+  return lines.map((line): PricedLineData => {
+    if (line.kind === 'custom') {
+      return {
+        lineKind: 'custom',
+        variantId: null,
+        serviceId: null,
+        description: line.description,
+        variantLabel: '',
+        options: null,
+        note: line.note,
+        quantity: line.quantity,
+        listUnitPriceCents: line.unitPriceCents,
+        unitPriceCents: line.unitPriceCents,
+      };
+    }
+    const est = estimated[cursor++]!;
+    const real = line.unitPriceCents ?? est.unitPriceCents;
+    if (real === null) throw badRequest(`"${est.name}" no tiene precio de lista: indica el precio cobrado`);
     return {
-      itemId: row.item_id,
-      sizeId: null,
-      name: row.name_es,
-      sizeLabel: row.size_label,
-      unitPriceCents,
-      quantity: row.quantity,
+      lineKind: line.kind,
+      variantId: est.variantId,
+      serviceId: est.serviceId,
+      description: est.name,
+      variantLabel: est.variantLabel,
+      options: line.kind === 'service' ? est.options : null,
+      note: line.note,
+      quantity: line.quantity,
+      listUnitPriceCents: est.unitPriceCents ?? real,
+      unitPriceCents: real,
     };
   });
 }

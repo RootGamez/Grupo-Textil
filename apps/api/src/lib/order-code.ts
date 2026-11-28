@@ -1,15 +1,10 @@
 /**
- * Identificador corto de pedido (ej. "A1B2C3") para referenciarlo en WhatsApp
- * y en la card del CMS. Alfabeto sin caracteres ambiguos (0/O, 1/I/L). No hay
- * retry en colisión: con este alfabeto (32^6 ≈ 10^9 combinaciones) y el
- * volumen de una sola pizzería, la probabilidad es despreciable — si llegara
- * a chocar, el UNIQUE(code) de la tabla lo convierte en 409 (mismo backstop
- * que ya usa el repo para el email de `users`/`customers`).
+ * Numeración de pedidos. `number = COALESCE(MAX(number), 0) + 1` y
+ * `code = 'PED-' || printf('%06d', number)` se calculan DENTRO del INSERT
+ * (mismo formato que `formatOrderCode` de @fa/shared y el CHECK de la tabla).
+ * Si dos pedidos chocan en `number`, la API reintenta (ver sale-order-write).
  */
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const CODE_LENGTH = 6;
-
-export function generateOrderCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
-  return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
-}
+export const ORDER_INSERT_SQL = `INSERT INTO orders (number, code, location_id, customer_id, customer_name, customer_phone,
+                                                     quote_id, list_total_cents, total_cents, due_date, notes, client_uuid, created_by)
+       SELECT n.next, 'PED-' || printf('%06d', n.next), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+         FROM (SELECT COALESCE(MAX(number), 0) + 1 AS next FROM orders) n`;

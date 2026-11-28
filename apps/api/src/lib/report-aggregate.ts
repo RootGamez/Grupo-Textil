@@ -5,17 +5,17 @@ import type {
   ReportGranularity,
   ReportRange,
   SalesByHourRow,
-  SalesByWeekdayRow,
   TimeseriesPoint,
 } from '@fa/shared';
 import { bucketStart, enumerateBuckets } from './report-range';
 
-/** Agregados crudos de ventas de un período (una sola fila de SQL). */
-export interface SalesTotalsRow {
-  incomeCents: number;
-  ticketIncomeCents: number;
-  tickets: number;
-  summaryIncomeCents: number;
+/** Agregados crudos de un período (una fila de SQL). */
+export interface TotalsRow {
+  salesCount: number;
+  salesCents: number;
+  discountCents: number;
+  orderPaymentsCents: number;
+  expensesCents: number;
 }
 
 export interface DayAmountRow {
@@ -40,16 +40,20 @@ export interface KeyedCountRow {
 }
 
 const HOURS_PER_DAY = 24;
-const DAYS_PER_WEEK = 7;
 const PCT_DECIMALS_FACTOR = 10;
 
-export function toPeriodTotals(sales: SalesTotalsRow, expensesCents: number): PeriodTotals {
+/** Ingresos = ventas + abonos (sin doble conteo: un pedido nunca genera venta). */
+export function toPeriodTotals(row: TotalsRow): PeriodTotals {
+  const incomeCents = row.salesCents + row.orderPaymentsCents;
   return {
-    incomeCents: sales.incomeCents,
-    expensesCents,
-    profitCents: sales.incomeCents - expensesCents,
-    salesCount: sales.tickets,
-    averageTicketCents: sales.tickets > 0 ? Math.round(sales.ticketIncomeCents / sales.tickets) : null,
+    incomeCents,
+    salesCents: row.salesCents,
+    orderPaymentsCents: row.orderPaymentsCents,
+    expensesCents: row.expensesCents,
+    profitCents: incomeCents - row.expensesCents,
+    salesCount: row.salesCount,
+    averageTicketCents: row.salesCount > 0 ? Math.round(row.salesCents / row.salesCount) : null,
+    discountCents: row.discountCents,
   };
 }
 
@@ -97,16 +101,6 @@ export function fillHours(rows: readonly KeyedCountRow[]): SalesByHourRow[] {
     hour,
     salesCount: byHour.get(hour)?.salesCount ?? 0,
     totalCents: byHour.get(hour)?.totalCents ?? 0,
-  }));
-}
-
-/** `%w` de SQLite (0 = domingo) → ISO (1 = lunes … 7 = domingo), lunes primero. */
-export function fillWeekdays(rows: readonly KeyedCountRow[]): SalesByWeekdayRow[] {
-  const byIso = new Map(rows.map((r) => [r.key === 0 ? DAYS_PER_WEEK : r.key, r]));
-  return Array.from({ length: DAYS_PER_WEEK }, (_, i) => ({
-    weekday: i + 1,
-    salesCount: byIso.get(i + 1)?.salesCount ?? 0,
-    totalCents: byIso.get(i + 1)?.totalCents ?? 0,
   }));
 }
 

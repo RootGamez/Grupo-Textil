@@ -1,7 +1,6 @@
-import type { ExpenseInput } from '@fa/shared';
-import type { ExpenseCategoryRow } from '../db/rows';
+import type { ExpenseCategoryRow } from '../db/opsRows';
 import { badRequest } from './http-error';
-import { CASH_METHOD_KEY } from './session-summary';
+import { requirePaymentMethod } from './payment-method-check';
 
 /** La categoría debe existir y estar activa para recibir gastos nuevos o reasignados. */
 export async function assertCategoryActive(db: D1Database, id: number): Promise<void> {
@@ -20,11 +19,27 @@ export async function assertCategoryActive(db: D1Database, id: number): Promise<
   }
 }
 
-/** "Pagado de caja" solo tiene sentido con efectivo (descuenta del efectivo esperado). */
-export function assertCashRegisterMethod(
-  next: Pick<ExpenseInput, 'paidFromRegister' | 'paymentMethod'>,
-): void {
-  if (next.paidFromRegister && next.paymentMethod !== CASH_METHOD_KEY) {
-    throw badRequest('Un gasto pagado de caja debe ser en efectivo');
+/** El puesto del gasto (si lo hay) debe existir. */
+export async function assertLocationExists(db: D1Database, locationId: number | null): Promise<void> {
+  if (locationId === null) return;
+  if (!(await db.prepare('SELECT id FROM locations WHERE id = ?').bind(locationId).first())) {
+    throw badRequest('El puesto no existe');
   }
+}
+
+export interface ExpensePayment {
+  paymentMethod: string;
+  paidFromRegister: boolean;
+  locationId: number | null;
+}
+
+/**
+ * "Pagado de caja" exige efectivo (`is_cash`) y un puesto (de ahí sale la caja
+ * abierta). Valida también que el método exista y esté activo.
+ */
+export async function assertExpensePayment(db: D1Database, next: ExpensePayment): Promise<void> {
+  const method = await requirePaymentMethod(db, next.paymentMethod);
+  if (!next.paidFromRegister) return;
+  if (!method.isCash) throw badRequest('Un gasto pagado de caja debe ser en efectivo');
+  if (next.locationId === null) throw badRequest('Indica el puesto del gasto pagado de caja');
 }

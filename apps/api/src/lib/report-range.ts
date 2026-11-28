@@ -6,11 +6,13 @@ import {
   localDayRangeUtc,
   todayLocal,
   type ReportGranularity,
+  type ReportQuery,
   type ReportRange,
   type UtcRange,
 } from '@fa/shared';
 import type { AppEnv } from '../env';
 import { badRequest } from './http-error';
+import { optionalIdQuery } from './period';
 
 /** Tope del rango pedido: acota el relleno de huecos y las consultas (≈10 años). */
 export const MAX_RANGE_DAYS = 3660;
@@ -90,4 +92,21 @@ export function parseGranularity(c: Context<AppEnv>): ReportGranularity {
 /** Rango de días locales → ventana UTC semiabierta `[fromUtc, toUtc)` comparable con `created_at`. */
 export function utcWindow(range: ReportRange): UtcRange {
   return { fromUtc: localDayRangeUtc(range.from).fromUtc, toUtc: localDayRangeUtc(range.to).toUtc };
+}
+
+/** `?from&to` + `?locationId` opcional (sin él = todos los puestos). */
+export function parseReportQuery(c: Context<AppEnv>, now: Date = new Date()): ReportQuery {
+  const range = parseReportRange(c, now);
+  const locationId = optionalIdQuery(c, 'locationId');
+  return locationId === undefined ? range : { ...range, locationId };
+}
+
+/** `?granularity=` (day|week|month); sin él, `fallback`. */
+export function parseGranularityOr(c: Context<AppEnv>, fallback: ReportGranularity): ReportGranularity {
+  const value = c.req.query('granularity');
+  if (value === undefined || value === '') return fallback;
+  if (value !== 'day' && value !== 'week' && value !== 'month') {
+    throw badRequest('granularity inválida (day, week o month)');
+  }
+  return value;
 }
