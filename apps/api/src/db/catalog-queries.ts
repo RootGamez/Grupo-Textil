@@ -178,7 +178,10 @@ export async function loadServiceDetail(
     ...service,
     category: brief(found.category),
     tiers: hideTiers ? [] : (tiers.get(service.id) ?? []),
-    optionGroups: groups.get(service.id) ?? [],
+    // Sin precio en la web tampoco se publican los recargos de las opciones.
+    optionGroups: (groups.get(service.id) ?? []).map((group) =>
+      hideTiers ? { ...group, options: group.options.map((option) => ({ ...option, surchargeCents: 0 })) } : group,
+    ),
     media: media.map(mapServiceMedia),
   };
 }

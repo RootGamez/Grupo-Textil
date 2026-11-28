@@ -46,6 +46,13 @@ type = "ratelimit"
 namespace_id = "3002"
 simple = { limit = 60, period = 60 }
 
+# QUOTES_LIMITER: frena spam de cotizaciones públicas (/api/public/quotes) — 5/min por IP.
+[[unsafe.bindings]]
+name = "QUOTES_LIMITER"
+type = "ratelimit"
+namespace_id = "3003"
+simple = { limit = 5, period = 60 }
+
 # ============================================================================
 # PRODUCCIÓN — desplegar con:  pnpm wrangler deploy --env production
 # Los entornos de wrangler NO heredan vars ni bindings del nivel superior: todo
@@ -85,3 +92,10 @@ name = "EVENTS_LIMITER"
 type = "ratelimit"
 namespace_id = "3002"
 simple = { limit = 60, period = 60 }
+
+# QUOTES_LIMITER: frena spam de cotizaciones públicas (/api/public/quotes) — 5/min por IP.
+[[env.production.unsafe.bindings]]
+name = "QUOTES_LIMITER"
+type = "ratelimit"
+namespace_id = "3003"
+simple = { limit = 5, period = 60 }

@@ -71,5 +71,6 @@ export function optionalEnumQuery<T extends string>(
 export function likePattern(raw: string | undefined, maxLength = 80): string | null {
   const text = raw?.trim().slice(0, maxLength);
   if (!text) return null;
-  return `%${text.replace(/[\%_]/g, (char) => `\${char}`)}%`;
+  // Escapa \ % _ con backslash (las consultas usan ESCAPE '\').
+  return `%${text.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }

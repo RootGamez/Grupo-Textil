@@ -159,7 +159,8 @@ export async function resetPassword(
   const [updated] = await env.DB.batch([
     env.DB.prepare(
       `UPDATE ${accountsTable} SET password_hash = ?, token_version = token_version + 1
-       WHERE id = (SELECT ${accountIdColumn} FROM ${tokensTable} WHERE ${liveToken})`,
+       WHERE id = (SELECT ${accountIdColumn} FROM ${tokensTable} WHERE ${liveToken})
+         AND is_active = 1`,
     ).bind(passwordHash, tokenHash),
     env.DB.prepare(
       `UPDATE ${tokensTable} SET used_at = datetime('now')
