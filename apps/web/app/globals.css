@@ -1,502 +1,218 @@
 @import "tailwindcss";
 
-/* ─────────────────────────────────────────────
-   Sistema de diseño premium — Pizzería Sabor Llanero
-   El tricolor venezolano manda: amarillo, azul, rojo.
-   Base cálida tipo "masa artesanal" + secciones profundas.
-   ───────────────────────────────────────────── */
-@theme {
-  /* Tricolor de marca */
-  --color-brand-yellow: #ffce00;
-  --color-brand-blue: #00247d;
-  --color-brand-red: #cf142b;
+/* ============================================================
+   F&A Grupo Textil — "Cinta métrica cosida a mano"
+   Fuente de verdad visual: design/propuesta-d-cosida.html
+   Cada pieza es tela: textura CSS, costura (.cosido), borde picado.
+   ============================================================ */
 
-  /* Variantes tonales */
-  --color-brand-yellow-deep: #e6b800;
-  --color-brand-blue-deep: #001a5c;
-  --color-brand-blue-ink: #0a1133;
-  --color-brand-red-deep: #a80f22;
+@theme inline {
+  --color-navy: #06325f;
+  --color-deep: #04223f;
+  --color-blue: #1687cf;
+  --color-blue-d: #0f6aa6;
+  --color-tape: #f4c430;
+  --color-thread: #c13526;
+  --color-ink: #0d2238;
+  --color-linen: #eef3f8;
+  --color-muted: #53687d;
 
-  /* Superficies */
-  --color-cream: #fdf8ef;
-  --color-cream-deep: #f6edda;
-  --color-charcoal: #16120e;
-  --color-surface: #f9fafb;
-  --color-ink: #1a1a1a;
+  --font-head: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-body: var(--font-barlow), system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Comic Sans MS", cursive;
+}
 
-  --font-display: var(--font-bangers), "Bangers", system-ui, sans-serif;
-  --font-sans: var(--font-poppins), "Poppins", system-ui, sans-serif;
-
-  --radius-brand: 1.25rem;
-
-  /* Sombras con tinte de marca (sistema de elevación consistente) */
-  --shadow-card: 0 1px 2px rgb(26 26 26 / 0.05), 0 8px 24px -8px rgb(0 36 125 / 0.12);
-  --shadow-card-hover: 0 2px 4px rgb(26 26 26 / 0.06), 0 20px 40px -12px rgb(0 36 125 / 0.22);
-  --shadow-glow-red: 0 8px 32px -8px rgb(207 20 43 / 0.55);
-  --shadow-glow-yellow: 0 8px 32px -8px rgb(255 206 0 / 0.45);
+:root {
+  --navy: #06325f;
+  --deep: #04223f;
+  --blue: #1687cf;
+  --blue-d: #0f6aa6;
+  --tape: #f4c430;
+  --red: #c13526;
+  --ink: #0d2238;
+  --linen: #eef3f8;
+  --heather: #6c7c8c;
+  --muted: #53687d;
+  --white-thread: rgba(255, 255, 255, 0.82);
+  --navy-thread: rgba(6, 50, 95, 0.7);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .2 0 0 0 0 .37 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 html {
   scroll-behavior: smooth;
-  /* Compensa la altura del navbar sticky al navegar por anchors */
-  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
 }
-
 body {
-  font-family: var(--font-sans);
-  color: var(--color-ink);
-  background: var(--color-cream);
-  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background-color: var(--linen);
+  overflow-x: hidden;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.on-dark :focus-visible,
+.tx-denim :focus-visible,
+.tx-drill :focus-visible,
+.tx-deep :focus-visible {
+  outline-color: var(--tape);
+}
+.cond { font-family: var(--font-head); text-transform: uppercase; }
+.hand { font-family: var(--font-hand); font-weight: 700; }
+.container-fa {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+}
+.sr-only-fa {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-::selection {
-  background: var(--color-brand-yellow);
-  color: var(--color-ink);
+/* ---------- Telas (solo CSS, sin imágenes) ---------- */
+.tx-linen{background-color:var(--linen);background-image:var(--noise-soft),repeating-linear-gradient(0deg,rgba(6,50,95,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(6,50,95,.05) 0 1px,transparent 1px 3px)}
+.tx-drill{background-color:var(--navy);background-image:var(--noise),repeating-linear-gradient(55deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px)}
+.tx-deep{background-color:var(--deep);background-image:var(--noise),repeating-linear-gradient(55deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
+.tx-denim{background-color:#2b5f91;background-image:var(--noise),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px),repeating-linear-gradient(45deg,rgba(0,20,50,.2) 0 1px,transparent 1px 5px)}
+.tx-felt{background-color:var(--blue-d);background-image:var(--noise),var(--noise);background-size:140px,90px}
+.tx-poly{background-color:var(--red);background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 46%,transparent 62%),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2px)}
+.tx-canvas{background-color:var(--tape);background-image:var(--noise-soft),repeating-linear-gradient(0deg,rgba(90,60,0,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(90,60,0,.13) 0 1px,transparent 1px 3px)}
+.tx-jersey{background-color:var(--navy);background-image:linear-gradient(135deg,rgba(255,255,255,.1) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.1) 25%,transparent 25%);background-size:6px 7px}
+.tx-jersey-w{background-color:#fbfdff;background-image:linear-gradient(135deg,rgba(6,50,95,.09) 25%,transparent 25%),linear-gradient(225deg,rgba(6,50,95,.09) 25%,transparent 25%);background-size:5px 6px}
+.tx-jersey-l{background-color:#cfe5f5;background-image:linear-gradient(135deg,rgba(6,50,95,.12) 25%,transparent 25%),linear-gradient(225deg,rgba(6,50,95,.12) 25%,transparent 25%);background-size:6px 7px}
+.tx-jersey-b{background-color:var(--blue);background-image:linear-gradient(135deg,rgba(0,0,0,.14) 25%,transparent 25%),linear-gradient(225deg,rgba(0,0,0,.14) 25%,transparent 25%);background-size:7px 8px}
+.tx-rib{background:repeating-linear-gradient(90deg,#c13526 0 3px,#9f2a1d 3px 6px)}
+.tx-interlock{background-color:#e3eef7;background-image:radial-gradient(rgba(6,50,95,.16) .7px,transparent .9px);background-size:3px 3px}
+.tx-pique{background-color:var(--tape);background-image:radial-gradient(rgba(255,255,255,.55) 1.3px,transparent 1.6px),radial-gradient(rgba(90,60,0,.18) 1.3px,transparent 1.6px);background-size:7px 7px;background-position:0 0,3.5px 3.5px}
+.tx-franela{background-color:#b8372a;background-image:repeating-linear-gradient(90deg,rgba(4,34,63,.55) 0 7px,transparent 7px 21px),repeating-linear-gradient(0deg,rgba(4,34,63,.55) 0 7px,transparent 7px 21px),repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.35) 13px 14px,transparent 14px 21px),var(--noise)}
+.tx-terry{background-color:#8796a5;background-image:var(--noise),repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px)}
+.tx-felpa{background-color:var(--heather);background-image:var(--noise),var(--noise),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 2px,transparent 2px 4px);background-size:140px,70px,auto}
+.tx-khaki{background-color:#3d5a3f;background-image:var(--noise),repeating-linear-gradient(55deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px)}
+.tx-taslan{background-color:var(--blue);background-image:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%),linear-gradient(rgba(0,0,0,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.16) 1px,transparent 1px);background-size:auto,8px 8px,8px 8px}
+.tx-gingham{background-color:#fff;background-image:linear-gradient(90deg,rgba(22,135,207,.5) 50%,transparent 0),linear-gradient(rgba(22,135,207,.5) 50%,transparent 0);background-size:14px 14px}
+
+/* ---------- Costura ---------- */
+.cosido{position:relative;--si:6px;--sw:2px;--r:10px;--thread:var(--white-thread);border-radius:var(--r)}
+.cosido::after{content:"";position:absolute;inset:var(--si);border:var(--sw) dashed var(--thread);border-radius:max(2px,calc(var(--r) - var(--si)));pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.hilo-navy{--thread:var(--navy-thread)}
+.hilo-oro{--thread:rgba(244,196,48,.95)}
+.hilo-rojo{--thread:rgba(193,53,38,.85)}
+.ruedo{position:relative}
+.ruedo::before{content:"";position:absolute;left:0;right:0;bottom:6px;border-top:2px dashed var(--seam,rgba(244,196,48,.9));filter:drop-shadow(0 1px 0 rgba(0,0,0,.3));pointer-events:none}
+.ruedo-top::before{bottom:auto;top:6px}
+
+/* ---------- Borde picado (tijera zigzag) ---------- */
+.picado-b{-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;padding-bottom:10px}
+.picado-tb{-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/10px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/10px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 51% repeat-x}
+.relieve{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 2px 0 rgba(0,0,0,.12),0 6px 14px rgba(4,34,63,.16)}
+
+/* ---------- Botones: etiquetas tejidas ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;font-family:var(--font-head);text-transform:uppercase;letter-spacing:.07em;font-weight:800;font-size:18px;border:0;cursor:pointer;text-decoration:none;touch-action:manipulation;transition:transform .15s ease-out,box-shadow .15s ease-out;--r:4px;--si:4px;--sw:1.5px}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-tejida{color:#231a00;background-color:var(--tape);background-image:repeating-linear-gradient(0deg,rgba(90,60,0,.11) 0 1px,transparent 1px 2px),linear-gradient(90deg,rgba(0,0,0,.12),transparent 8px,transparent calc(100% - 8px),rgba(0,0,0,.12));--thread:rgba(35,26,0,.55)}
+.btn-denim{color:#fff;--thread:var(--white-thread)}
+.btn-hilo{background:transparent;color:var(--navy);box-shadow:none;--thread:var(--navy-thread)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn-mini{min-height:44px;padding:8px 14px;font-size:15px}
+.btn-block{width:100%}
+
+/* ---------- Logo parche bordado ---------- */
+.parche-logo{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:repeating-conic-gradient(#f4c430 0 3deg,#cf9f15 3deg 6deg);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.parche-logo span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-head);font-weight:800;font-size:17px;color:#fff;letter-spacing:.02em}
+.parche-logo b{color:var(--tape)}
+
+/* ---------- Cinta métrica decorativa ---------- */
+.cinta{height:40px;margin:22px -24px 4px;transform:rotate(-2deg);background-color:var(--tape);background-image:repeating-linear-gradient(90deg,#1d1600 0 1.5px,transparent 1.5px 50px),repeating-linear-gradient(90deg,#1d1600 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#1d1600 0 1px,transparent 1px 5px),var(--noise-soft);background-size:100% 100%,100% 45%,100% 25%,auto;background-repeat:no-repeat,no-repeat,no-repeat,repeat;position:relative;font-family:var(--font-head);font-weight:700;font-size:11px;color:#1d1600;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.cinta span{position:absolute;bottom:3px}
+.cinta::before,.cinta::after{content:"";position:absolute;top:8px;bottom:8px;width:12px;background:linear-gradient(45deg,transparent 45%,rgba(255,255,255,.95) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,rgba(255,255,255,.95) 45% 55%,transparent 55%)}
+.cinta::before{left:34px}.cinta::after{right:34px}
+
+/* ---------- Títulos de sección ---------- */
+.sec-title{font-family:var(--font-head);font-weight:800;text-transform:uppercase;font-size:clamp(26px,5vw,38px);line-height:1;margin:0 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;color:var(--navy)}
+.sec-title small{font-family:var(--font-hand);text-transform:none;font-size:clamp(20px,3.5vw,26px);color:var(--red);font-weight:700}
+
+/* ---------- Parches de servicio ---------- */
+.parche{min-height:120px;padding:16px 16px 14px;color:#fff;display:flex;flex-direction:column;gap:8px;--r:12px;--si:5px}
+.parche h3{margin:0;font-family:var(--font-head);text-transform:uppercase;font-size:22px;line-height:1;letter-spacing:.02em}
+.parche p{margin:0;font-size:14px;line-height:1.35;font-weight:500}
+.parche ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;font-weight:600}
+.parche ul li::before{content:"\2013\00a0";opacity:.8}
+.parche.claro{color:#231a00}
+@media (prefers-reduced-motion:no-preference){
+  .parche:nth-child(4n+1){transform:rotate(-1.2deg)}
+  .parche:nth-child(4n+2){transform:rotate(.8deg)}
+  .parche:nth-child(4n+3){transform:rotate(.6deg)}
+  .parche:nth-child(4n+4){transform:rotate(-.9deg)}
 }
 
-/* ── Utilidades de marca ───────────────────── */
+/* ---------- Etiqueta colgante + regla de precios ---------- */
+.colgante-wrap{position:relative;padding-top:18px}
+.hilo-cuelga{position:absolute;left:-4px;top:0;width:70px;height:60px;pointer-events:none}
+.colgante{position:relative;background:#fffdf8;padding:16px 16px 14px 34px;clip-path:polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%);filter:drop-shadow(0 4px 8px rgba(4,34,63,.18))}
+.colgante::before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;border-radius:50%;background:var(--linen);box-shadow:0 0 0 2.5px #b9c6d2;transform:translateY(-50%)}
+.colgante .nm{font-family:var(--font-head);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1;color:var(--navy);margin:0}
+.colgante .sub{font-size:13px;color:var(--muted)}
+.imperdible{position:absolute;right:14px;top:6px;width:58px;height:22px;transform:rotate(-14deg)}
+.regla{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);position:relative;background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 8px);background-size:100% 6px;background-repeat:no-repeat}
+.regla > div{padding:10px 4px 0 6px;border-left:2px solid var(--ink);font-size:12px;line-height:1.15;position:relative;color:#3a4e62}
+.regla > div b{display:block;font-family:var(--font-head);font-size:24px;color:var(--ink)}
+.regla > div.on b{color:var(--red)}
+.regla > div.on::after{content:"";position:absolute;inset:4px -2px -6px 0;border:2.5px solid var(--red);border-radius:48% 52% 45% 55%/55% 45% 55% 45%;transform:rotate(-3deg);opacity:.85;pointer-events:none}
+.nota{font-size:13px;color:var(--muted);margin-top:12px}
 
-/* Texto con degradado tricolor */
-.text-tricolor {
-  background: linear-gradient(
-    100deg,
-    var(--color-brand-yellow) 0%,
-    var(--color-brand-yellow) 32%,
-    #6f86d6 47%,
-    var(--color-brand-red) 68%,
-    var(--color-brand-red) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* ---------- Trabajos ---------- */
+.trabajo{display:grid;gap:0;margin:0}
+.trabajo .tela{display:block;aspect-ratio:4/5;max-width:100%}
+.trabajo .etq{margin:-14px 6px 0;position:relative;background:#fff;color:var(--navy);font-family:var(--font-head);text-transform:uppercase;font-weight:700;font-size:14px;line-height:1.05;padding:8px 6px;text-align:center;--r:2px;--si:2px;--sw:1.5px;--thread:var(--navy-thread);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.trabajo .etq small{display:block;font-family:var(--font-body);text-transform:none;font-weight:500;font-size:12px;color:var(--muted)}
 
-/* Textura sutil de puntos para secciones planas */
-.texture-dots {
-  background-image: radial-gradient(rgb(0 36 125 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
+/* ---------- Puestos ---------- */
+.puesto{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fff;padding:12px 16px;--r:4px;--si:4px;--sw:1.5px;--thread:var(--navy-thread);box-shadow:0 2px 0 rgba(4,34,63,.08)}
+.puesto .n{font-family:var(--font-head);font-weight:800;font-size:26px;color:var(--blue-d);line-height:1}
+.puesto .nombre{font-weight:600;font-size:15px}
+.puesto .nombre small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.puesto .k{font-family:var(--font-head);letter-spacing:.1em;font-size:13px;text-transform:uppercase;color:#fff;font-weight:700;padding:5px 9px;border-radius:2px}
 
-.texture-dots-light {
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
+/* ---------- Cotizador ---------- */
+.cotizador{background:#fff;padding:20px;--r:14px;--si:7px;--thread:rgba(6,50,95,.3);display:grid;gap:16px;box-shadow:0 6px 18px rgba(4,34,63,.1)}
+.campo{display:grid;gap:6px}
+.campo label{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:14px;color:var(--navy)}
+.bolsillo{background:#fff;--r:8px;--si:4px;--sw:1.5px;--thread:rgba(6,50,95,.35);transition:box-shadow .15s}
+.bolsillo:focus-within{--thread:var(--blue);box-shadow:0 0 0 3px rgba(22,135,207,.25)}
+.bolsillo input,.bolsillo select{width:100%;border:0;background:transparent;padding:13px 14px;font:600 16px var(--font-body);color:var(--ink);min-height:48px;border-radius:8px;position:relative;z-index:1;box-sizing:border-box}
+.bolsillo input:focus,.bolsillo select:focus,.bolsillo input:focus-visible,.bolsillo select:focus-visible{outline:none}
+.ayuda{font-size:13px;color:var(--muted)}
+.cinta-range{-webkit-appearance:none;appearance:none;width:100%;height:42px;margin:0;border-radius:2px;cursor:pointer;background-color:var(--tape);background-image:repeating-linear-gradient(90deg,#1d1600 0 1.5px,transparent 1.5px 10%),repeating-linear-gradient(90deg,#1d1600 0 1px,transparent 1px 2%);background-size:100% 55%,100% 30%;background-repeat:no-repeat;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.cinta-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c13526 55%,#7d1a10);box-shadow:0 3px 5px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
+.cinta-range::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c13526 55%,#7d1a10);box-shadow:0 3px 5px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
+.cinta-range::-moz-range-track{background:transparent}
+.cinta-num{display:flex;justify-content:space-between;font-family:var(--font-head);font-weight:700;font-size:12px;color:var(--muted);margin-top:4px}
+.resultado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.resultado > div{display:grid;gap:2px;min-width:0}
+.resultado small{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:12px;color:var(--muted)}
+.resultado b{font-family:var(--font-head);font-size:clamp(22px,7vw,30px);line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}
+.resultado .ahorro b{color:#1f7a4d}
+.burbuja{background:#e7f7dc;border-radius:12px 12px 12px 2px;padding:12px 14px;font-size:14px;white-space:pre-wrap;color:#183018;border:1px solid #cde8bd;overflow-wrap:anywhere}
+.burbuja-head span{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:13px;color:var(--navy)}
 
-/* Brillo que cruza los botones primarios al hover */
-.btn-shine {
-  position: relative;
-  overflow: hidden;
-}
-.btn-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgb(255 255 255 / 0.35) 50%,
-    transparent 65%
-  );
-  transform: translateX(-110%);
-  transition: transform 0.6s ease;
-}
-.btn-shine:hover::after {
-  transform: translateX(110%);
-}
+/* ---------- Telas ---------- */
+.telas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px 12px;margin:0;padding:0;list-style:none}
+.tela-item{display:grid;gap:6px;min-width:0}
+.tela-item i{display:block;height:74px;box-shadow:0 3px 6px rgba(4,34,63,.14)}
+.tela-item b{font-family:var(--font-head);text-transform:uppercase;font-size:17px;line-height:1;color:var(--navy)}
+.tela-item small{font-size:13px;color:var(--muted);line-height:1.3}
+.peso{display:flex;justify-content:space-between;font-family:var(--font-head);text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:700;color:var(--muted);border-top:3px solid var(--ink);padding-top:6px;margin-top:16px;background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 12px);background-size:100% 6px;background-repeat:no-repeat}
 
-/* ── Cards con relieve 3D del catálogo ─────── */
+/* ---------- Pie ---------- */
+.foot b{display:block;font-family:var(--font-head);font-size:20px;text-transform:uppercase;letter-spacing:.06em;color:#fff}
 
-/*
- * El color lo inyecta ItemCard vía --accent / --accent-deep (lib/catalogAccent).
- * El relieve es una sombra dura sin blur (la "cara" inferior de la card) más
- * una sombra difusa que la despega del fondo. Al presionar, la card baja y la
- * cara se achica: se siente como un botón físico.
- */
-.card-3d {
-  border: 2px solid var(--accent, var(--color-brand-blue));
-  box-shadow:
-    0 6px 0 0 var(--accent-deep, var(--color-brand-blue-deep)),
-    0 14px 26px -10px rgb(26 26 26 / 0.25);
-  transition:
-    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.card-3d:hover {
-  transform: translateY(-6px);
-  box-shadow:
-    0 12px 0 0 var(--accent-deep, var(--color-brand-blue-deep)),
-    0 28px 44px -14px rgb(26 26 26 / 0.3);
-}
-
-.card-3d:active {
-  transform: translateY(-1px);
-  box-shadow:
-    0 3px 0 0 var(--accent-deep, var(--color-brand-blue-deep)),
-    0 10px 18px -10px rgb(26 26 26 / 0.28);
-}
-
-/*
- * Stretched link: el botón que abre el modal se estira sobre toda la card, de
- * modo que un toque en cualquier parte la abre sin anidar controles dentro de
- * un botón (los chips de tamaño y el CTA quedan encima con z-index).
- */
-.card-open-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.card-open-btn:focus-visible {
-  outline: none;
-}
-
-.card-open-btn:focus-visible::after {
-  outline: 3px solid var(--color-brand-blue);
-  outline-offset: 4px;
-  border-radius: 1rem;
-}
-
-/* ── Manchas de pintura tricolor del fondo ─── */
-
-.splash {
-  position: absolute;
-  filter: blur(6px);
-  mix-blend-mode: multiply;
-  will-change: transform;
-}
-
-@keyframes splash-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(1.5rem, -1.25rem, 0) rotate(6deg);
-  }
-}
-
-.animate-splash-drift {
-  animation: splash-drift 26s ease-in-out infinite;
-}
-
-/* ── Entrada del modal de producto ─────────── */
-
-@keyframes overlay-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.animate-overlay-in {
-  animation: overlay-in 0.2s ease-out;
-}
-
-/* Escala + subida: el panel "crece" desde la card que lo abrió. */
-@keyframes modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.animate-modal-in {
-  animation: modal-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ── Burbuja de recordatorio de puntos (menú/carrito) ──── */
-
-@keyframes bubble-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.animate-bubble-in {
-  animation: bubble-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes bubble-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(12px) scale(0.94);
-  }
-}
-.animate-bubble-out {
-  animation: bubble-out 0.16s ease-in forwards;
-}
-
-/* ── Burbuja flotante del carrito y toast de "agregado" ──── */
-
-/* Pulso continuo mientras haya productos en el carrito (llama la atención sin ser un parpadeo agresivo). */
-@keyframes cart-bubble-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(0 36 125 / 0.35);
-  }
-  50% {
-    box-shadow: 0 0 0 12px rgb(0 36 125 / 0);
-  }
-}
-.animate-cart-pulse {
-  animation: cart-bubble-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-.animate-toast-in {
-  animation: toast-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes toast-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.96);
-  }
-}
-.animate-toast-out {
-  animation: toast-out 0.18s ease-in forwards;
-}
-
-/*
- * WebKit/Blink dibujan su propia "x" dentro de input[type="search"], que se
- * sumaba al botón de limpiar con estilo de marca (dos equis). Se oculta la
- * nativa y se conserva el type="search" por su semántica y por el teclado de
- * búsqueda que ofrece en móvil.
- */
-.search-input::-webkit-search-cancel-button,
-.search-input::-webkit-search-decoration {
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-/* Fila de chips desplazable sin barra de scroll visible */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Animación de aparición al hacer scroll (activada por Reveal.tsx) */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Flecha de "scroll" del hero */
-@keyframes float-down {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.9;
-  }
-  50% {
-    transform: translateY(8px);
-    opacity: 0.5;
-  }
-}
-.animate-float-down {
-  animation: float-down 1.8s ease-in-out infinite;
-}
-
-/* Ingredientes flotando en la escena 3D (PizzaShowcase) */
-@keyframes float-y {
-  0%,
-  100% {
-    margin-top: 0;
-  }
-  50% {
-    margin-top: -12px;
-  }
-}
-.animate-float-y {
-  animation: float-y 4s ease-in-out infinite;
-}
-
-/* Vapor de la pizza recién armada (PizzaBuilder) */
-@keyframes steam {
-  0% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  50% {
-    opacity: 0.6;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-22px);
-  }
-}
-.animate-steam {
-  animation: steam 2.4s ease-in-out infinite;
-}
-
-/* Entrada de cada slide del carrusel de destacados/más pedidos (hero del menú) */
-@keyframes hero-slide-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-hero-slide-in {
-  animation: hero-slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Barra de progreso del slide activo: al terminar, el carrusel avanza (onAnimationEnd) */
-@keyframes hero-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.animate-hero-progress {
-  animation-name: hero-progress;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
-/* Fondo del hero del menú: auroras tricolor que derivan y rayos que giran (HeroBackdrop) */
-@keyframes aurora-a {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(12%, 10%, 0) scale(1.15);
-  }
-}
-@keyframes aurora-b {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.1);
-  }
-  to {
-    transform: translate3d(-14%, -8%, 0) scale(0.95);
-  }
-}
-@keyframes aurora-c {
-  from {
-    transform: translate3d(0, 0, 0) scale(0.9);
-  }
-  to {
-    transform: translate3d(-18%, 12%, 0) scale(1.1);
-  }
-}
-.animate-aurora-a {
-  will-change: transform;
-  animation: aurora-a 18s ease-in-out infinite alternate;
-}
-.animate-aurora-b {
-  will-change: transform;
-  animation: aurora-b 23s ease-in-out infinite alternate;
-}
-.animate-aurora-c {
-  will-change: transform;
-  animation: aurora-c 27s ease-in-out infinite alternate;
-}
-
-@keyframes sunburst {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.animate-sunburst {
-  will-change: transform;
-  animation: sunburst 90s linear infinite;
-}
-
-/* Ken Burns sutil para las fotos del hero */
-@keyframes ken-burns {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.08);
-  }
-}
-.animate-ken-burns {
-  animation: ken-burns 7s ease-out forwards;
-}
-
-/* Respeta la preferencia de usuarios con movimiento reducido */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .animate-float-down,
-  .animate-ken-burns,
-  .animate-steam,
-  .animate-float-y,
-  .animate-splash-drift,
-  .animate-overlay-in,
-  .animate-modal-in,
-  .animate-bubble-in,
-  .animate-bubble-out,
-  .animate-cart-pulse,
-  .animate-toast-in,
-  .animate-toast-out,
-  .animate-hero-slide-in,
-  .animate-hero-progress,
-  .animate-aurora-a,
-  .animate-aurora-b,
-  .animate-aurora-c,
-  .animate-sunburst {
-    animation: none;
-  }
-  .btn-shine::after {
-    display: none;
-  }
-  /* El relieve se conserva (es identidad visual, no movimiento); lo que se
-     apaga es el desplazamiento al hover/press. */
-  .card-3d,
-  .card-3d:hover,
-  .card-3d:active {
-    transform: none;
-    transition: none;
-  }
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.bolsillo{transition:none}
+  .btn:active{transform:none}
 }

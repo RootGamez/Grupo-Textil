@@ -1,47 +1,55 @@
 import type { Metadata, Viewport } from "next";
-import { Bangers, Poppins } from "next/font/google";
+import { Barlow, Barlow_Condensed, Caveat } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
-import { CartProvider } from "@/lib/cart";
 import { siteConfig } from "@/lib/siteConfig";
 import "./globals.css";
 
-const bangers = Bangers({
-  weight: "400",
+const barlowCondensed = Barlow_Condensed({
+  weight: ["500", "600", "700", "800"],
   subsets: ["latin"],
-  variable: "--font-bangers",
+  variable: "--font-barlow-condensed",
   display: "swap",
 });
 
-const poppins = Poppins({
+const barlow = Barlow({
   weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
-  variable: "--font-poppins",
+  variable: "--font-barlow",
   display: "swap",
 });
 
-// Color de la barra del navegador / splash de la app instalada (= --color-brand-blue).
+const caveat = Caveat({
+  weight: ["600", "700"],
+  subsets: ["latin"],
+  variable: "--font-caveat",
+  display: "swap",
+});
+
+// Color de la barra del navegador (= --navy).
 export const viewport: Viewport = {
-  themeColor: "#00247d",
+  themeColor: "#06325f",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
+
+const TITLE = `${siteConfig.fullName} | Bordado, sublimado y confección en Pisco, Ica`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  // iOS: al "Añadir a pantalla de inicio" abre sin barra de Safari y con este nombre.
   appleWebApp: {
     capable: true,
     title: "F&A Grupo Textil",
     statusBarStyle: "default",
   },
-  title: {
-    default: `${siteConfig.fullName} | Ropa, bordado y sublimado en Pisco, Ica`,
-    template: `%s | ${siteConfig.fullName}`,
-  },
+  title: { default: TITLE, template: `%s | ${siteConfig.fullName}` },
   description: siteConfig.description,
   keywords: [
-    "ropa Pisco",
     "bordado Pisco",
     "sublimado Pisco",
+    "estampado Pisco",
     "uniformes personalizados Pisco",
+    "ropa deportiva a medida",
     "F&A Grupo Textil",
     "confección Ica",
   ],
@@ -50,18 +58,14 @@ export const metadata: Metadata = {
     locale: "es_PE",
     url: siteConfig.url,
     siteName: siteConfig.fullName,
-    title: `${siteConfig.fullName} | Ropa, bordado y sublimado en Pisco, Ica`,
+    title: TITLE,
     description: siteConfig.description,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.fullName} | Ropa, bordado y sublimado en Pisco, Ica`,
-    description: siteConfig.description,
-  },
+  twitter: { card: "summary_large_image", title: TITLE, description: siteConfig.description },
   robots: { index: true, follow: true },
 };
 
-/** JSON-LD Schema.org tipo LocalBusiness para SEO local */
+/** JSON-LD Schema.org tipo LocalBusiness para SEO local. */
 function buildBusinessJsonLd(): string {
   return JSON.stringify({
     "@context": "https://schema.org",
@@ -92,9 +96,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" className={`${bangers.variable} ${poppins.variable}`}>
+    <html
+      lang="es-PE"
+      className={`${barlowCondensed.variable} ${barlow.variable} ${caveat.variable}`}
+    >
       <body>
-        <CartProvider>{children}</CartProvider>
+        {children}
         <ServiceWorkerRegister />
         <script
           type="application/ld+json"
