@@ -1,10 +1,10 @@
 import { sign, verify } from 'hono/jwt';
-import type { AuthUser } from '../env';
+import type { JwtUser } from '../env';
 
 const EXPIRY_SECONDS = 60 * 60 * 24; // 1 dia (la revalidación de rol vive en el middleware de auth)
 const ALG = 'HS256';
 
-export interface JwtPayload extends AuthUser {
+export interface JwtPayload extends JwtUser {
   /**
    * Versión de sesión del usuario al firmar. Si no coincide con users.token_version
    * (que se incrementa al cambiar la contraseña), el token queda inválido.
@@ -16,7 +16,7 @@ export interface JwtPayload extends AuthUser {
 }
 
 export async function signToken(
-  user: AuthUser,
+  user: JwtUser,
   secret: string,
   tokenVersion: number,
 ): Promise<string> {

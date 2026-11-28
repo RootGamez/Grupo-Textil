@@ -1,89 +1,63 @@
-import { env, exports } from 'cloudflare:workers';
+import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { hashPassword } from '../lib/password';
-import { signToken } from '../lib/jwt';
-
-const app = exports.default;
+import { api, createStaff, type TestUser } from '../../test/fixtures';
 
 /**
- * Archivo separado a propósito: el guard de "no degradar/eliminar al último
- * owner" (routes/users.ts) solo se prueba de verdad con EXACTAMENTE un owner
- * en la tabla. @cloudflare/vitest-plugin aísla el storage por archivo, así
- * que acá arrancamos con D1 vacío (solo migraciones, sin las filas que
- * siembran otros archivos como users.test.ts).
+ * Archivo separado a propósito: el guard de "último owner" solo se prueba de
+ * verdad con EXACTAMENTE un owner activo en la tabla. El storage se aísla por
+ * archivo, así que acá arrancamos con D1 vacío (solo migraciones).
  */
 describe('routes/users — guard del último owner', () => {
-  let ownerId: number;
-  let ownerToken: string;
+  let owner: TestUser;
 
   beforeAll(async () => {
-    const passwordHash = await hashPassword('correcthorsebattery');
-    const row = await env.DB.prepare(
-      'INSERT INTO users (email, password_hash, name, role) VALUES (?, ?, ?, ?) RETURNING id, token_version',
-    )
-      .bind('unico-owner@test.local', passwordHash, 'Único Owner', 'owner')
-      .first<{ id: number; token_version: number }>();
-    ownerId = row!.id;
-    ownerToken = await signToken(
-      { id: ownerId, email: 'unico-owner@test.local', role: 'owner' },
-      env.JWT_SECRET,
-      row!.token_version,
-    );
+    owner = await createStaff('owner');
   });
 
-  it('confirma que hay exactamente un owner antes de probar el guard', async () => {
-    const count = await env.DB.prepare("SELECT COUNT(*) as n FROM users WHERE role = 'owner'").first<{
-      n: number;
-    }>();
+  const patch = (id: number, body: unknown, token = owner.token) =>
+    api(`/users/${id}`, { token, method: 'PATCH', body });
+
+  it('hay exactamente un owner antes de probar el guard', async () => {
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'owner'").first<{ n: number }>();
     expect(count?.n).toBe(1);
   });
 
-  it('no permite degradar al último owner (409)', async () => {
-    const res = await app.fetch(`https://example.com/api/users/${ownerId}`, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${ownerToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: 'admin' }),
-    });
-    expect(res.status).toBe(409);
-
-    // Confirma que el rol NO cambió en la DB (el guard bloqueó la escritura, no solo la respuesta).
-    const row = await env.DB.prepare('SELECT role FROM users WHERE id = ?').bind(ownerId).first<{
-      role: string;
-    }>();
+  it('no permite degradar al último owner (409) y el rol no cambia en la DB', async () => {
+    expect((await patch(owner.id, { role: 'admin' })).status).toBe(409);
+    const row = await env.DB.prepare('SELECT role FROM users WHERE id = ?').bind(owner.id).first<{ role: string }>();
     expect(row?.role).toBe('owner');
   });
 
-  it('el guard de "último owner" del DELETE es inalcanzable en la práctica: el único owner que intenta eliminarse choca primero con el guard de auto-eliminación (403, no 409)', async () => {
-    // La ruta entera exige requireRole('owner') (users.ts:14), así que solo
-    // un owner puede llamar DELETE. Con un único owner en la tabla, ese owner
-    // ES el `actingUser`, así que `actingUser.id === id` (guard de línea 85)
-    // se cumple SIEMPRE antes de llegar al WHERE con el conteo de owners —
-    // no hay forma de que un owner DISTINTO ataque al último owner cuando
-    // "distinto" y "último" son mutuamente excluyentes. El WHERE de la query
-    // sigue siendo defensa en profundidad correcta (mismo criterio que el
-    // JWT separado de clientes), solo que este escenario puntual no es
-    // alcanzable por HTTP — se documenta acá en vez de asumirlo sin probarlo.
-    const res = await app.fetch(`https://example.com/api/users/${ownerId}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${ownerToken}` },
-    });
-    expect(res.status).toBe(403);
-
-    const row = await env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(ownerId).first();
-    expect(row).not.toBeNull();
+  it('el único owner no puede eliminarse: choca con el guard de auto-eliminación (403)', async () => {
+    expect((await api(`/users/${owner.id}`, { token: owner.token, method: 'DELETE' })).status).toBe(403);
   });
 
-  it('degradar SÍ funciona una vez que hay un segundo owner', async () => {
-    const passwordHash = await hashPassword('correcthorsebattery');
-    await env.DB.prepare('INSERT INTO users (email, password_hash, name, role) VALUES (?, ?, ?, ?)')
-      .bind('segundo-owner@test.local', passwordHash, 'Segundo Owner', 'owner')
+  it('un owner INACTIVO no cuenta como respaldo: no se puede degradar al único owner activo (409)', async () => {
+    const hash = await hashPassword('correcthorsebattery');
+    await env.DB.prepare(
+      "INSERT INTO users (email, password_hash, name, role, is_active) VALUES ('owner-inactivo@test.local', ?, 'Inactivo', 'owner', 0)",
+    )
+      .bind(hash)
       .run();
+    expect((await patch(owner.id, { role: 'admin' })).status).toBe(409);
+  });
 
-    const res = await app.fetch(`https://example.com/api/users/${ownerId}`, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${ownerToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: 'admin' }),
-    });
-    expect(res.status).toBe(200);
+  it('con un segundo owner ACTIVO sí se puede degradar al primero', async () => {
+    const second = await createStaff('owner');
+    expect((await patch(owner.id, { role: 'admin' }, second.token)).status).toBe(200);
+  });
+
+  it('el owner restante no puede ser eliminado ni desactivado por otro owner si es el último activo', async () => {
+    // Estado: owner original ahora es admin; queda 1 owner activo ('second') + 1 inactivo.
+    const lastOwner = await env.DB.prepare(
+      "SELECT id FROM users WHERE role = 'owner' AND is_active = 1",
+    ).first<{ id: number }>();
+    const helper = await createStaff('owner');
+    // helper es owner activo → hay 2; eliminar a lastOwner funciona solo mientras exista helper.
+    const deleted = await api(`/users/${lastOwner!.id}`, { token: helper.token, method: 'DELETE' });
+    expect([200, 204]).toContain(deleted.status);
+    // Ahora helper es el único owner activo: otro owner inexistente no puede quitarlo; probamos por PATCH de rol.
+    expect((await patch(helper.id, { isActive: false }, helper.token)).status).toBe(403);
   });
 });

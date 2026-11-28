@@ -8,15 +8,15 @@ import {
   WRONG_CURRENT_PASSWORD_MESSAGE,
   type ChangePasswordResponse,
   type LoginResponse,
+  type MeResponse,
   type MessageResponse,
 } from '@fa/shared';
 import type { AppEnv } from '../env';
-import type { UserRow } from '../db/rows';
-import { mapUser } from '../db/rows';
+import type { LocationRow, UserRow } from '../db/rows';
 import { hashPassword, verifyPassword, DUMMY_PASSWORD_HASH } from '../lib/password';
 import { signToken } from '../lib/jwt';
 import { requestPasswordReset, resetPassword, RESET_MESSAGE } from '../lib/password-reset';
-import { badRequest, unauthorized } from '../lib/http-error';
+import { badRequest, forbidden, unauthorized } from '../lib/http-error';
 import { requireAuth } from '../middleware/auth';
 import { rateLimit } from '../middleware/rate-limit';
 import { parseBody } from '../lib/validate';
@@ -36,6 +36,8 @@ authRoutes.post('/login', rateLimit((env) => env.LOGIN_LIMITER), async (c) => {
   const passwordHash = row?.password_hash ?? DUMMY_PASSWORD_HASH;
   const valid = await verifyPassword(body.password, passwordHash);
   if (!row || !valid) throw unauthorized('Credenciales inválidas');
+  // Solo tras validar la contraseña: así no se delata el estado de una cuenta ajena.
+  if (!row.is_active) throw forbidden('Tu cuenta está desactivada. Habla con el administrador.');
 
   // Rastro de auditoría: el owner puede ver el último acceso de cada cuenta.
   await c.env.DB.prepare("UPDATE users SET last_login_at = datetime('now') WHERE id = ?")
@@ -50,25 +52,36 @@ authRoutes.post('/login', rateLimit((env) => env.LOGIN_LIMITER), async (c) => {
   return c.json<LoginResponse>({ token });
 });
 
-authRoutes.get('/me', requireAuth, async (c) => {
-  const authUser = c.get('user');
-  const row = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?')
-    .bind(authUser.id)
-    .first<UserRow>();
-  if (!row) throw unauthorized();
-  return c.json(mapUser(row));
-});
+type MeRow = Pick<UserRow, 'id' | 'email' | 'name' | 'role'> &
+  Partial<Pick<LocationRow, 'slug' | 'kind'>> & { location_id: number | null; location_name: string | null };
 
-// Perfil propio (cualquier rol): solo el nombre. Email y rol los gestiona el owner en /users.
+/** Usuario con su puesto resuelto (el POS lo usa para fijar el puesto). */
+async function loadMe(db: D1Database, userId: number): Promise<MeResponse> {
+  const row = await db
+    .prepare(
+      `SELECT u.id, u.email, u.name, u.role, u.location_id,
+              l.slug, l.kind, l.name AS location_name
+         FROM users u LEFT JOIN locations l ON l.id = u.location_id
+        WHERE u.id = ?`,
+    )
+    .bind(userId)
+    .first<MeRow>();
+  if (!row) throw unauthorized();
+  const location =
+    row.location_id === null || !row.slug || !row.kind
+      ? null
+      : { id: row.location_id, slug: row.slug, name: row.location_name ?? '', kind: row.kind };
+  return { id: row.id, email: row.email, name: row.name, role: row.role, location };
+}
+
+authRoutes.get('/me', requireAuth, async (c) => c.json<MeResponse>(await loadMe(c.env.DB, c.get('user').id)));
+
+// Perfil propio (cualquier rol): solo el nombre. Email, rol y puesto los gestiona el owner en /users.
 authRoutes.patch('/me', requireAuth, async (c) => {
   const authUser = c.get('user');
   const body = await parseBody(c, updateProfileSchema);
-
-  const row = await c.env.DB.prepare('UPDATE users SET name = ? WHERE id = ? RETURNING *')
-    .bind(body.name, authUser.id)
-    .first<UserRow>();
-  if (!row) throw unauthorized();
-  return c.json(mapUser(row));
+  await c.env.DB.prepare('UPDATE users SET name = ? WHERE id = ?').bind(body.name, authUser.id).run();
+  return c.json<MeResponse>(await loadMe(c.env.DB, authUser.id));
 });
 
 /**

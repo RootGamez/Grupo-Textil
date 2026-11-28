@@ -24,6 +24,8 @@ export interface Bindings {
    */
   LOGIN_LIMITER?: RateLimit;
   EVENTS_LIMITER?: RateLimit;
+  /** Opcional: límite propio de POST /public/quotes (si falta, usa EVENTS_LIMITER con otra clave). */
+  QUOTES_LIMITER?: RateLimit;
   /**
    * Emails transaccionales (opcional), ver `lib/mailer.ts`. Son secrets
    * (`wrangler secret put`). Sin ellos el mailer es no-op (no se envía nada).
@@ -32,11 +34,20 @@ export interface Bindings {
   MAIL_LAMBDA_SECRET?: string;
 }
 
-/** Datos del usuario autenticado, adjuntados al contexto por el middleware de auth */
-export interface AuthUser {
+/** Identidad firmada en el JWT (lo mínimo; el resto se relee de la DB en cada request). */
+export interface JwtUser {
   id: number;
   email: string;
   role: Role;
+}
+
+/**
+ * Usuario autenticado en el contexto, adjuntado por el middleware de auth.
+ * `locationId` sale de la fila de users
+ * (fuente de verdad, no del token): un seller solo opera en ese puesto.
+ */
+export interface AuthUser extends JwtUser {
+  locationId: number | null;
 }
 
 export interface Variables {

@@ -1,28 +1,32 @@
+import type { ItemConfig } from './catalog-config';
+import { selectIn } from './in-query';
+
 /**
- * Portadas de ítem del menú: la primera media (menor display_order) de cada
- * uno. Compartido por el listado de ítems y las secciones del catálogo
- * (evita duplicar la subquery, mismo patrón que coverKeysByProduct en Jaw).
+ * Portadas: la primera media (menor display_order, luego menor id) de cada
+ * producto/servicio. Compartido por los listados del CMS, el POS y el catálogo
+ * público (evita duplicar la subquery).
  */
 export async function coverKeysByItem(
   db: D1Database,
-  itemIds: number[],
+  config: ItemConfig,
+  itemIds: readonly number[],
 ): Promise<Map<number, string>> {
   const covers = new Map<number, string>();
   if (itemIds.length === 0) return covers;
 
-  const placeholders = itemIds.map(() => '?').join(',');
-  const { results } = await db
-    .prepare(
-      `SELECT im.item_id, im.r2_key
-         FROM item_media im
-        WHERE im.item_id IN (${placeholders})
-          AND im.display_order = (
-            SELECT MIN(display_order) FROM item_media
-             WHERE item_id = im.item_id
+  const rows = await selectIn<{ item_id: number; r2_key: string }>(
+    db,
+    (placeholders) =>
+      `SELECT m.${config.fk} AS item_id, m.r2_key
+         FROM ${config.mediaTable} m
+        WHERE m.${config.fk} IN (${placeholders})
+          AND m.id = (
+            SELECT m2.id FROM ${config.mediaTable} m2
+             WHERE m2.${config.fk} = m.${config.fk}
+             ORDER BY m2.display_order ASC, m2.id ASC LIMIT 1
           )`,
-    )
-    .bind(...itemIds)
-    .all<{ item_id: number; r2_key: string }>();
-  for (const row of results) covers.set(row.item_id, row.r2_key);
+    itemIds,
+  );
+  for (const row of rows) covers.set(row.item_id, row.r2_key);
   return covers;
 }

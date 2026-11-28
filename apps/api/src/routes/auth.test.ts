@@ -1,10 +1,11 @@
-import { env, exports } from 'cloudflare:workers';
+import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { MeResponse } from '@fa/shared';
 import { hashPassword } from '../lib/password';
 import { hashResetToken } from '../lib/reset-token';
 import { signToken } from '../lib/jwt';
+import { api, app, createStaff, locationId } from '../../test/fixtures';
 
-const app = exports.default;
 const jsonHeaders = { 'Content-Type': 'application/json' };
 
 async function createUser(email: string, password: string): Promise<number> {
@@ -227,5 +228,44 @@ describe('POST /api/auth/change-password', () => {
 
     expect((await change('currentpassword1', 'currentpassword1')).status).toBe(400);
     expect((await change('currentpassword1', 'brandnewpassword2')).status).toBe(200);
+  });
+});
+
+describe('login de cuenta desactivada', () => {
+  it('rechaza con 403 solo si la contraseña es correcta, y no con la incorrecta', async () => {
+    const userId = await createUser('inactive-login@test.local', 'correcthorsebattery');
+    await env.DB.prepare('UPDATE users SET is_active = 0 WHERE id = ?').bind(userId).run();
+
+    const good = await api('/auth/login', { method: 'POST', body: { email: 'inactive-login@test.local', password: 'correcthorsebattery' } });
+    const bad = await api('/auth/login', { method: 'POST', body: { email: 'inactive-login@test.local', password: 'incorrecta123' } });
+    expect(good.status).toBe(403);
+    expect(bad.status).toBe(401);
+  });
+
+  it('invalida un JWT vigente de una cuenta desactivada (401)', async () => {
+    const staff = await createStaff('admin');
+    await env.DB.prepare('UPDATE users SET is_active = 0 WHERE id = ?').bind(staff.id).run();
+    expect((await api('/auth/me', { token: staff.token })).status).toBe(401);
+  });
+});
+
+describe('GET/PATCH /api/auth/me', () => {
+  it('devuelve el usuario con su puesto resuelto (seller)', async () => {
+    const location = await locationId('san-clemente');
+    const seller = await createStaff('seller', location);
+    const res = await api<MeResponse>('/auth/me', { token: seller.token });
+    expect(res.status).toBe(200);
+    expect(res.body.role).toBe('seller');
+    expect(res.body.location).toMatchObject({ id: location, slug: 'san-clemente', kind: 'mixed' });
+    expect(res.body).not.toHaveProperty('passwordHash');
+  });
+
+  it('un admin sin puesto recibe location null y puede cambiar su nombre', async () => {
+    const admin = await createStaff('admin');
+    const me = await api<MeResponse>('/auth/me', { token: admin.token });
+    expect(me.body.location).toBeNull();
+    const patched = await api<MeResponse>('/auth/me', { token: admin.token, method: 'PATCH', body: { name: 'Nombre Nuevo' } });
+    expect(patched.status).toBe(200);
+    expect(patched.body.name).toBe('Nombre Nuevo');
   });
 });

@@ -77,7 +77,7 @@ export async function requestPasswordReset(
   const target = TARGETS[audience];
   const { accountsTable, tokensTable, accountIdColumn } = target;
 
-  const account = await env.DB.prepare(`SELECT id FROM ${accountsTable} WHERE email = ?`)
+  const account = await env.DB.prepare(`SELECT id FROM ${accountsTable} WHERE email = ? AND is_active = 1`)
     .bind(email)
     .first<{ id: number }>();
   const accountId = account?.id ?? -1;

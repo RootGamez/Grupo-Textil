@@ -1,14 +1,15 @@
 import { Hono } from 'hono';
+import type { PaymentMethod } from '@fa/shared';
 import type { AppEnv } from '../env';
 import { mapPaymentMethod, type PaymentMethodRow } from '../db/rows';
-import { requireAuth, requireRole } from '../middleware/auth';
+import { requireAuth } from '../middleware/auth';
 
-/** Métodos de pago activos, para el selector del POS y de gastos (solo staff). */
+/** Métodos de pago activos (selector del POS, abonos y gastos). Cualquier usuario logueado. */
 export const paymentMethodRoutes = new Hono<AppEnv>();
 
-paymentMethodRoutes.get('/', requireAuth, requireRole('owner', 'admin', 'cashier'), async (c) => {
+paymentMethodRoutes.get('/', requireAuth, async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT * FROM payment_methods WHERE is_active = 1 ORDER BY display_order ASC, key ASC',
   ).all<PaymentMethodRow>();
-  return c.json(results.map(mapPaymentMethod));
+  return c.json<PaymentMethod[]>(results.map(mapPaymentMethod));
 });
