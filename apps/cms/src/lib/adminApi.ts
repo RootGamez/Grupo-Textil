@@ -5,12 +5,14 @@
  * borra; el CMS usa PATCH `isActive` para desactivar.
  */
 import type {
+  BusinessSettings,
   CreateUserInput,
   Location,
   LocationInput,
   LocationUpdateInput,
   QuoteRecord,
   QuoteStatus,
+  SettingsUpdateInput,
   UpdateUserInput,
   User,
   WhatsappConfig,
@@ -33,6 +35,11 @@ export const locationsApi = {
 export const whatsappApi = {
   get: () => api.get<WhatsappConfig>('/whatsapp'),
   update: (input: WhatsappUpdateInput) => api.patch<WhatsappConfig>('/whatsapp', input),
+};
+
+export const settingsApi = {
+  get: () => api.get<BusinessSettings>('/settings'),
+  update: (input: SettingsUpdateInput) => api.patch<BusinessSettings>('/settings', input),
 };
 
 export const quotesApi = {

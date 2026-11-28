@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CategoryKind, QuoteStatus } from '@fa/shared';
-import { locationsApi, quotesApi, usersApi, whatsappApi } from '../lib/adminApi';
+import { locationsApi, quotesApi, settingsApi, usersApi, whatsappApi } from '../lib/adminApi';
 import { categoriesApi, fabricsApi, productsApi, servicesApi, type CatalogListParams } from '../lib/catalogApi';
 import { customersApi } from '../lib/customersApi';
 import { inventoryApi } from '../lib/inventoryApi';
@@ -23,6 +23,8 @@ export const useUsers = () => useAsync(() => usersApi.list(), []);
 export const useLocations = () => useAsync(() => locationsApi.list(), []);
 
 export const useWhatsappConfig = () => useAsync(() => whatsappApi.get(), []);
+
+export const useBusinessSettings = () => useAsync(() => settingsApi.get(), []);
 
 export const useQuotes = (status?: QuoteStatus) => useAsync(() => quotesApi.list(status), [status]);
 

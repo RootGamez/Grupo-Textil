@@ -18,6 +18,7 @@ import {
 } from './catalog-media';
 import { fabricRoutes } from './fabrics';
 import { whatsappRoutes } from './whatsapp';
+import { settingsRoutes } from './settings';
 import { quoteRoutes } from './quotes';
 import { publicRoutes } from './public';
 import { publicQuoteRoutes } from './public-quotes';
@@ -52,6 +53,7 @@ export function mountCoreRoutes(app: Hono<AppEnv>): void {
   app.route('/service-media', serviceMediaRoutes);
   app.route('/fabrics', fabricRoutes);
   app.route('/whatsapp', whatsappRoutes);
+  app.route('/settings', settingsRoutes);
   app.route('/quotes', quoteRoutes);
 
   app.route('/public', publicRoutes);

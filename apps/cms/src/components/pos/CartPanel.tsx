@@ -10,6 +10,7 @@ import { CustomerPicker } from './CustomerPicker';
 
 interface CartPanelProps {
   rows: PricedCartLine[];
+  maxDiscountBp: number | null;
   onCharge: () => void;
   onOrder: () => void;
 }
@@ -42,7 +43,7 @@ function Totals({ rows }: { rows: PricedCartLine[] }) {
 }
 
 /** Ticket: líneas con precio de lista y precio REAL editable, cliente y cobro. */
-export function CartPanel({ rows, onCharge, onOrder }: CartPanelProps) {
+export function CartPanel({ rows, maxDiscountBp, onCharge, onOrder }: CartPanelProps) {
   const { customer, setCustomer, setQty, setPrice, remove, clear } = usePosCartStore();
   const blockers = cartBlockers(rows);
   const ready = blockers.length === 0;
@@ -62,7 +63,7 @@ export function CartPanel({ rows, onCharge, onOrder }: CartPanelProps) {
       ) : (
         <ul>
           {rows.map((row) => (
-            <CartLineRow key={row.line.key} row={row} onQuantity={setQty} onPrice={setPrice} onRemove={remove} />
+            <CartLineRow key={row.line.key} row={row} maxDiscountBp={maxDiscountBp} onQuantity={setQty} onPrice={setPrice} onRemove={remove} />
           ))}
         </ul>
       )}

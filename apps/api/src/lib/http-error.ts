@@ -15,3 +15,4 @@ export const badRequest = (msg = 'Solicitud inválida') => new HttpError(400, ms
 export const conflict = (msg = 'Conflicto') => new HttpError(409, msg);
 export const tooManyRequests = (msg = 'Demasiadas solicitudes, intenta de nuevo en un momento') =>
   new HttpError(429, msg);
+export const unprocessable = (msg = 'No se puede procesar la solicitud') => new HttpError(422, msg);

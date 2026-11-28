@@ -5,7 +5,10 @@
  */
 import {
   estimateQuote,
+  formatBasisPoints,
+  formatPEN,
   lineDiscountCents,
+  minSellerUnitCents,
   summarizeLines,
   type PriceTier,
   type QuoteLineInput,
@@ -30,6 +33,10 @@ export interface PricedCartLine {
   needsPrice: boolean;
   /** El ítem ya no está en el catálogo del puesto. */
   missing: boolean;
+  /** Precio mínimo por unidad para un seller (tope de regateo); null = sin tope (admin, sin lista o línea libre). */
+  minUnitCents: number | null;
+  /** El real tipeado baja del mínimo permitido (la API lo rechazaría con 422). */
+  belowMinimum: boolean;
 }
 
 function toQuoteLine(line: CartLine, index: CatalogIndex): QuoteLineInput | null {
@@ -60,15 +67,33 @@ function tiersOf(line: CartLine, index: CatalogIndex): readonly PriceTier[] {
   return [];
 }
 
+/** Mínimo por unidad con tope de regateo; las líneas libres y los ítems sin lista no tienen tope. */
+function minimumFor(line: CartLine, listUnit: number | null, maxDiscountBp: number | null): number | null {
+  if (maxDiscountBp === null || line.kind === 'custom' || listUnit === null) return null;
+  return minSellerUnitCents(listUnit, maxDiscountBp);
+}
+
 function priceOne(
   line: CartLine,
   listUnit: number | null,
   tierQuantity: number,
   missing: boolean,
   index: CatalogIndex,
+  maxDiscountBp: number | null,
 ): PricedCartLine {
   const unit = line.realUnitCents ?? listUnit;
-  const base = { line, listUnitCents: listUnit, unitCents: unit, tierQuantity, missing, needsPrice: unit === null };
+  const minUnitCents = minimumFor(line, listUnit, maxDiscountBp);
+  const belowMinimum = minUnitCents !== null && unit !== null && unit < minUnitCents;
+  const base = {
+    line,
+    listUnitCents: listUnit,
+    unitCents: unit,
+    tierQuantity,
+    missing,
+    needsPrice: unit === null,
+    minUnitCents,
+    belowMinimum,
+  };
   if (unit === null) return { ...base, lineTotalCents: 0, discountCents: 0, upsell: null };
   const discountCents =
     listUnit === null ? 0 : lineDiscountCents({ quantity: line.quantity, listUnitPriceCents: listUnit, unitPriceCents: unit });
@@ -80,17 +105,24 @@ function priceOne(
   };
 }
 
-/** Líneas con lista, real y descuento. Las libres tienen lista = real. */
-export function priceCart(lines: readonly CartLine[], index: CatalogIndex): PricedCartLine[] {
+/**
+ * Líneas con lista, real y descuento. Las libres tienen lista = real.
+ * `maxDiscountBp` (solo seller) activa el aviso de tope de regateo; `null` = sin tope.
+ */
+export function priceCart(
+  lines: readonly CartLine[],
+  index: CatalogIndex,
+  maxDiscountBp: number | null = null,
+): PricedCartLine[] {
   const quoteInputs = lines.map((line) => toQuoteLine(line, index));
   const estimated = estimateQuote(quoteInputs.filter((input): input is QuoteLineInput => input !== null));
   let cursor = 0;
   return lines.map((line, position) => {
-    if (line.kind === 'custom') return priceOne(line, line.realUnitCents, line.quantity, false, index);
-    if (quoteInputs[position] === null) return priceOne(line, null, line.quantity, true, index);
+    if (line.kind === 'custom') return priceOne(line, line.realUnitCents, line.quantity, false, index, maxDiscountBp);
+    if (quoteInputs[position] === null) return priceOne(line, null, line.quantity, true, index, maxDiscountBp);
     const quoted = estimated.lines[cursor]!;
     cursor += 1;
-    return priceOne(line, quoted.unitPriceCents, quoted.tierQuantity, false, index);
+    return priceOne(line, quoted.unitPriceCents, quoted.tierQuantity, false, index, maxDiscountBp);
   });
 }
 
@@ -110,11 +142,20 @@ export function cartTotals(priced: readonly PricedCartLine[]): CartTotals {
   );
 }
 
-/** Motivos por los que el carrito aún no se puede cobrar (vacío = listo). */
+/** Mensaje de una línea que baja del mínimo permitido; null si cumple. */
+export function minimumMessage(row: PricedCartLine, maxDiscountBp: number | null): string | null {
+  if (!row.belowMinimum || row.minUnitCents === null || maxDiscountBp === null) return null;
+  return `Mínimo ${formatPEN(row.minUnitCents)} c/u (tope de regateo ${formatBasisPoints(maxDiscountBp)}%)`;
+}
+
+/** Motivos por los que el carrito aún no se puede cobrar (vacío = listo). El servidor sigue siendo la autoridad. */
 export function cartBlockers(priced: readonly PricedCartLine[]): string[] {
   const issues: string[] = [];
   if (priced.length === 0) issues.push('Agrega al menos un producto o servicio.');
   if (priced.some((row) => row.missing)) issues.push('Hay ítems que ya no están disponibles en este puesto. Quítalos.');
   if (priced.some((row) => row.needsPrice)) issues.push('Pon el precio en los ítems que no tienen precio de lista.');
+  if (priced.some((row) => row.belowMinimum)) {
+    issues.push('Hay precios por debajo del mínimo permitido. Sube el precio o pide a un administrador que venda.');
+  }
   return issues;
 }

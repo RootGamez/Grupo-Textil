@@ -37,11 +37,17 @@ describe('routes/customers', () => {
     expect((await create({ name: 'Con DNI', documentNumber: '12345678' })).status).toBe(201);
   });
 
-  it('PATCH parcial y 404; la búsqueda trata % como texto literal', async () => {
+  it('PATCH solo admin/owner (seller 403, sin tocar el dato); 404; la búsqueda trata % como texto literal', async () => {
     const created = await create({ name: `Edit ${uid().slice(0, 6)}` });
-    const patched = await api<Customer>(`/customers/${created.body.id}`, { token: seller.token, method: 'PATCH', body: { notes: 'VIP' } });
+    const url = `/customers/${created.body.id}`;
+    const denied = await api(url, { token: seller.token, method: 'PATCH', body: { notes: 'VIP' } });
+    expect(denied.status).toBe(403);
+    expect((await api<CustomerDetail>(url, { token: seller.token })).body.customer.notes).toBe('');
+    const patched = await api<Customer>(url, { token: admin.token, method: 'PATCH', body: { notes: 'VIP' } });
     expect(patched.body.notes).toBe('VIP');
-    expect((await api('/customers/99999', { token: seller.token, method: 'PATCH', body: { notes: 'x' } })).status).toBe(404);
+    const owner = await createStaff('owner');
+    expect((await api(url, { token: owner.token, method: 'PATCH', body: { notes: 'Dueño' } })).status).toBe(200);
+    expect((await api('/customers/99999', { token: admin.token, method: 'PATCH', body: { notes: 'x' } })).status).toBe(404);
     const wild = await api<PaginatedResult<Customer>>('/customers?search=%25', { token: seller.token });
     expect(wild.body.total).toBe(0);
   });

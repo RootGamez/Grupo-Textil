@@ -15,11 +15,12 @@ import {
 import type { z } from 'zod';
 import type { AppEnv } from '../env';
 import type { OrderRow } from '../db/opsRows';
-import { badRequest, conflict, notFound } from '../lib/http-error';
+import { badRequest, conflict, forbidden, notFound } from '../lib/http-error';
 import { parsePagination, requireIdParam } from '../lib/params';
 import { requirePaymentMethod } from '../lib/payment-method-check';
 import { parseBody } from '../lib/validate';
-import { priceLines } from '../lib/sale-pricing';
+import { assertTotalWithinLimit, priceLines } from '../lib/sale-pricing';
+import { discountCapFor } from '../lib/settings';
 import { changeOrderStatus, findPaymentByUuid, insertOrderPayment } from '../lib/sale-order-flow';
 import { buildOrderWhere } from '../lib/sale-order-filters';
 import {
@@ -124,8 +125,9 @@ ordersRoutes.post('/', async (c) => {
   const locationId = await resolveLocationId(db, user, body.locationId);
   await assertRowExists(db, 'customers', body.customerId, 'El cliente');
   await assertRowExists(db, 'quotes', body.quoteId, 'La cotización');
-  const lines = await priceLines(db, body.lines);
+  const lines = await priceLines(db, body.lines, { maxDiscountBp: await discountCapFor(db, user) });
   const totals = summarizeLines(lines);
+  assertTotalWithinLimit(totals);
 
   const payment = body.initialPayment ? await prepareInitialPayment(db, locationId, totals.totalCents, body.initialPayment) : null;
 
@@ -185,12 +187,19 @@ ordersRoutes.put('/:id/lines', async (c) => {
   const id = requireIdParam(c);
   const body = await parseBody(c, replaceOrderLinesSchema);
   const db = c.env.DB;
-  const order = await loadOrderInScope(db, id, await sellerLocationId(db, c.get('user')));
+  const user = c.get('user');
+  const scope = await sellerLocationId(db, user);
+  const order = await loadOrderInScope(db, id, scope);
   if (isOrderClosed(order.status)) throw conflict(CLOSED);
 
-  const lines = await priceLines(db, body.lines);
+  const lines = await priceLines(db, body.lines, { maxDiscountBp: await discountCapFor(db, user) });
   const totals = summarizeLines(lines);
+  assertTotalWithinLimit(totals);
   const paid = await paidCentsOf(db, id);
+  // Con abonos vigentes, bajar el total es decisión de un administrador (el seller solo puede subirlo o mantenerlo).
+  if (scope !== null && paid > 0 && totals.totalCents < order.total_cents) {
+    throw forbidden('Solo un administrador puede bajar el total de un pedido con abonos');
+  }
   if (totals.totalCents < paid) throw conflict('El nuevo total no puede ser menor a lo ya abonado');
   if (!(await replaceOrderLines(db, id, lines, totals))) throw conflict('El pedido cambió, intenta de nuevo');
   return respondWithOrder(c, (await findOrderRow(db, id))!);

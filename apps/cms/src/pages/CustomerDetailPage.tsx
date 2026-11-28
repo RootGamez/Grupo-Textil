@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { canManageBusiness } from '../lib/roles';
+import { useSessionStore } from '../store/sessionStore';
 import { Link, useParams } from 'react-router-dom';
 import { Pencil, Phone } from 'lucide-react';
 import { ORDER_STATUS_LABELS, formatPEN, type OrderStatus } from '@fa/shared';
@@ -25,6 +27,8 @@ function CustomerDetail({ id }: { id: number }) {
   const { data, loading, error, refetch } = useCustomer(id);
   const { data: locations = [] } = useLocations();
   const [editing, setEditing] = useState(false);
+  // Editar clientes es de admin/owner (la API responde 403 a un vendedor).
+  const canEdit = canManageBusiness(useSessionStore((state) => state.user?.role));
 
   if (loading && !data) return <Skeleton className="h-80 w-full" />;
   if (error || !data) return <ErrorState message={error ?? 'No encontramos este cliente'} onRetry={refetch} />;
@@ -51,10 +55,12 @@ function CustomerDetail({ id }: { id: number }) {
           </span>
         }
         actions={
-          <Button variant="outline" onClick={() => setEditing(true)}>
-            <Pencil aria-hidden="true" />
-            Editar
-          </Button>
+          canEdit ? (
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              <Pencil aria-hidden="true" />
+              Editar
+            </Button>
+          ) : undefined
         }
       />
 
@@ -117,7 +123,7 @@ function CustomerDetail({ id }: { id: number }) {
         )}
       </Section>
 
-      {editing && <CustomerFormDialog customer={customer} onClose={() => setEditing(false)} onSaved={refetch} />}
+      {canEdit && editing && <CustomerFormDialog customer={customer} onClose={() => setEditing(false)} onSaved={refetch} />}
     </div>
   );
 }

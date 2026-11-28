@@ -1,5 +1,9 @@
 import {
+  MAX_CENTS,
   estimateQuote,
+  formatBasisPoints,
+  formatPEN,
+  minSellerUnitCents,
   resolveServiceOptions,
   variantLabel,
   type LineInput,
@@ -9,7 +13,7 @@ import {
   type QuoteLineInput,
   type SelectedServiceOption,
 } from '@fa/shared';
-import { badRequest } from './http-error';
+import { badRequest, unprocessable } from './http-error';
 
 /** Línea ya validada y con precios (lista recalculada por la API + real cobrado). */
 export interface PricedLineData {
@@ -171,13 +175,41 @@ function toQuoteLine(line: LineInput, catalog: Catalog): QuoteLineInput {
   throw new RangeError('las líneas libres no se cotizan');
 }
 
+export interface PriceLinesOptions {
+  /**
+   * Tope de regateo en puntos básicos (solo seller). `null`/ausente = sin tope (admin/owner).
+   * Solo limita líneas CON precio de lista: las libres y los ítems sin escalas no tienen tope.
+   */
+  maxDiscountBp?: number | null;
+}
+
+/** 422 si el real queda por debajo del mínimo permitido para un seller. */
+function assertAboveMinimum(name: string, listUnitCents: number, realUnitCents: number, maxDiscountBp: number): void {
+  const minimum = minSellerUnitCents(listUnitCents, maxDiscountBp);
+  if (realUnitCents < minimum) {
+    throw unprocessable(`El precio mínimo para ${name} es ${formatPEN(minimum)} (tope de regateo ${formatBasisPoints(maxDiscountBp)}%)`);
+  }
+}
+
+/** 422 si el total de la venta o pedido supera el tope sanitario por monto. */
+export function assertTotalWithinLimit(totals: { totalCents: number; listTotalCents: number }): void {
+  if (totals.totalCents > MAX_CENTS || totals.listTotalCents > MAX_CENTS) {
+    throw unprocessable(`El total no puede superar ${formatPEN(MAX_CENTS)}`);
+  }
+}
+
 /**
  * Valora las líneas de una venta o pedido. La lista sale SIEMPRE del catálogo
  * (`estimateQuote`, escala por cantidad total del ítem); el cliente solo manda
  * el precio real. Sin precio de lista (ítem sin escalas) el real es obligatorio
  * y la lista queda igual a él (sin regateo medible).
  */
-export async function priceLines(db: D1Database, lines: readonly LineInput[]): Promise<PricedLineData[]> {
+export async function priceLines(
+  db: D1Database,
+  lines: readonly LineInput[],
+  options: PriceLinesOptions = {},
+): Promise<PricedLineData[]> {
+  const maxDiscountBp = options.maxDiscountBp ?? null;
   const catalog = await loadCatalog(db, lines);
   const catalogLines = lines.filter((l) => l.kind !== 'custom');
   const quoteLines = catalogLines.map((l) => toQuoteLine(l, catalog));
@@ -202,6 +234,9 @@ export async function priceLines(db: D1Database, lines: readonly LineInput[]): P
     const est = estimated[cursor++]!;
     const real = line.unitPriceCents ?? est.unitPriceCents;
     if (real === null) throw badRequest(`"${est.name}" no tiene precio de lista: indica el precio cobrado`);
+    if (maxDiscountBp !== null && est.unitPriceCents !== null) {
+      assertAboveMinimum(est.name, est.unitPriceCents, real, maxDiscountBp);
+    }
     return {
       lineKind: line.kind,
       variantId: est.variantId,

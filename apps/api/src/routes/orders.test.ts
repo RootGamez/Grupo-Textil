@@ -155,8 +155,15 @@ describe('routes/orders', () => {
       await pay(w.seller.token, order.body.id, 2_000);
       const put = (lines: unknown[]) =>
         api<OrderDetail & { error?: string }>(`/orders/${order.body.id}/lines`, { token: w.seller.token, method: 'PUT', body: { lines } });
-      const less = await put([{ kind: 'custom', description: 'Algo', quantity: 1, unitPriceCents: 1_000 }]);
-      expect(less.status).toBe(409);
+      const lessLine = [{ kind: 'custom', description: 'Algo', quantity: 1, unitPriceCents: 1_000 }];
+      const less = await put(lessLine);
+      expect(less.status).toBe(403); // el seller no baja el total con abonos
+      const adminLess = await api<{ error?: string }>(`/orders/${order.body.id}/lines`, {
+        token: w.admin.token,
+        method: 'PUT',
+        body: { lines: lessLine },
+      });
+      expect(adminLess.status).toBe(409); // ni el admin baja de lo abonado
       const more = await put([productLine(2)]);
       expect(more.status).toBe(200);
       expect(more.body).toMatchObject({ totalCents: 5_000, paidCents: 2_000, balanceCents: 3_000 });

@@ -1,12 +1,14 @@
 import { Trash2 } from 'lucide-react';
 import { discountPercent, formatPEN } from '@fa/shared';
 import { lineLabel } from '../../lib/posCart';
-import type { PricedCartLine } from '../../lib/posCartPricing';
+import { minimumMessage, type PricedCartLine } from '../../lib/posCartPricing';
 import { QtyStepper } from '../ops/shared';
 import { SolesField } from '../ops/SolesField';
 
 interface CartLineRowProps {
   row: PricedCartLine;
+  /** Tope de regateo del vendedor (puntos básicos); null = sin tope. */
+  maxDiscountBp: number | null;
   onQuantity: (key: string, quantity: number) => void;
   onPrice: (key: string, cents: number | null) => void;
   onRemove: (key: string) => void;
@@ -26,8 +28,9 @@ function DiscountNote({ row }: { row: PricedCartLine }) {
   );
 }
 
-export function CartLineRow({ row, onQuantity, onPrice, onRemove }: CartLineRowProps) {
+export function CartLineRow({ row, maxDiscountBp, onQuantity, onPrice, onRemove }: CartLineRowProps) {
   const { line } = row;
+  const minimum = minimumMessage(row, maxDiscountBp);
   return (
     <li className="grid gap-3 border-b-2 border-dashed border-[#0a6aa8]/20 py-4 last:border-b-0">
       <div className="flex items-start justify-between gap-2">
@@ -57,6 +60,11 @@ export function CartLineRow({ row, onQuantity, onPrice, onRemove }: CartLineRowP
           onChange={(cents) => onPrice(line.key, cents)}
         />
       </div>
+      {minimum && (
+        <p role="alert" className="rounded-md border border-[#c13526]/40 bg-[#c13526]/10 px-2.5 py-1.5 text-sm font-semibold text-[#c13526]">
+          {minimum}
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <DiscountNote row={row} />
         <span className="font-display text-xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(row.lineTotalCents)}</span>

@@ -23,6 +23,7 @@ const ProductFormPage = lazy(() => import('./pages/ProductFormPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const ServiceFormPage = lazy(() => import('./pages/ServiceFormPage'));
 const FabricsPage = lazy(() => import('./pages/FabricsPage'));
+const BusinessSettingsPage = lazy(() => import('./pages/BusinessSettingsPage'));
 const WhatsappConfigPage = lazy(() => import('./pages/WhatsappConfigPage'));
 const QuotesPage = lazy(() => import('./pages/QuotesPage'));
 const CustomersPage = lazy(() => import('./pages/CustomersPage'));
@@ -99,6 +100,7 @@ export default function App() {
 
             <Route element={<RoleLayout roles={OWNER_ONLY} />}>
               <Route path="/ajustes/usuarios" element={<UsersPage />} />
+              <Route path="/ajustes/negocio" element={<BusinessSettingsPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

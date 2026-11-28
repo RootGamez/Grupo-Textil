@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   MapPin,
   MessageCircle,
+  BadgePercent,
   Receipt,
   Scissors,
   Shirt,
@@ -104,6 +105,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { to: '/web/whatsapp', label: 'WhatsApp', icon: MessageCircle, roles: ADMIN_ONLY },
       { to: '/ajustes/puestos', label: 'Puestos', icon: MapPin, roles: ADMIN_ONLY },
+      { to: '/ajustes/negocio', label: 'Negocio', icon: BadgePercent, roles: OWNER_ONLY },
       { to: '/ajustes/usuarios', label: 'Usuarios', icon: UserCog, roles: OWNER_ONLY },
       { to: '/ajustes/perfil', label: 'Mi perfil', icon: CircleUser, roles: ALL_ROLES },
     ],

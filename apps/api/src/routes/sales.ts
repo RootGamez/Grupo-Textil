@@ -8,7 +8,8 @@ import { optionalIdQuery, parseOptionalDays, utcDayConditions } from '../lib/per
 import { requirePaymentMethod } from '../lib/payment-method-check';
 import { parseBody } from '../lib/validate';
 import { insertSale } from '../lib/sale-create';
-import { priceLines } from '../lib/sale-pricing';
+import { assertTotalWithinLimit, priceLines } from '../lib/sale-pricing';
+import { discountCapFor } from '../lib/settings';
 import { findSaleRow, findSaleRowByUuid, loadSaleDetail, snapshotCustomer } from '../lib/sale-queries';
 import { saleVoidMovementsStatement } from '../lib/sale-statements';
 import {
@@ -45,8 +46,9 @@ saleRoutes.post('/', async (c) => {
   if (!session) throw conflict('Abre la caja antes de registrar ventas');
 
   const method = await requirePaymentMethod(db, body.paymentMethod);
-  const lines = await priceLines(db, body.lines);
+  const lines = await priceLines(db, body.lines, { maxDiscountBp: await discountCapFor(db, user) });
   const totals = summarizeLines(lines);
+  assertTotalWithinLimit(totals);
   const cashReceived = body.cashReceivedCents ?? null;
   if (cashReceived !== null && !method.isCash) throw badRequest('cashReceivedCents solo aplica al pagar en efectivo');
   if (cashReceived !== null && cashReceived < totals.totalCents) {

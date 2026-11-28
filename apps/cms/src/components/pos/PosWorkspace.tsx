@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ShoppingBag } from 'lucide-react';
-import { formatPEN, type PaymentMethod, type SaleDetail } from '@fa/shared';
+import { formatPEN, isAdminRole, type PaymentMethod, type SaleDetail } from '@fa/shared';
+import { useBusinessSettings } from '../../hooks/useCmsData';
+import { useSessionStore } from '../../store/sessionStore';
 import { usePosCartStore } from '../../lib/ops/cartStore';
 import type { StallInfo } from '../../lib/ops/hooks';
 import type { PosCatalog, PosProduct, PosService } from '../../lib/ops/types';
@@ -33,7 +35,11 @@ type ActiveDialog = 'payment' | 'order' | null;
 export function PosWorkspace({ catalog, location, methods, adminLocationId, onSold }: PosWorkspaceProps) {
   const { lines, add } = usePosCartStore();
   const index = useMemo(() => buildIndex(catalog), [catalog]);
-  const rows = useMemo(() => priceCart(lines, index), [lines, index]);
+  const role = useSessionStore((state) => state.user?.role);
+  const settings = useBusinessSettings();
+  // Solo el vendedor tiene tope; si los ajustes no cargan, no se avisa (la API valida igual).
+  const maxDiscountBp = role !== undefined && !isAdminRole(role) ? (settings.data?.maxSellerDiscountBp ?? null) : null;
+  const rows = useMemo(() => priceCart(lines, index, maxDiscountBp), [lines, index, maxDiscountBp]);
   const totals = cartTotals(rows);
   const [product, setProduct] = useState<PosProduct | null>(null);
   const [service, setService] = useState<PosService | null>(null);
@@ -54,7 +60,7 @@ export function PosWorkspace({ catalog, location, methods, adminLocationId, onSo
     setDialog(next);
   };
   const ready = cartBlockers(rows).length === 0;
-  const cart = <CartPanel rows={rows} onCharge={() => open('payment')} onOrder={() => open('order')} />;
+  const cart = <CartPanel rows={rows} maxDiscountBp={maxDiscountBp} onCharge={() => open('payment')} onOrder={() => open('order')} />;
 
   return (
     <div className="grid gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_26rem] lg:pb-0">

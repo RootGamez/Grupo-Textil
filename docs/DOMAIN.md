@@ -1,6 +1,6 @@
 # F&A Grupo Textil — Contrato de dominio
 
-Fuente de verdad para API (`apps/api`), CMS (`apps/cms`) y web (`apps/web`). Esquema: `apps/api/migrations/0001_init.sql` (personas, puestos, catálogo y web), `0002_operations.sql` (operación) y `0003_reference_data.sql` (datos que necesita cualquier entorno). Datos de ejemplo: `apps/api/seed.sql`. Lógica pura y tipos: `@fa/shared`.
+Fuente de verdad para API (`apps/api`), CMS (`apps/cms`) y web (`apps/web`). Esquema: `apps/api/migrations/0001_init.sql` (personas, puestos, catálogo y web), `0002_operations.sql` (operación) y `0003_reference_data.sql` (datos que necesita cualquier entorno) y `0004_settings.sql` (ajustes del negocio). Datos de ejemplo: `apps/api/seed.sql`. Lógica pura y tipos: `@fa/shared`.
 
 ## 1. Reglas globales
 
@@ -27,6 +27,7 @@ Fuente de verdad para API (`apps/api`), CMS (`apps/cms`) y web (`apps/web`). Esq
 **Personas y puestos**
 - `locations`: los 3 puestos (vienen en 0003): `pisco-comercial` (retail, NV01), `pisco-servicios` (services, NV02) y `san-clemente` (mixed, NV03). `kind` es solo una pista para el POS: indica qué pestañas mostrar y no bloquea ventas. `receipt_series` tiene 4 caracteres A-Z0-9 y `receipt_next_number` es el próximo correlativo.
 - `users`: `role` ∈ owner|admin|seller, `location_id`, `is_active`, `token_version` y `last_login_at`. `password_reset_tokens` guarda solo el hash SHA-256, tiene un solo uso y vida corta.
+- `business_settings` (0004): ajustes del negocio, fila única `id = 1`. Hoy solo `max_seller_discount_bp` (tope de regateo del vendedor).
 - `customers`: CRM básico con `name`, `phone`, `document_number` (DNI de 8 o RUC de 11, opcional), `organization`, `type` ∈ persona|empresa|colegio|equipo y `notes`.
 
 **Catálogo**
@@ -61,7 +62,10 @@ Fuente de verdad para API (`apps/api`), CMS (`apps/cms`) y web (`apps/web`). Esq
 - **La cantidad que decide la escala es la TOTAL del producto o servicio** en la cotización, venta o pedido, sumando todas sus variantes. Por ejemplo, 6 polos M + 6 polos L reciben el precio de 12.
 - **Servicio**: precio unitario = escala(cantidad total) + Σ recargos de las opciones elegidas.
 - **`show_price_on_web = 0`**: la API pública devuelve `tiers: []` para ese ítem, así que en la web su línea queda "precio a confirmar". El POS sí ve las escalas.
-- **Regateo**: descuento de la línea = (lista − real) × cantidad. Puede ser negativo si se cobró por encima de la lista. El descuento de una venta es `list_total_cents − total_cents`. Es solo una medición: no hay límite (queda pendiente un tope configurable).
+- **Regateo**: descuento de la línea = (lista − real) × cantidad. Puede ser negativo si se cobró por encima de la lista. El descuento de una venta es `list_total_cents − total_cents`. Además de medirse, tiene un **tope para el vendedor**, descrito abajo.
+- **Tope de regateo (solo seller)**: `business_settings.max_seller_discount_bp` (puntos básicos, default 2000 = 20 %, rango 0..10000). Si quien vende es un seller, cada línea CON precio de lista debe cumplir `unitPriceCents >= ceil(listUnitCents × (10000 − bp) / 10000)` (aritmética entera, `minSellerUnitCents` en `@fa/shared`). Si no, la API responde **422** "El precio mínimo para … es S/ X (tope de regateo 20%)". Aplica en `POST /sales`, `POST /orders` y `PUT /orders/:id/lines`; la lista siempre la recalcula la API (escala por cantidad total, con recargos de servicio). Admin y owner no tienen tope. **Sin tope**: las líneas libres (`custom`, lista = real) y los ítems sin precio de lista (el precio es obligatorio y no hay con qué comparar). Cobrar por encima de la lista siempre se permite. El POS lee el tope con `GET /settings` para avisar en la línea y bloquear el cobro, pero la API es la autoridad.
+- **Tope de total**: el total (y el total de lista) de una venta o pedido no puede superar `MAX_CENTS` (S/ 999 999,99); si lo supera, 422. Aplica a ventas, creación de pedidos y `PUT /orders/:id/lines`.
+- **Pedido con abonos**: un seller no puede bajar el total de un pedido con abonos vigentes (no anulados) con `PUT /orders/:id/lines` (nuevo total < total actual y abonado > 0 → 403 "Solo un administrador puede bajar el total de un pedido con abonos"). Mantener o subir el total sí puede. Un admin puede bajarlo, siempre que el nuevo total sea ≥ lo abonado (si no, 409).
 
 ## 5. Flujos de escritura (patrón de la API)
 
@@ -164,7 +168,9 @@ Los DTO de respuesta están en `dto.ts`: `ProductDetail`, `ProductCard`, `Servic
 | Telas | `GET/POST /fabrics`, `PATCH/DELETE /fabrics/:id` | admin |
 | WhatsApp | `GET/PATCH /whatsapp` | admin |
 | Cotizaciones | `GET /quotes?status=`, `PATCH /quotes/:id` (status) | admin |
-| Clientes | `GET /customers?search=`, `POST /customers`, `PATCH /customers/:id`, `GET /customers/:id` (con ventas, pedidos y saldo) | logueado |
+| Clientes | `GET /customers?search=`, `POST /customers`, `GET /customers/:id` (con ventas, pedidos y saldo) | logueado |
+| Clientes (editar) | `PATCH /customers/:id` | admin (seller → 403) |
+| Ajustes del negocio | `GET /settings` (→ `BusinessSettings` `{ maxSellerDiscountBp, updatedAt }`), `PATCH /settings` (body `{ maxSellerDiscountBp }`, entero 0..10000) | lectura: logueado; escritura: solo owner |
 | POS catálogo | `GET /pos/catalog?locationId=` (productos con escalas + `VariantStock` del puesto, servicios con opciones) | logueado |
 | Métodos de pago | `GET /payment-methods` | logueado |
 | Caja | `GET /cash-sessions/current?locationId=`, `POST /cash-sessions` (abrir), `POST /cash-sessions/:id/close`, `GET /cash-sessions?locationId=&from=&to=`, `GET /cash-sessions/:id` | seller (su puesto) / admin |
@@ -180,4 +186,4 @@ Los DTO de respuesta están en `dto.ts`: `ProductDetail`, `ProductCard`, `Servic
 - Fórmula final de los servicios (hoy: escala + recargos por opción).
 - RUC, razón social, dirección, teléfonos y WhatsApp reales: son los `TODO` de `brand.ts` y `0003_reference_data.sql`.
 - Inventario de insumos (tela, hilos, vinil): fuera de v1. `fabrics` es solo exhibición.
-- Tope de descuento por regateo y alertas de stock bajo: no implementados.
+- Alertas de stock bajo: no implementadas. (El tope de descuento por regateo del vendedor ya está resuelto: ver §4 y `GET/PATCH /settings`.)

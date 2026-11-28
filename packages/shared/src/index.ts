@@ -22,3 +22,4 @@ export * from './reportProjection';
 export * from './reportMath';
 export * from './amountExpression';
 export * from './expenseSummary';
+export * from './settings';

@@ -11,7 +11,7 @@ import {
 import type { AppEnv } from '../env';
 import { mapCustomer, type CustomerRow } from '../db/rows';
 import { requireAuth } from '../middleware/auth';
-import { notFound } from '../lib/http-error';
+import { forbidden, notFound } from '../lib/http-error';
 import { likePattern, parsePagination, requireIdParam } from '../lib/params';
 import { buildPatch } from '../lib/sql-update';
 import { parseBody } from '../lib/validate';
@@ -83,7 +83,9 @@ customerRoutes.post('/', async (c) => {
   return c.json<Customer>(mapCustomer(row!), 201);
 });
 
+/** Editar un cliente existente: solo admin/owner (todos los roles pueden buscar y crear). */
 customerRoutes.patch('/:id', async (c) => {
+  if (!isAdminRole(c.get('user').role)) throw forbidden('Solo un administrador puede editar clientes');
   const id = requireIdParam(c);
   const body = await parseBody(c, customerUpdateSchema);
   await loadCustomer(c.env.DB, id);
