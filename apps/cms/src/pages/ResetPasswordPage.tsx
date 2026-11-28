@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { MessageResponse } from '@fa/shared';
-import { BRAND, PASSWORD_MAX, PASSWORD_MIN, passwordConfirmError, passwordError } from '@fa/shared';
+import { PASSWORD_MAX, PASSWORD_MIN, passwordConfirmError, passwordError } from '@fa/shared';
 import { api, ApiError } from '../lib/api';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 import { PasswordField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
+import { AuthCard } from '../components/auth/AuthCard';
 
 /**
- * Pública (sin sesión), fuera de `Protected` en App.tsx. El token viaja en el
+ * Pública (sin sesión). El token viaja en el
  * fragment del link del email (`#token=...`), no en query string, para que
  * nunca llegue al servidor ni quede expuesto en un header Referer.
  */
@@ -16,7 +17,7 @@ function readTokenFromHash(): string | null {
   return new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token');
 }
 
-export function ResetPasswordPage() {
+export default function ResetPasswordPage() {
   const [token] = useState(readTokenFromHash);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -63,14 +64,7 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-dark px-4">
-      <div className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-lg">
-        <div className="mx-auto w-fit rounded-xl bg-surface-dark px-5 py-3">
-          <img src="/logo.svg" alt="" width="240" height="110" className="h-12 w-auto" />
-        </div>
-        <h1 id="reset-title" className="mt-3 text-center text-lg font-bold text-text">
-          {BRAND.name} · Admin
-        </h1>
+    <AuthCard titleId="reset-title">
 
         {!token ? (
           <div
@@ -84,7 +78,7 @@ export function ResetPasswordPage() {
             </p>
             <Link
               to="/forgot-password"
-              className="inline-block py-2 text-sm font-semibold text-primary hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-blue-d hover:underline"
             >
               Pedir un nuevo link
             </Link>
@@ -99,7 +93,7 @@ export function ResetPasswordPage() {
             <p className="text-sm text-text">Tu contraseña se actualizó correctamente.</p>
             <Link
               to="/login"
-              className="inline-block py-2 text-sm font-semibold text-primary hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-blue-d hover:underline"
             >
               Iniciar sesión
             </Link>
@@ -138,7 +132,7 @@ export function ResetPasswordPage() {
                 <p className="text-sm text-destructive">{error}</p>
                 <Link
                   to="/forgot-password"
-                  className="inline-block py-2 text-sm font-semibold text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-blue-d hover:underline"
                 >
                   Pedir un nuevo link
                 </Link>
@@ -150,7 +144,6 @@ export function ResetPasswordPage() {
             </Button>
           </form>
         )}
-      </div>
-    </div>
+    </AuthCard>
   );
 }

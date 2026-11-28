@@ -21,3 +21,21 @@ export function useMutation<Args extends unknown[], T>(fn: (...args: Args) => Pr
 
   return { mutate, loading };
 }
+
+export type ActionResult<T> = { ok: true; data: T } | { ok: false };
+
+/**
+ * Como `useMutation`, pero distingue "salió bien sin cuerpo" (204 → `undefined`) de "falló":
+ * `run()` devuelve `{ ok: true, data }` o `{ ok: false }` (el error ya se mostró en un toast).
+ * Úsalo con los DELETE.
+ */
+export function useAction<Args extends unknown[], T>(fn: (...args: Args) => Promise<T>) {
+  const { mutate, loading } = useMutation(async (...args: Args): Promise<{ data: T }> => ({ data: await fn(...args) }));
+
+  async function run(...args: Args): Promise<ActionResult<T>> {
+    const result = await mutate(...args);
+    return result === undefined ? { ok: false } : { ok: true, data: result.data };
+  }
+
+  return { run, loading };
+}

@@ -1,80 +1,109 @@
-import { useConfirm } from '../ui/ConfirmDialog';
 import { useState } from 'react';
-import type { OrderDto, OrderStatusUpdateInput } from '@fa/shared';
+import { formatPEN, type OrderDetail, type Role } from '@fa/shared';
 import { useMutation } from '../../hooks/useMutation';
-import { api } from '../../lib/api';
+import { statusActions, type StatusAction } from '../../lib/ops/orderView';
+import { changeOrderStatus } from '../../lib/opsApi';
 import { toastSuccess } from '../../store/toastStore';
 import { Button } from '../ui/Button';
-
-type ConfirmableStatus = OrderStatusUpdateInput['status'];
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { TextField } from '../ui/FormField';
 
 interface OrderStatusActionsProps {
-  order: OrderDto;
-  /** Se llama tras un PATCH exitoso (confirmar o cancelar), para que el padre haga refetch. */
-  onUpdated: () => void;
+  order: OrderDetail;
+  role: Role;
+  onChanged: (order: OrderDetail) => void;
 }
 
-/**
- * Botones de "Confirmar"/"Cancelar" de un pedido pendiente, con su propia
- * mutación — componentizado por separado de `OrderCard` para poder usarse en
- * cualquier layout (card completa, fila de tabla, etc.) sin arrastrar el
- * resto del markup de la card. Una instancia de la mutación por pedido (no
- * un `useMutation` compartido en la lista) para que actuar sobre un pedido
- * mientras otro todavía tiene un PATCH en vuelo no le pise su estado "en
- * curso" (mismo bug ya resuelto en P2.5, ver PLAN_IMPLEMENTACION.md).
- */
-export function OrderStatusActions({ order, onUpdated }: OrderStatusActionsProps) {
-  const { mutate: updateStatus, loading } = useMutation((status: ConfirmableStatus) =>
-    api.patch(`/orders/${order.id}`, { status }),
-  );
-  const [pendingAction, setPendingAction] = useState<ConfirmableStatus | null>(null);
+interface PendingAction {
+  action: StatusAction;
+}
 
-  const confirm = useConfirm();
+function ConfirmBody({ order, action, onChanged, onClose }: { order: OrderDetail; action: StatusAction; onChanged: (o: OrderDetail) => void; onClose: () => void }) {
+  const [reason, setReason] = useState('');
+  const change = useMutation(changeOrderStatus);
+  const cancelling = action.to === 'cancelled';
+  const activePayments = order.payments.filter((payment) => payment.voidedAt === null);
 
-  async function handleUpdate(next: ConfirmableStatus) {
-    const question =
-      next === 'confirmed'
-        ? `¿Confirmar el pedido #${order.code}?`
-        : `¿Cancelar el pedido #${order.code}? Esta acción no se puede deshacer.`;
-    const accepted = await confirm({
-      title: question,
-      confirmLabel: next === 'confirmed' ? 'Confirmar' : 'Cancelar pedido',
-      cancelLabel: 'Volver',
-      tone: next === 'confirmed' ? 'primary' : 'danger',
-    });
-    if (!accepted) return;
-
-    setPendingAction(next);
-    const res = await updateStatus(next);
-    setPendingAction(null);
-    if (res !== undefined) {
-      toastSuccess(next === 'confirmed' ? 'Pedido confirmado' : 'Pedido cancelado');
-      onUpdated();
+  async function submit() {
+    const updated = await change.mutate(order.id, { status: action.to, ...(cancelling ? { reason: reason.trim() } : {}) });
+    if (updated) {
+      toastSuccess(cancelling ? 'Pedido cancelado' : 'Estado actualizado');
+      onChanged(updated);
+      onClose();
     }
   }
 
   return (
-    <div className="flex gap-2 pt-1">
+    <>
+      <DialogTitle>{action.label}</DialogTitle>
+      <DialogDescription>
+        {action.warnBalance
+          ? `Este pedido aún tiene un saldo de ${formatPEN(order.balanceCents)} por cobrar. Como administrador puedes entregarlo igual.`
+          : cancelling
+            ? 'Los abonos que devuelvas al cliente se anulan uno por uno desde el detalle del pedido.'
+            : `${order.code} · ${order.customerName}`}
+      </DialogDescription>
+      {cancelling && activePayments.length > 0 && (
+        <p className="rounded-lg bg-[#cfeafb] px-3 py-2 text-sm font-semibold text-[#08507f]">
+          Hay {activePayments.length} abono(s) por {formatPEN(order.paidCents)}. Anúlalos si los devuelves.
+        </p>
+      )}
+      {cancelling && <TextField label="Motivo de la cancelación" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} />}
       <Button
-        variant="primary"
-        size="sm"
-        loading={loading && pendingAction === 'confirmed'}
-        disabled={loading}
-        onClick={() => handleUpdate('confirmed')}
-        className="flex-1"
+        size="lg"
+        variant={cancelling ? 'danger' : 'primary'}
+        loading={change.loading}
+        disabled={cancelling && reason.trim().length < 3}
+        onClick={submit}
+        className="w-full"
       >
-        Confirmar
+        {action.warnBalance ? 'Entregar con saldo' : action.label}
       </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        loading={loading && pendingAction === 'cancelled'}
-        disabled={loading}
-        onClick={() => handleUpdate('cancelled')}
-        className="flex-1 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
-      >
-        Cancelar
-      </Button>
-    </div>
+    </>
+  );
+}
+
+/** Transiciones válidas del pedido. El vendedor no entrega con saldo (bloqueado y explicado). */
+export function OrderStatusActions({ order, role, onChanged }: OrderStatusActionsProps) {
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const change = useMutation(changeOrderStatus);
+  const actions = statusActions(order.status, order.balanceCents, role);
+  if (actions.length === 0) return null;
+
+  async function run(action: StatusAction) {
+    if (action.needsReason || action.warnBalance) {
+      setPending({ action });
+      return;
+    }
+    const updated = await change.mutate(order.id, { status: action.to });
+    if (updated) {
+      toastSuccess('Estado actualizado');
+      onChanged(updated);
+    }
+  }
+
+  return (
+    <section aria-label="Cambiar estado" className="grid gap-2">
+      {actions.map((action) => (
+        <div key={action.to} className="grid gap-1">
+          <Button
+            size="lg"
+            variant={action.to === 'cancelled' ? 'ghost' : action.to === 'delivered' ? 'primary' : 'outline'}
+            disabled={action.blockedReason !== null}
+            loading={change.loading}
+            onClick={() => run(action)}
+            className={action.to === 'cancelled' ? 'text-[#c13526]' : undefined}
+          >
+            {action.label}
+          </Button>
+          {action.blockedReason && <p className="text-center text-sm font-semibold text-[#08507f]">{action.blockedReason}</p>}
+        </div>
+      ))}
+      <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
+        <DialogContent>
+          {pending && <ConfirmBody order={order} action={pending.action} onChanged={onChanged} onClose={() => setPending(null)} />}
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 }

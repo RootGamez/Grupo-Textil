@@ -2,81 +2,108 @@
 @import 'tw-animate-css';
 
 /*
- * Design tokens del CMS — F&A Grupo Textil.
- * Self-contained (no depende de packages/shared: ese paquete todavía no trae
- * tokens.css compartido — ver BLUEPRINT §2.5/§5). Misma arquitectura que el
- * CMS de referencia (Jaw): paleta base -> semánticos (:root) -> @theme de
- * Tailwind v4. Paleta: tricolor de marca (amarillo/azul/rojo), tomada de
- * apps/web/app/globals.css.
+ * Design tokens del CMS — F&A Grupo Textil. Versión "calma" de la propuesta D
+ * (design/propuesta-d-cosida.html) en celeste y blanco: fondo liso, tarjetas
+ * blancas con costura punteada, etiquetas cosidas y botones de etiqueta tejida.
+ * Sin texturas pesadas en las superficies de trabajo: el vendedor tiene que
+ * leer rápido, casi siempre desde el celular. El rojo existe SOLO como color
+ * semántico (errores y acciones destructivas).
+ *
+ * Los nombres históricos de los tokens (lime, forest, sky, bone…) se
+ * conservan porque los usan muchas clases; ahora apuntan a la paleta nueva:
+ *   lime/tape = celeste claro    forest = celeste de marca (navy)
+ *   sky       = rojo semántico   bone/linen = fondo
  */
 :root {
-  /* ---- Paleta base (tricolor de marca) ---- */
-  --lime: #ffce00; /* amarillo — CTA, acentos */
-  --forest: #00247d; /* azul — superficie premium, texto, primario */
-  --sky: #cf142b; /* rojo — secundario */
-  --bone: #fdf8ef; /* crema — fondo claro */
-  --ink: #16120e; /* casi-negro para scrims/sombras */
+  /* ---- Paleta de marca ---- */
+  --navy: #0a6aa8;
+  --deep: #08507f;
+  --blue: #3aaee8; /* celeste vivo: decorativo (no usar como texto sobre blanco) */
+  --blue-d: #1279bb; /* celeste legible como texto/foco (AA sobre blanco y fondo) */
+  --tape: #cfeafb; /* celeste claro: resaltados y selección */
+  --red: #b42318; /* solo errores y acciones destructivas */
+  --ink: #0b3550;
+  --linen: #f2f9fe;
+  --muted: #4d6b80;
 
-  /* ---- Derivados ---- */
-  --lime-strong: #e6b800;
-  --lime-soft: #fff3c2;
-  --forest-deep: #001a5c;
-  --forest-mid: #0a1133;
-  --forest-line: #24408f; /* bordes sobre fondo oscuro */
-  --sky-strong: #a80f22;
-  --sky-soft: #f8d9dd;
-  --bone-2: #f6edda;
+  /* ---- Alias históricos ---- */
+  --lime: var(--tape);
+  --forest: var(--navy);
+  --sky: var(--red);
+  --bone: var(--linen);
+
+  --lime-strong: #a9d6f1;
+  --lime-soft: #e3f2fc;
+  --forest-deep: var(--deep);
+  --forest-mid: var(--ink);
+  --forest-line: #3b86b8; /* bordes sobre fondo navy */
+  --sky-strong: #8f1b12;
+  --sky-soft: #fbe3e0;
+  --bone-2: #e1f0fa;
 
   --onyx: var(--ink);
 
   /* ---- Semánticos: superficie ---- */
-  --bg: var(--bone);
-  --surface: #f9f7f2;
+  --bg: var(--linen);
+  --surface: #ffffff;
   --surface-2: var(--bone-2);
-  --surface-dark: var(--forest);
-  --card: #fbf9f4;
-  --card-foreground: var(--forest);
-  --popover: #fbf9f4;
-  --popover-foreground: var(--forest);
+  --surface-dark: var(--navy);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
 
   /* ---- Semánticos: texto y bordes ---- */
-  --text: var(--forest);
-  --text-muted: #5b5f6b;
-  --text-inverse: var(--bone);
-  --border: #ddd6c4;
-  --input: #ddd6c4;
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --text-inverse: #ffffff;
+  --border: #c5dcec; /* decorativo (tarjetas, separadores) */
+  --input: #6f93ad; /* bordes de controles: >= 3:1 sobre blanco (WCAG 1.4.11) */
 
   /* ---- Semánticos: acción ---- */
-  --primary: var(--forest);
-  --primary-foreground: var(--lime);
-  --secondary: var(--sky);
+  --primary: var(--navy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--red);
   --secondary-foreground: #ffffff;
-  --success: #2e7d4f;
+  --success: #1f7a4d;
   --success-foreground: #ffffff;
-  --accent: var(--lime);
-  --accent-foreground: var(--forest-mid);
-  --destructive: var(--sky-strong);
+  --accent: var(--tape);
+  --accent-foreground: var(--ink);
+  --destructive: var(--red);
   --destructive-foreground: #ffffff;
-  --muted: var(--bone-2);
-  --muted-foreground: var(--text-muted);
-  --ring: var(--forest);
+  --muted-bg: var(--bone-2);
+  --muted-foreground: var(--muted);
+  --ring: var(--blue);
 
-  --radius: 1rem;
+  --warning-bg: #08507f;
+  --warning-fg: #ffffff;
+  --info-bg: #cfeafb;
+  --info-fg: #08507f;
 
-  /*
-   * Dashboard (dataviz): ingresos = azul de marca aclarado a la banda de
-   * luminosidad de gráficos; egresos = rojo de marca. Pasan validate_palette
-   * (CVD ΔE 24, contraste ≥ 3:1 sobre la tarjeta). El CMS no tiene modo oscuro.
-   */
-  --chart-income: #2a4fc0;
-  --chart-expense: #cf142b;
-  /* Ganancia neta: verde validado junto a ingresos/egresos (CVD ΔE ≥ 8, contraste ≥ 3:1). */
-  --chart-net: #0b8f5c;
-  --chart-grid: #e7e0cf;
-  --chart-axis: #5b5f6b;
+  --radius: 0.5rem;
+
+  /* Hilos de la costura */
+  --thread-light: rgba(255, 255, 255, 0.75);
+  --thread-navy: rgba(10, 106, 168, 0.32);
+
+  /* Dashboard (dataviz) */
+  --chart-income: #1279bb;
+  --chart-expense: #b42318;
+  --chart-net: #1f7a4d;
+  --chart-grid: #d6e6f2;
+  --chart-axis: #4d6b80;
 }
 
 @theme inline {
+  --color-navy: var(--navy);
+  --color-deep: var(--deep);
+  --color-blue: var(--blue);
+  --color-blue-d: var(--blue-d);
+  --color-tape: var(--tape);
+  --color-thread: var(--red);
+  --color-ink: var(--ink);
+  --color-linen: var(--linen);
+
   --color-lime: var(--lime);
   --color-forest: var(--forest);
   --color-sky: var(--sky);
@@ -118,47 +145,177 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-muted: var(--muted);
+  --color-muted: var(--muted-bg);
   --color-muted-foreground: var(--muted-foreground);
   --color-ring: var(--ring);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
   --color-chart-income: var(--chart-income);
   --color-chart-expense: var(--chart-expense);
   --color-chart-net: var(--chart-net);
   --color-chart-grid: var(--chart-grid);
   --color-chart-axis: var(--chart-axis);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
   --radius-xl: calc(var(--radius) + 4px);
-  --radius-xl2: calc(var(--radius) + 12px);
+  --radius-xl2: calc(var(--radius) + 6px);
 
-  --shadow-glow: 0 12px 44px -10px color-mix(in srgb, var(--lime) 50%, transparent);
-  --shadow-glow-sky: 0 12px 44px -10px color-mix(in srgb, var(--sky) 55%, transparent);
-  --shadow-sticker: 5px 5px 0 0 var(--forest);
-  --shadow-sticker-lime: 5px 5px 0 0 var(--lime);
-  --shadow-sticker-sky: 5px 5px 0 0 var(--sky);
+  /* Sombras de tela: bajas y planas (sin "glow"). */
+  --shadow-glow: 0 10px 28px -10px rgba(4, 34, 63, 0.35);
+  --shadow-glow-sky: 0 10px 28px -10px rgba(4, 34, 63, 0.35);
+  --shadow-sticker: 0 2px 0 rgba(4, 34, 63, 0.16);
+  --shadow-sticker-lime: 0 2px 0 rgba(4, 34, 63, 0.16);
+  --shadow-sticker-sky: 0 2px 0 rgba(4, 34, 63, 0.16);
 
-  /* Sistema (CSP del CMS no permite fuentes externas): stack nativo. */
-  --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button,
+  [role='button'],
+  a,
+  label,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  /* Sobre fondos de marca el azul no se ve: foco en celeste claro. */
+  .on-dark :focus-visible {
+    outline-color: var(--tape);
+  }
 }
 
 @layer components {
   .font-display {
     font-family: var(--font-display);
   }
+
+  /* Titulares: Barlow Condensed en mayúsculas, azul marino. */
+  .title-cond {
+    font-family: var(--font-head);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    color: var(--navy);
+  }
+
+  /* ---------- Costura (borde punteado cosido dentro del borde) ---------- */
+  .cosido {
+    position: relative;
+    --si: 5px;
+    --sw: 1.5px;
+    --thread: var(--thread-navy);
+  }
+  .cosido::after {
+    content: '';
+    position: absolute;
+    inset: var(--si);
+    border: var(--sw) dashed var(--thread);
+    border-radius: max(2px, calc(var(--radius) - var(--si) + 4px));
+    pointer-events: none;
+  }
+  .hilo-claro {
+    --thread: var(--thread-light);
+  }
+  .hilo-oro {
+    --thread: rgba(207, 234, 251, 0.9);
+  }
+  .hilo-rojo {
+    --thread: rgba(180, 35, 24, 0.55);
+  }
+  .sin-costura::after {
+    display: none;
+  }
+
+  /* ---------- Etiqueta tejida (botón principal): celeste de marca con trama fina ---------- */
+  .tejida {
+    color: #ffffff;
+    background-color: var(--navy);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 2px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.1), transparent 8px, transparent calc(100% - 8px), rgba(0, 0, 0, 0.1));
+    --thread: var(--thread-light);
+  }
+  .tejida:hover:not(:disabled) {
+    background-color: var(--deep);
+  }
+  /* Etiqueta clara (botón secundario): celeste suave con pespunte celeste de marca. */
+  .denim {
+    color: var(--deep);
+    background-color: var(--tape);
+    --thread: rgba(8, 80, 127, 0.5);
+  }
+  .denim:hover:not(:disabled) {
+    background-color: #bfe1f6;
+  }
+
+  /* ---------- Etiqueta cosida de estado ---------- */
+  .tag-sew {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 3px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    --si: 2px;
+    --sw: 1px;
+  }
+  .tag-sew::after {
+    content: '';
+    position: absolute;
+    inset: var(--si);
+    border: var(--sw) dashed var(--thread);
+    border-radius: 2px;
+    pointer-events: none;
+  }
 }
 
-body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+/* Teclado numérico/quitar flechas en campos numéricos. */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
-:focus-visible {
-  outline: 2px solid var(--forest);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--lime);
+/* Respeto a "reducir movimiento". */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

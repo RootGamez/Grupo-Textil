@@ -1,201 +1,112 @@
 /**
- * Lógica pura del ticket del POS (sin React ni DOM): líneas, totales, parseo
- * de montos y atajos de efectivo. Todo en céntimos enteros (D1) y con
- * operaciones inmutables. El servidor recalcula precios y totales; esto solo
- * alimenta la pantalla.
+ * Carrito del POS: funciones PURAS e inmutables (cada operación devuelve un
+ * arreglo nuevo). Una línea de producto = una variante; un servicio = el
+ * servicio + sus opciones; la libre no toca stock.
+ *
+ * `realUnitCents` es el precio REAL cobrado (regateo). `null` = sigue el precio
+ * de lista, que cambia solo cuando cambia la cantidad total (escala).
  */
-import {
-  MAX_CENTS,
-  ORDER_ITEMS_MAX,
-  cartLineIdentity,
-  type CreateSaleInput,
-  type SaleItemFlavors,
-} from '@fa/shared';
+import { LINES_MAX, MAX_LINE_QUANTITY, type SelectedServiceOption } from '@fa/shared';
 
-export const MAX_LINE_QUANTITY = 99;
-export const MAX_CART_LINES = ORDER_ITEMS_MAX;
+export const MAX_CART_LINES = LINES_MAX;
+export const MAX_QUANTITY = MAX_LINE_QUANTITY;
 
-/** Billetes que se ofrecen como atajo de "recibido" (solo los que cubren el total). */
-const CASH_SHORTCUTS_CENTS = [2_000, 5_000, 10_000, 20_000] as const;
-
-export interface CartLine {
-  /**
-   * Identidad de la línea: `itemId:sizeId` + sabores + nota (ver `lineKeyOf`).
-   * Mismo producto, tamaño, sabores y nota suman cantidad; si algo difiere es otra línea.
-   */
+interface CartLineBase {
+  /** Identidad estable de la línea (variante, servicio+opciones o id único si es libre). */
   key: string;
-  itemId: number;
-  sizeId: number | null;
-  name: string;
-  sizeLabel: string | null;
-  unitPriceCents: number;
   quantity: number;
-  /** Sabores elegidos: itemIds por pizza (null/ausente = sin sabores). */
-  flavors?: number[][] | null;
-  /** Cómo se tasaron los sabores (precio del más caro, adicionales): solo para mostrar. */
-  flavorInfo?: SaleItemFlavors | null;
-  /** Nota libre ya saneada ("sin cebolla"). */
-  note?: string | null;
+  /** Precio real por unidad tipeado por el vendedor; null = precio de lista. */
+  realUnitCents: number | null;
+  note: string;
 }
 
-export type NewCartLine = Omit<CartLine, 'key' | 'quantity'>;
-
-/** Clave histórica (sin sabores ni nota). */
-export function lineKey(itemId: number, sizeId: number | null): string {
-  return `${itemId}:${sizeId ?? 0}`;
+export interface ProductCartLine extends CartLineBase {
+  kind: 'product';
+  productId: number;
+  variantId: number;
+  name: string;
+  variantLabel: string;
 }
 
-/** Clave completa de una línea: incluye sabores y nota (idéntica a `lineKey` si no tiene ninguno). */
-export function lineKeyOf(line: Pick<CartLine, 'itemId' | 'sizeId' | 'flavors' | 'note'>): string {
-  return cartLineIdentity(line.itemId, line.sizeId, line.flavors ?? null, line.note ?? null);
+export interface ServiceCartLine extends CartLineBase {
+  kind: 'service';
+  serviceId: number;
+  name: string;
+  /** Opciones elegidas (snapshot para mostrar y recalcular recargos). */
+  options: SelectedServiceOption[];
 }
 
-/** Cambios de sabores/nota sobre una línea ya agregada (con el precio recalculado en vivo). */
-export interface LineDetailsPatch {
-  flavors?: number[][] | null;
-  flavorInfo?: SaleItemFlavors | null;
-  note?: string | null;
-  unitPriceCents?: number;
+export interface CustomCartLine extends CartLineBase {
+  kind: 'custom';
+  description: string;
 }
 
-/**
- * Edita sabores/nota de una línea. La clave cambia con ellos: si choca con
- * otra línea idéntica, se fusionan sumando cantidades (respetando el tope).
- */
-export function updateLineDetails(lines: readonly CartLine[], key: string, patch: LineDetailsPatch): CartLine[] {
-  const target = lines.find((line) => line.key === key);
-  if (!target) return [...lines];
-  const merged: CartLine = { ...target, ...patch };
-  const updated = { ...merged, key: lineKeyOf(merged) };
-  const twin = lines.find((line) => line.key === updated.key && line.key !== key);
-  if (!twin) return lines.map((line) => (line.key === key ? updated : line));
-  return lines.flatMap((line) => {
-    if (line.key === key) return [];
-    if (line.key === twin.key) return [{ ...twin, quantity: Math.min(twin.quantity + target.quantity, MAX_LINE_QUANTITY) }];
-    return [line];
-  });
+export type CartLine = ProductCartLine | ServiceCartLine | CustomCartLine;
+
+type Draft<T extends CartLine> = Omit<T, 'key' | 'realUnitCents' | 'note'>;
+
+export type NewCartLine =
+  | Draft<ProductCartLine>
+  | Draft<ServiceCartLine>
+  | (Draft<CustomCartLine> & { unitPriceCents: number });
+
+const clampQuantity = (quantity: number): number => Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity) || 1));
+
+/** Clave de línea: misma variante / mismo servicio con las mismas opciones se fusionan. */
+export function lineKeyFor(line: NewCartLine, uniqueId: () => string): string {
+  if (line.kind === 'product') return `p:${line.variantId}`;
+  if (line.kind === 'service') {
+    const optionIds = line.options.map((option) => option.optionId).sort((a, b) => a - b);
+    return `s:${line.serviceId}:${optionIds.join(',')}`;
+  }
+  return `c:${uniqueId()}`;
 }
 
-export function lineTotal(line: CartLine): number {
-  return line.unitPriceCents * line.quantity;
-}
-
-export function cartSubtotal(lines: readonly CartLine[]): number {
-  return lines.reduce((sum, line) => sum + lineTotal(line), 0);
-}
-
-export function cartCount(lines: readonly CartLine[]): number {
-  return lines.reduce((sum, line) => sum + line.quantity, 0);
-}
-
-/** Total a cobrar: el descuento nunca supera el subtotal. */
-export function cartTotal(lines: readonly CartLine[], discountCents: number): number {
-  const subtotal = cartSubtotal(lines);
-  return subtotal - Math.min(Math.max(discountCents, 0), subtotal);
-}
-
-/** Suma 1 a la línea existente o la agrega al final. Respeta los topes de cantidad y de líneas. */
-export function addLine(lines: readonly CartLine[], next: NewCartLine): CartLine[] {
-  const key = lineKeyOf(next);
-  if (lines.some((line) => line.key === key)) {
-    return lines.map((line) =>
-      line.key === key ? { ...line, quantity: Math.min(line.quantity + 1, MAX_LINE_QUANTITY) } : line,
+/** Agrega una línea; si ya existía una igual, suma la cantidad. Respeta el máximo de líneas. */
+export function addLine(
+  lines: readonly CartLine[],
+  line: NewCartLine,
+  uniqueId: () => string = () => crypto.randomUUID(),
+): CartLine[] {
+  const key = lineKeyFor(line, uniqueId);
+  const existing = lines.find((candidate) => candidate.key === key);
+  if (existing) {
+    return lines.map((candidate) =>
+      candidate.key === key ? { ...candidate, quantity: clampQuantity(candidate.quantity + line.quantity) } : candidate,
     );
   }
   if (lines.length >= MAX_CART_LINES) return [...lines];
-  return [...lines, { ...next, key, quantity: 1 }];
+  const quantity = clampQuantity(line.quantity);
+  if (line.kind === 'custom') {
+    const { unitPriceCents, ...rest } = line;
+    return [...lines, { ...rest, key, quantity, realUnitCents: unitPriceCents, note: '' }];
+  }
+  return [...lines, { ...line, key, quantity, realUnitCents: null, note: '' }];
 }
 
-/** Cambia la cantidad de una línea; llegar a 0 la quita. */
-export function changeQuantity(lines: readonly CartLine[], key: string, delta: number): CartLine[] {
-  return lines.flatMap((line) => {
-    if (line.key !== key) return [line];
-    const quantity = Math.min(line.quantity + delta, MAX_LINE_QUANTITY);
-    return quantity > 0 ? [{ ...line, quantity }] : [];
-  });
+export function setQuantity(lines: readonly CartLine[], key: string, quantity: number): CartLine[] {
+  return lines.map((line) => (line.key === key ? { ...line, quantity: clampQuantity(quantity) } : line));
+}
+
+/** Fija el precio real de una línea (null = volver al precio de lista). */
+export function setRealPrice(lines: readonly CartLine[], key: string, realUnitCents: number | null): CartLine[] {
+  return lines.map((line) => (line.key === key ? { ...line, realUnitCents } : line));
+}
+
+export function setNote(lines: readonly CartLine[], key: string, note: string): CartLine[] {
+  return lines.map((line) => (line.key === key ? { ...line, note: note.slice(0, 140) } : line));
 }
 
 export function removeLine(lines: readonly CartLine[], key: string): CartLine[] {
   return lines.filter((line) => line.key !== key);
 }
 
-export interface PriceSource {
-  name: string;
-  sizeLabel: string | null;
-  unitPriceCents: number;
-  /** Solo líneas con sabores: tasación vigente de esos sabores. */
-  flavorInfo?: SaleItemFlavors | null;
+export function cartUnits(lines: readonly CartLine[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity, 0);
 }
 
-/**
- * Alinea nombre y precio de las líneas con el catálogo vigente (un carrito
- * restaurado tras un refresh pudo quedar viejo). Devuelve las líneas que ya no
- * existen en `removed` para avisar al cajero en vez de descartarlas en silencio.
- * `lookup` recibe la línea completa para re-tasar sus sabores si los tiene.
- */
-export function repriceLines(
-  lines: readonly CartLine[],
-  lookup: (itemId: number, sizeId: number | null, line?: CartLine) => PriceSource | undefined,
-): { lines: CartLine[]; removed: CartLine[]; changed: boolean } {
-  const kept: CartLine[] = [];
-  const removed: CartLine[] = [];
-  let changed = false;
-  for (const line of lines) {
-    const source = lookup(line.itemId, line.sizeId, line);
-    if (!source) {
-      removed.push(line);
-      changed = true;
-      continue;
-    }
-    const same =
-      source.unitPriceCents === line.unitPriceCents &&
-      source.name === line.name &&
-      source.sizeLabel === line.sizeLabel &&
-      (source.flavorInfo === undefined || JSON.stringify(source.flavorInfo) === JSON.stringify(line.flavorInfo ?? null));
-    if (!same) changed = true;
-    kept.push(same ? line : { ...line, ...source });
-  }
-  return { lines: kept, removed, changed };
-}
-
-/** Ítems del POST /api/sales: solo ids y cantidades (el precio lo calcula el servidor). */
-export function toSaleItems(lines: readonly CartLine[]): NonNullable<CreateSaleInput['items']> {
-  return lines.map((line) => ({
-    itemId: line.itemId,
-    ...(line.sizeId !== null ? { sizeId: line.sizeId } : {}),
-    quantity: line.quantity,
-    ...(line.flavors && line.flavors.length > 0 ? { flavors: line.flavors } : {}),
-    ...(line.note ? { note: line.note } : {}),
-  }));
-}
-
-/**
- * "12", "12.5", "12,50" → céntimos. `null` si el texto no es un monto válido
- * (vacío, letras, más de 2 decimales o sobre el tope).
- */
-export function parseSolesToCents(text: string): number | null {
-  const match = /^(\d{1,7})(?:[.,](\d{0,2}))?$/.exec(text.trim());
-  if (!match) return null;
-  const cents = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-  return cents <= MAX_CENTS ? cents : null;
-}
-
-/** Céntimos → texto editable ("36.50"); sin decimales si es entero ("50"). */
-export function centsToInputText(cents: number): string {
-  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
-}
-
-/** Montos de "recibido" sugeridos: los billetes comunes que cubren el total (sin repetir el exacto). */
-export function cashShortcuts(totalCents: number): number[] {
-  return CASH_SHORTCUTS_CENTS.filter((amount) => amount > totalCents);
-}
-
-/** UUID v4 para `clientUuid` (idempotencia). `randomUUID` solo existe en contextos seguros; hay respaldo. */
-export function newClientUuid(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
-  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+export function lineLabel(line: CartLine): string {
+  if (line.kind === 'custom') return line.description;
+  if (line.kind === 'product') return line.variantLabel ? `${line.name} · ${line.variantLabel}` : line.name;
+  return line.name;
 }

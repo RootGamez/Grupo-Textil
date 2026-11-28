@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#00247d"/>
-  <text x="16" y="22" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#ffce00">SL</text>
+  <rect width="32" height="32" rx="6" fill="#0a6aa8"/>
+  <rect x="3" y="3" width="26" height="26" rx="3" fill="none" stroke="#cfeafb" stroke-width="1.2" stroke-dasharray="2.4 2"/>
+  <text x="16" y="21.5" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">F&amp;A</text>
 </svg>

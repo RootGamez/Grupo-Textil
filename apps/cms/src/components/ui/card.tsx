@@ -1,12 +1,19 @@
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 
-export function Card({ className, ...props }: React.ComponentProps<'div'>) {
+interface CardProps extends React.ComponentProps<'div'> {
+  /** Pespunte punteado interior (por defecto sí). Desactívalo en filas densas. */
+  stitch?: boolean;
+}
+
+/** Tarjeta de trabajo: blanca, sin textura, con costura punteada discreta. */
+export function Card({ className, stitch = true, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'flex flex-col overflow-hidden rounded-xl2 border-2 border-border bg-card text-card-foreground transition-all',
-        className
+        'flex flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-sticker',
+        stitch && 'cosido',
+        className,
       )}
       {...props}
     />
@@ -17,7 +24,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   // eslint-disable-next-line jsx-a11y/heading-has-content -- se cierra vía `{...props}` (incluye `children`); el linter no ve texto a través de un spread.
-  return <h3 className={cn('font-display text-lg font-bold leading-tight', className)} {...props} />;
+  return <h3 className={cn('title-cond text-xl', className)} {...props} />;
 }
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('flex flex-1 flex-col gap-1 p-5 pt-0', className)} {...props} />;

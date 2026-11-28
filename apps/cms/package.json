@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "tsx --test src/components/layout/navConfig.test.ts src/lib/posNavigation.test.ts src/lib/dashboardFormat.test.ts src/lib/posPhotos.test.ts src/lib/receiptData.test.ts src/lib/posCatalog.test.ts src/lib/menuItemInput.test.ts",
+    "test": "tsx --test src/components/layout/navConfig.test.ts src/components/catalog/tierDrafts.test.ts src/lib/zodForm.test.ts src/lib/receiptData.test.ts src/lib/posCart.test.ts src/lib/ops/money.test.ts src/lib/ops/orderView.test.ts src/lib/ops/reportView.test.ts src/lib/ops/cash.test.ts src/lib/ops/expenseView.test.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "test:e2e": "playwright test -c e2e/playwright.config.ts"
   },

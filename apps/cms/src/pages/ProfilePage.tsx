@@ -9,7 +9,6 @@ import {
   passwordConfirmError,
   passwordError,
   type ChangePasswordResponse,
-  type User,
 } from '@fa/shared';
 import { useMutation } from '../hooks/useMutation';
 import { useFieldErrors } from '../hooks/useFieldErrors';
@@ -20,9 +19,11 @@ import { TextField, PasswordField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
+import { PageHeader } from '../components/ui/PageHeader';
+import { ROLE_LABELS } from '../lib/roles';
 
 /** Perfil propio (cualquier rol): editar nombre y cambiar la contraseña. */
-export function ProfilePage() {
+export default function ProfilePage() {
   const user = useSessionStore((s) => s.user);
   const setSession = useSessionStore((s) => s.setSession);
 
@@ -46,7 +47,7 @@ export function ProfilePage() {
   });
 
   const { mutate: saveName, loading: savingName } = useMutation(() =>
-    api.patch<User>('/auth/me', { name: normalizeFullName(name) }),
+    api.patch<{ name: string }>('/auth/me', { name: normalizeFullName(name) }),
   );
   const { mutate: changePassword, loading: changingPassword } = useMutation(() =>
     api.post<ChangePasswordResponse>('/auth/change-password', { currentPassword, newPassword }),
@@ -87,19 +88,22 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-text">Mi perfil</h1>
-        <p className="text-sm text-text-muted">
-          {user?.email}{' '}
-          <Badge variant={user?.role === 'owner' ? 'primary' : 'outline'} className="ml-1 align-middle">
-            {user?.role}
-          </Badge>
-        </p>
-      </div>
+      <PageHeader
+        title="Mi perfil"
+        description={
+          <>
+            {user?.email}{' '}
+            <Badge variant={user?.role === 'owner' ? 'primary' : 'outline'} className="ml-1 align-middle">
+              {user ? ROLE_LABELS[user.role] : ''}
+            </Badge>
+            {user?.location && <span className="ml-2">Puesto: {user.location.name}</span>}
+          </>
+        }
+      />
 
       <Card>
         <CardHeader className="flex-row items-center gap-2">
-          <CircleUser className="size-5 text-primary" />
+          <CircleUser className="size-5 text-blue-d" />
           <CardTitle>Datos personales</CardTitle>
         </CardHeader>
         <CardContent>
@@ -124,7 +128,7 @@ export function ProfilePage() {
 
       <Card>
         <CardHeader className="flex-row items-center gap-2">
-          <KeyRound className="size-5 text-primary" />
+          <KeyRound className="size-5 text-blue-d" />
           <CardTitle>Cambiar contraseña</CardTitle>
         </CardHeader>
         <CardContent>

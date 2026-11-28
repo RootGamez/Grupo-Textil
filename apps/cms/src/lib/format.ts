@@ -20,3 +20,21 @@ export function formatDateTime(sqliteUtc: string): string {
 export function mediaUrl(r2Key: string): string {
   return `${API_BASE_URL}/api/media/${r2Key}`;
 }
+
+/** Céntimos → "S/ 1,234.50" (el dinero del dominio siempre viaja en céntimos). */
+export { formatPEN } from '@fa/shared';
+
+/** Fecha 'YYYY-MM-DD' (día local de Lima, sin zona) en formato corto es-PE. */
+export function formatLocalDate(day: string): string {
+  const [year, month, date] = day.split('-').map(Number);
+  if (!year || !month || !date) return day;
+  return new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(year, month - 1, date)),
+  );
+}
+
+/** Teléfono peruano (9 dígitos) o internacional → solo dígitos con código de país para wa.me. */
+export function whatsappDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  return digits.length === 9 ? `51${digits}` : digits;
+}

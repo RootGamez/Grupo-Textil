@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { MessageResponse } from '@fa/shared';
-import { BRAND, EMAIL_MAX, emailError, normalizeEmail } from '@fa/shared';
+import { EMAIL_MAX, emailError, normalizeEmail } from '@fa/shared';
 import { api, ApiError } from '../lib/api';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 import { TextField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
+import { AuthCard } from '../components/auth/AuthCard';
 
-/** Pública (sin sesión), fuera de `Protected` en App.tsx. */
-export function ForgotPasswordPage() {
+/** Pública (sin sesión). */
+export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const fields = useFieldErrors({ email: emailError(normalizeEmail(email)) });
   const [error, setError] = useState<string | null>(null);
@@ -41,14 +42,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-dark px-4">
-      <div className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-lg">
-        <div className="mx-auto w-fit rounded-xl bg-surface-dark px-5 py-3">
-          <img src="/logo.svg" alt="" width="240" height="110" className="h-12 w-auto" />
-        </div>
-        <h1 id="forgot-title" className="mt-3 text-center text-lg font-bold text-text">
-          {BRAND.name} · Admin
-        </h1>
+    <AuthCard titleId="forgot-title">
 
         {sent ? (
           <div ref={statusRef} tabIndex={-1} role="status" className="mt-6 flex flex-col gap-4 text-center outline-none">
@@ -58,7 +52,7 @@ export function ForgotPasswordPage() {
             </p>
             <Link
               to="/login"
-              className="inline-block py-2 text-sm font-semibold text-primary hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-blue-d hover:underline"
             >
               Volver a iniciar sesión
             </Link>
@@ -95,13 +89,12 @@ export function ForgotPasswordPage() {
 
             <Link
               to="/login"
-              className="mt-4 block py-2 text-center text-sm font-semibold text-primary hover:underline"
+              className="mt-4 flex min-h-11 items-center justify-center text-sm font-semibold text-blue-d hover:underline"
             >
               Volver a iniciar sesión
             </Link>
           </form>
         )}
-      </div>
-    </div>
+    </AuthCard>
   );
 }

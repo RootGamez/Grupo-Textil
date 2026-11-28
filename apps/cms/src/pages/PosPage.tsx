@@ -1,56 +1,58 @@
-import { useCurrentSession } from '../hooks/usePos';
+import { useAsync } from '../hooks/useAsync';
+import { PageHeader } from '../components/ops/PageHeader';
+import { QueryState, StallPicker } from '../components/ops/shared';
 import { OpenRegisterPanel } from '../components/pos/OpenRegisterPanel';
 import { PosWorkspace } from '../components/pos/PosWorkspace';
-import { ErrorState } from '../components/ui/ErrorState';
-import { Skeleton } from '../components/ui/Skeleton';
+import { SessionBar } from '../components/pos/SessionBar';
+import { EmptyState } from '../components/ui/EmptyState';
+import { useActiveLocation, useCurrentSession, usePaymentMethods } from '../lib/ops/hooks';
+import { fetchPosCatalog } from '../lib/opsApi';
 
-function PosSkeleton() {
-  return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando caja">
-      <Skeleton className="h-14 w-full" />
-      <Skeleton className="h-12 w-full" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-28 w-full" />
-        ))}
-      </div>
-    </div>
+/** /pos: vender en el puesto activo. Sin caja abierta solo se ofrece abrirla. */
+export default function PosPage() {
+  const active = useActiveLocation();
+  const { locationId, location } = active;
+  const session = useCurrentSession(locationId);
+  const { methods } = usePaymentMethods();
+  const isOpen = Boolean(session.data);
+  const catalog = useAsync(
+    () => (locationId !== null && isOpen ? fetchPosCatalog(locationId) : Promise.resolve(null)),
+    [locationId, isOpen],
   );
-}
 
-/**
- * Punto de venta: sin caja abierta pide abrirla (D3). Con caja abierta, venta
- * directa de mostrador (se cobra al momento).
- */
-export function PosPage() {
-  const { data: session, error, refetch } = useCurrentSession();
-
-  if (session === undefined) {
-    if (error) return <ErrorState message={error} onRetry={refetch} />;
-    return <PosSkeleton />;
+  if (!active.loading && !active.error && !location) {
+    return <EmptyState title="Sin puesto asignado" description="Pide a un administrador que te asigne un puesto." />;
   }
-  if (session === null) return <OpenRegisterPanel onChanged={refetch} />;
+
+  const retry = () => {
+    active.retry();
+    session.refetch();
+  };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
-      {error && (
-        <div
-          role="alert"
-          className="flex shrink-0 items-center justify-between gap-3 rounded-xl border-2 border-sky-strong bg-sky-soft px-4 py-2 text-sm text-text"
-        >
-          <span>No se pudo actualizar la caja. Revisa tu conexión.</span>
-          <button
-            type="button"
-            onClick={refetch}
-            className="min-h-11 rounded-full border-2 border-forest px-4 font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            Reintentar
-          </button>
-        </div>
-      )}
-      <div className="min-h-0 flex-1">
-        <PosWorkspace session={session} onSessionChanged={refetch} />
-      </div>
+    <div className="grid gap-4">
+      <PageHeader title="Vender" actions={<StallPicker active={active} />} />
+      <QueryState loading={active.loading || session.loading} error={active.error ?? session.error} onRetry={retry}>
+        {location && session.data === null && (
+          <OpenRegisterPanel stallName={location.name} locationId={active.isAdmin ? location.id : undefined} onOpened={session.refetch} />
+        )}
+        {location && session.data && (
+          <>
+            <SessionBar stallName={location.name} session={session.data} />
+            <QueryState loading={catalog.loading} error={catalog.error} onRetry={catalog.refetch} skeletonClass="h-64">
+              {catalog.data && (
+                <PosWorkspace
+                  catalog={catalog.data}
+                  location={location}
+                  methods={methods}
+                  adminLocationId={active.isAdmin ? location.id : undefined}
+                  onSold={session.refetch}
+                />
+              )}
+            </QueryState>
+          </>
+        )}
+      </QueryState>
     </div>
   );
 }

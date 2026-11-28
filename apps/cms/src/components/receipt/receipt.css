@@ -1,0 +1,136 @@
+/*
+ * Nota de venta: vista previa en pantalla y hoja de impresión (58/80 mm).
+ * El recibo impreso es una copia en un portal (`.nv-print-only`): en pantalla
+ * está oculta y al imprimir es lo único que se ve.
+ */
+.nv-receipt {
+  --nv-ink: #111;
+  width: var(--nv-width, 80mm);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4mm 3mm;
+  background: #fff;
+  color: var(--nv-ink);
+  font-family: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  box-sizing: border-box;
+}
+.nv-receipt[data-width='58'] {
+  --nv-width: 58mm;
+  font-size: 10px;
+}
+.nv-receipt * {
+  box-sizing: border-box;
+}
+.nv-center {
+  text-align: center;
+}
+.nv-brand {
+  font-family: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.5em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+}
+.nv-title {
+  margin: 6px 0 2px;
+  font-family: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.35em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.nv-number {
+  font-weight: 700;
+  font-size: 1.1em;
+  letter-spacing: 0.04em;
+}
+.nv-rule {
+  margin: 5px 0;
+  border: 0;
+  border-top: 1px dashed var(--nv-ink);
+}
+.nv-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 6px;
+}
+.nv-meta dt {
+  font-weight: 700;
+}
+.nv-meta dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.nv-line {
+  padding: 3px 0;
+  border-bottom: 1px dotted #999;
+}
+.nv-line-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 600;
+}
+.nv-line-top span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nv-detail {
+  color: #444;
+  font-size: 0.92em;
+}
+.nv-list-price {
+  text-decoration: line-through;
+  color: #666;
+}
+.nv-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 6px;
+  font-variant-numeric: tabular-nums;
+}
+.nv-totals dd {
+  margin: 0;
+  text-align: right;
+}
+.nv-grand {
+  font-size: 1.35em;
+  font-weight: 800;
+}
+.nv-void {
+  margin: 6px 0;
+  padding: 3px;
+  border: 2px solid var(--nv-ink);
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.nv-legend {
+  margin-top: 6px;
+  font-size: 0.9em;
+  text-align: center;
+}
+
+.nv-print-only {
+  display: none;
+}
+
+@media print {
+  body > *:not(.nv-print-only) {
+    display: none !important;
+  }
+  .nv-print-only {
+    display: block !important;
+  }
+  .nv-print-only .nv-receipt {
+    margin: 0;
+    padding: 2mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+}

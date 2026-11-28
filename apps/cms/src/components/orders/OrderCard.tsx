@@ -1,80 +1,56 @@
-import type { OrderDto, OrderStatus, Size } from '@fa/shared';
-import type { CategoryWithPrices } from '../../lib/adminTypes';
-import { formatDateTime, formatPrice } from '../../lib/format';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Badge } from '../ui/badge';
-import { EditOrderItemsDialog } from './EditOrderItemsDialog';
-import { OrderStatusActions } from './OrderStatusActions';
-
-const STATUS_LABEL: Record<OrderStatus, string> = {
-  pending: 'Pendiente',
-  confirmed: 'Confirmado',
-  cancelled: 'Cancelado',
-};
-
-const STATUS_VARIANT: Record<OrderStatus, 'accent' | 'success' | 'muted'> = {
-  pending: 'accent',
-  confirmed: 'success',
-  cancelled: 'muted',
-};
+import { Link } from 'react-router-dom';
+import { AlarmClock, CalendarClock } from 'lucide-react';
+import { formatPEN, type OrderSummaryRow } from '@fa/shared';
+import { dueLabel, dueState } from '../../lib/ops/orderView';
+import { cn } from '../../lib/utils';
+import { StatusTag } from '../ops/StatusTag';
+import { Stitched } from '../ops/Stitched';
 
 interface OrderCardProps {
-  order: OrderDto;
-  /** Cargados una sola vez en `PedidosPage`, para el editor de ítems (P2.9). */
-  categories: CategoryWithPrices[] | undefined;
-  sizes: Size[] | undefined;
-  /** Se llama tras un PATCH/PUT exitoso (confirmar, cancelar o editar ítems), para que el padre haga refetch. */
-  onUpdated: () => void;
+  order: OrderSummaryRow;
+  today: string;
+  stallName?: string;
 }
 
-export function OrderCard({ order, categories, sizes, onUpdated }: OrderCardProps) {
+/** Tarjeta de pedido: cliente, estado, fecha de entrega y total / abonado / saldo. */
+export function OrderCard({ order, today, stallName }: OrderCardProps) {
+  const open = order.status === 'pending' || order.status === 'in_production' || order.status === 'ready';
+  const due = open ? dueState(order.dueDate, today) : 'none';
+  const urgent = due === 'overdue' || due === 'today';
+  const Icon = urgent ? AlarmClock : CalendarClock;
   return (
-    <Card className={order.status === 'pending' ? 'border-primary/60' : undefined}>
-      <CardHeader className="flex-row items-center justify-between gap-2">
-        <CardTitle className="font-mono text-base tracking-wide">#{order.code}</CardTitle>
-        <div className="flex items-center gap-2">
-          <Badge variant={STATUS_VARIANT[order.status]}>{STATUS_LABEL[order.status]}</Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <p className="text-xs text-text-muted">{formatDateTime(order.createdAt)}</p>
-
-        <p className="text-sm text-text">
-          {order.customerName ?? 'Cliente eliminado'}
-          {order.customerPhone && <span className="text-text-muted"> · {order.customerPhone}</span>}
-        </p>
-
-        <ul className="flex flex-col gap-1 text-sm text-text">
-          {order.items.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-2">
-              <span>
-                {item.quantity}× {item.nameEs}
-                {item.sizeLabel && <span className="text-text-muted"> ({item.sizeLabel})</span>}
-              </span>
-              <span className="tabular-nums text-text-muted">{formatPrice(item.unitPrice * item.quantity)}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center justify-between border-t border-border pt-2">
-          <span className="text-sm font-bold text-text">Subtotal</span>
-          <span className="tabular-nums text-sm font-bold text-text">{formatPrice(order.subtotal)}</span>
-        </div>
-
-        {order.status === 'confirmed' && order.pointsAwarded !== null && (
-          <p className="text-xs text-text-muted">Puntos otorgados: {order.pointsAwarded}</p>
-        )}
-
-        {order.status === 'pending' && (
-          <div className="flex flex-col gap-2">
-            {/* Los pedidos de canje de premio no se editan: están atados a los puntos ya gastados. */}
-            {order.source === 'storefront' && (
-              <EditOrderItemsDialog order={order} categories={categories} sizes={sizes} onUpdated={onUpdated} />
-            )}
-            <OrderStatusActions order={order} onUpdated={onUpdated} />
+    <Link to={`/pedidos/${order.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Stitched className="grid gap-2 p-4 transition-colors hover:bg-[#cfeafb]/40">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="font-display text-lg font-extrabold uppercase leading-tight text-[#0a6aa8]">{order.code}</p>
+            <p className="truncate font-semibold">{order.customerName}</p>
+            {stallName && <p className="text-xs text-text-muted">{stallName}</p>}
           </div>
+          <StatusTag status={order.status} />
+        </div>
+        {open && (
+          <p className={cn('flex items-center gap-1.5 text-sm', urgent ? 'font-bold text-[#08507f]' : 'text-text-muted')}>
+            <Icon className="size-4" aria-hidden="true" />
+            {urgent && due === 'overdue' ? 'Atrasado · ' : ''}
+            {dueLabel(order.dueDate, today)}
+          </p>
         )}
-      </CardContent>
-    </Card>
+        <dl className="grid grid-cols-3 gap-2 border-t-2 border-dashed border-[#0a6aa8]/20 pt-2 text-center">
+          {[
+            ['Total', order.totalCents],
+            ['Abonado', order.paidCents],
+            ['Saldo', Math.max(0, order.balanceCents)],
+          ].map(([label, cents]) => (
+            <div key={label as string}>
+              <dt className="font-display text-xs font-bold uppercase tracking-wide text-text-muted">{label}</dt>
+              <dd className={cn('font-display text-lg font-extrabold tabular-nums', label === 'Saldo' && (cents as number) > 0 ? 'text-[#08507f] underline decoration-2 underline-offset-4' : 'text-[#0a6aa8]')}>
+                {formatPEN(cents as number)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Stitched>
+    </Link>
   );
 }

@@ -1,82 +1,60 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
+import { BRAND } from '@fa/shared';
+import { useSessionStore } from '../../store/sessionStore';
+import { Sheet, SheetContent, SheetTitle } from '../ui/sheet';
+import { BottomNav } from './BottomNav';
 import { SidebarBody } from './Sidebar';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../ui/sheet';
-import { cn } from '../../lib/utils';
-
-const COLLAPSE_KEY = 'cms:sidebar-collapsed';
-
-function readCollapsed(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.localStorage.getItem(COLLAPSE_KEY) === '1';
-}
+import { NAV_GROUPS, activeItem } from './navConfig';
 
 /**
- * Shell de administración: en escritorio un aside azul de marca colapsable
- * (persistido en localStorage); en móvil un drawer (Sheet) accesible desde el
- * botón de la topbar.
+ * Shell de administración, mobile-first:
+ *  · celular: barra superior con el nombre de la sección, barra inferior con los
+ *    accesos del día y un drawer con todo el menú;
+ *  · escritorio (lg): menú lateral fijo navy y contenido a la derecha.
  */
 export function AppShell({ children }: { children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(readCollapsed);
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    window.localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
-  }, [collapsed]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const role = useSessionStore((s) => s.user?.role);
+  const section = activeItem(NAV_GROUPS, pathname)?.label ?? BRAND.name;
 
   return (
-    <div className="flex min-h-screen bg-bg">
-      {/* Sidebar de escritorio */}
-      <aside
-        className={cn(
-          'hidden shrink-0 border-r border-forest-line bg-surface-dark p-4 text-text-inverse transition-[width] duration-200 sm:block',
-          collapsed ? 'w-[76px]' : 'w-60'
-        )}
-      >
-        <div className="sticky top-4">
-          <SidebarBody collapsed={collapsed} />
-        </div>
+    <div className="flex min-h-dvh bg-bg">
+      <aside className="on-dark sticky top-0 hidden h-dvh w-64 shrink-0 bg-navy p-4 lg:block">
+        <SidebarBody />
       </aside>
 
-      {/* Columna principal */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-surface/90 px-4 py-3 backdrop-blur">
-          {/* Drawer móvil */}
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetTrigger asChild>
-              <button
-                type="button"
-                aria-label="Abrir menú"
-                className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-border text-text transition-colors hover:border-forest sm:hidden"
-              >
-                <Menu className="size-5" />
-              </button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="border-forest-line bg-surface-dark text-text-inverse"
+        <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b-2 border-navy bg-white px-3 pt-[env(safe-area-inset-top)] lg:hidden">
+          {role !== 'seller' && (
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Abrir menú"
+              className="inline-flex size-11 items-center justify-center rounded-md text-navy hover:bg-muted"
             >
-              <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
-              <SidebarBody onNavigate={() => setMobileOpen(false)} />
-            </SheetContent>
-          </Sheet>
-
-          {/* Toggle de colapso (escritorio) */}
-          <button
-            type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? 'Expandir menú' : 'Colapsar menú'}
-            aria-pressed={collapsed}
-            className="hidden size-10 items-center justify-center rounded-xl border-2 border-border text-text transition-colors hover:border-forest sm:inline-flex"
-          >
-            {collapsed ? <PanelLeftOpen className="size-5" /> : <PanelLeftClose className="size-5" />}
-          </button>
-
-          <img src="/logo.svg" alt="" width="240" height="110" className="h-6 w-auto sm:hidden" />
+              <Menu className="size-6" aria-hidden="true" />
+            </button>
+          )}
+          <img src="/logo.svg" alt="" width="240" height="110" className="h-8 w-auto" />
+          <span className="title-cond truncate text-xl">{section}</span>
         </header>
 
-        <main className="flex-1 overflow-x-hidden p-4 sm:p-8">{children}</main>
+        <main id="contenido" className="flex-1 overflow-x-hidden px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+          <div className="mx-auto w-full max-w-6xl">{children}</div>
+        </main>
       </div>
+
+      <BottomNav onOpenMenu={() => setMenuOpen(true)} />
+
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="on-dark border-navy bg-navy p-4 text-white">
+          <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
+          <SidebarBody onNavigate={() => setMenuOpen(false)} />
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

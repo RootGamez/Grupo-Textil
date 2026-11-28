@@ -1,112 +1,109 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
-import type { ExpenseCategoryNode } from '@fa/shared';
-import { CategoryDialog, type CategoryDialogTarget } from '../components/expenses/CategoryDialog';
-import { CategoryRow } from '../components/expenses/CategoryRow';
-import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
+import type { ExpenseCategory, ExpenseCategoryNode } from '@fa/shared';
+import { CategoryDialog, type CategoryTarget } from '../components/ops/expenses/CategoryDialog';
+import { PageHeader } from '../components/ops/PageHeader';
+import { QueryState } from '../components/ops/shared';
+import { Stitched } from '../components/ops/Stitched';
 import { Button } from '../components/ui/Button';
-import { Card, CardContent } from '../components/ui/card';
+import { useConfirm } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
-import { ErrorState } from '../components/ui/ErrorState';
-import { TableSkeleton } from '../components/ui/Skeleton';
-import { useExpenseCategories } from '../hooks/useExpenses';
-import { useMutation } from '../hooks/useMutation';
-import { deleteExpenseCategory, updateExpenseCategory } from '../lib/expensesApi';
-import { toastSuccess } from '../store/toastStore';
+import { Switch } from '../components/ui/Switch';
+import { useAsync } from '../hooks/useAsync';
+import { deleteExpenseCategory, fetchExpenseCategories, updateExpenseCategory } from '../lib/opsApi';
+import { toastError, toastSuccess } from '../store/toastStore';
 
-export function ExpenseCategoriesPage() {
-  const { data: roots, loading, error, refetch } = useExpenseCategories();
-  const [dialog, setDialog] = useState<CategoryDialogTarget | null>(null);
-  const [deleting, setDeleting] = useState<ExpenseCategoryNode | null>(null);
+interface RowProps {
+  node: ExpenseCategoryNode;
+  onEdit: (category: ExpenseCategory) => void;
+  onToggle: (category: ExpenseCategory) => void;
+  onDelete: (node: ExpenseCategoryNode) => void;
+  onAddChild?: (parent: ExpenseCategory) => void;
+}
 
-  const { mutate: toggle } = useMutation((node: ExpenseCategoryNode) =>
-    updateExpenseCategory(node.id, { isActive: !node.isActive }),
+function CategoryRow({ node, onEdit, onToggle, onDelete, onAddChild }: RowProps) {
+  return (
+    <div className="flex items-center gap-2 py-1.5">
+      <span className="size-4 shrink-0 rounded-full border-2 border-white shadow ring-1 ring-black/10" style={{ backgroundColor: node.color ?? '#3aaee8' }} aria-hidden="true" />
+      <span className={node.isActive ? 'min-w-0 flex-1 truncate font-semibold' : 'min-w-0 flex-1 truncate text-text-muted line-through'}>
+        {node.name} <span className="text-xs font-normal text-text-muted">({node.expenseCount})</span>
+      </span>
+      {onAddChild && (
+        <Button variant="ghost" size="icon" aria-label={`Agregar subcategoría a ${node.name}`} onClick={() => onAddChild(node)}>
+          <Plus aria-hidden="true" />
+        </Button>
+      )}
+      <Button variant="ghost" size="icon" aria-label={`Editar ${node.name}`} onClick={() => onEdit(node)}>
+        <Pencil aria-hidden="true" />
+      </Button>
+      <Switch checked={node.isActive} onCheckedChange={() => onToggle(node)} aria-label={`${node.name}: ${node.isActive ? 'activa' : 'desactivada'}`} />
+      <Button variant="ghost" size="icon" aria-label={`Eliminar ${node.name}`} onClick={() => onDelete(node)} className="text-[#c13526]">
+        <Trash2 aria-hidden="true" />
+      </Button>
+    </div>
   );
-  const { mutate: remove, loading: removing } = useMutation(deleteExpenseCategory);
+}
 
-  async function toggleActive(node: ExpenseCategoryNode) {
-    if ((await toggle(node)) === undefined) return;
-    toastSuccess(node.isActive ? 'Categoría desactivada' : 'Categoría activada');
-    refetch();
-  }
+/** /gastos/categorias: categorías de gastos en dos niveles. Con gastos asociados se desactivan, no se borran. */
+export default function ExpenseCategoriesPage() {
+  const result = useAsync(fetchExpenseCategories, []);
+  const confirm = useConfirm();
+  const [target, setTarget] = useState<CategoryTarget | null>(null);
 
-  async function confirmDelete() {
-    if (!deleting) return;
-    if ((await remove(deleting.id)) === undefined) return;
-    toastSuccess('Categoría eliminada');
-    setDeleting(null);
-    refetch();
-  }
+  const toggle = async (category: ExpenseCategory) => {
+    try {
+      await updateExpenseCategory(category.id, { isActive: !category.isActive });
+      result.refetch();
+    } catch (error) {
+      toastError(error instanceof Error ? error.message : 'No se pudo cambiar');
+    }
+  };
 
-  const rowActions = {
-    onEdit: (node: ExpenseCategoryNode) => setDialog({ editing: node, parentId: null }),
-    onToggleActive: toggleActive,
-    onDelete: setDeleting,
+  const remove = async (node: ExpenseCategoryNode) => {
+    const ok = await confirm({ title: `¿Eliminar «${node.name}»?`, description: 'Solo se puede si no tiene subcategorías ni gastos; si no, desactívala.', confirmLabel: 'Eliminar' });
+    if (!ok) return;
+    try {
+      await deleteExpenseCategory(node.id);
+      toastSuccess('Categoría eliminada');
+      result.refetch();
+    } catch (error) {
+      toastError(error instanceof Error ? error.message : 'No se pudo eliminar');
+    }
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-text">Categorías de gastos</h1>
-          <p className="text-sm text-text-muted">
-            Organiza tus gastos para entender en qué se va el dinero. Desactiva las que ya no uses en lugar de eliminarlas.
-          </p>
-        </div>
-        <Button variant="accent" onClick={() => setDialog({ editing: null, parentId: null })}>
-          <Plus aria-hidden="true" />
-          Nueva categoría
-        </Button>
-      </div>
-
-      <Card>
-        <CardContent className="pt-6">
-          {loading && !roots ? <TableSkeleton rows={6} /> : null}
-          {error ? <ErrorState message={error} onRetry={refetch} /> : null}
-          {roots && roots.length === 0 ? (
-            <EmptyState title="Aún no hay categorías" description="Crea la primera para empezar a clasificar tus gastos." />
-          ) : null}
-          {roots && roots.length > 0 ? (
-            <ul className="divide-y divide-border">
-              {roots.map((root) => (
-                <li key={root.id} className="list-none">
-                  <ul>
-                    <CategoryRow
-                      node={root}
-                      isChild={false}
-                      onAddChild={(node) => setDialog({ editing: null, parentId: node.id })}
-                      {...rowActions}
-                    />
-                    {root.children.map((child) => (
-                      <CategoryRow key={child.id} node={child} isChild {...rowActions} />
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      {dialog && (
-        <CategoryDialog
-          key={dialog.editing?.id ?? `new-${dialog.parentId ?? 'root'}`}
-          target={dialog}
-          roots={roots ?? []}
-          onClose={() => setDialog(null)}
-          onSaved={refetch}
-        />
-      )}
-
-      <ConfirmDialog
-        open={deleting !== null}
-        title="¿Eliminar esta categoría?"
-        description={deleting ? `Se eliminará "${deleting.name}". Esta acción no se puede deshacer.` : ''}
-        confirmLabel="Eliminar"
-        loading={removing}
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleting(null)}
+    <div className="mx-auto grid max-w-2xl gap-4">
+      <Link to="/gastos" className="inline-flex min-h-11 items-center gap-1.5 font-display text-sm font-extrabold uppercase text-[#0a6aa8]">
+        <ArrowLeft className="size-4" aria-hidden="true" /> Gastos
+      </Link>
+      <PageHeader
+        title="Categorías de gastos"
+        actions={
+          <Button onClick={() => setTarget('new')}>
+            <Plus aria-hidden="true" /> Nueva categoría
+          </Button>
+        }
       />
+      <QueryState loading={result.loading} error={result.error} onRetry={result.refetch} skeletonClass="h-48">
+        {!result.data || result.data.length === 0 ? (
+          <EmptyState title="Aún no hay categorías" description="Crea una para empezar a registrar gastos." />
+        ) : (
+          result.data.map((parent) => (
+            <Stitched key={parent.id} className="p-3">
+              <CategoryRow node={parent} onEdit={setTarget} onToggle={toggle} onDelete={remove} onAddChild={(p) => setTarget({ parent: p })} />
+              {parent.children.length > 0 && (
+                <div className="ml-6 border-l-2 border-dashed border-[#0a6aa8]/25 pl-3">
+                  {parent.children.map((child) => (
+                    <CategoryRow key={child.id} node={child} onEdit={setTarget} onToggle={toggle} onDelete={remove} />
+                  ))}
+                </div>
+              )}
+            </Stitched>
+          ))
+        )}
+      </QueryState>
+      <CategoryDialog target={target} onClose={() => setTarget(null)} onSaved={result.refetch} />
     </div>
   );
 }

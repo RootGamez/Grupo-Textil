@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import type { LoginResponse, Role } from '@fa/shared';
-import { BRAND } from '@fa/shared';
+import type { LoginResponse, MeResponse } from '@fa/shared';
 import { api, ApiError } from '../lib/api';
 import { API_BASE_URL } from '../lib/env';
-import { homePathForRole } from '../lib/homePath';
+import { homePathForRole } from '../lib/roles';
 import { useSessionStore } from '../store/sessionStore';
 import { TextField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
+import { AuthCard } from '../components/auth/AuthCard';
 
-export function LoginPage() {
+export default function LoginPage() {
   const token = useSessionStore((s) => s.token);
   const role = useSessionStore((s) => s.user?.role);
   const setSession = useSessionStore((s) => s.setSession);
@@ -30,18 +30,18 @@ export function LoginPage() {
     try {
       const { token: newToken } = await api.post<LoginResponse>('/auth/login', { email, password });
 
-      // Fetch directo (no vía lib/api) porque todavía no guardamos el token en
-      // el store — el cliente de lib/api toma el token del store, que recién
-      // se setea después de tener los datos del usuario.
+      // Fetch directo (no vía lib/api) porque todavía no guardamos el token en el store:
+      // `lib/api` toma el token del store, que recién se setea cuando tenemos al usuario.
       const meRes = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: { Authorization: `Bearer ${newToken}` },
       });
       if (!meRes.ok) throw new ApiError(meRes.status, 'No se pudo obtener el usuario');
-      const me = (await meRes.json()) as { id: number; email: string; name: string; role: Role };
+      const me = (await meRes.json()) as MeResponse;
 
       setSession(newToken, me);
-      const from = (location.state as { from?: string } | null)?.from ?? homePathForRole(me.role);
-      navigate(from, { replace: true });
+      const from = (location.state as { from?: string } | null)?.from;
+      // El vendedor no tiene inicio en "/": si venía de ahí lo mandamos al POS.
+      navigate(from && from !== '/' && from !== '/login' ? from : homePathForRole(me.role), { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo iniciar sesión');
     } finally {
@@ -50,58 +50,45 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-dark px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-xl bg-surface p-6 shadow-lg"
-        aria-labelledby="login-title"
-      >
-        <div className="mx-auto w-fit rounded-xl bg-surface-dark px-5 py-3">
-          <img src="/logo.svg" alt="" width="240" height="110" className="h-12 w-auto" />
-        </div>
-        <h1 id="login-title" className="mt-3 text-center text-lg font-bold text-text">
-          {BRAND.name} · Admin
-        </h1>
-        <p className="mt-1 text-center text-sm text-text-muted">Inicia sesión para gestionar el menú.</p>
-
-        <div className="mt-6 flex flex-col gap-4">
-          <TextField
-            label="Email"
-            type="email"
-            name="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <TextField
-            label="Contraseña"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
+    <AuthCard titleId="login-title">
+      <form onSubmit={handleSubmit} aria-labelledby="login-title" className="mt-6 flex flex-col gap-4">
+        <TextField
+          label="Email"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <TextField
+          label="Contraseña"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
         {error && (
-          <p role="alert" className="mt-4 text-sm text-destructive">
+          <p role="alert" className="text-sm font-medium text-destructive">
             {error}
           </p>
         )}
 
-        <Button type="submit" loading={loading} className="mt-6 w-full">
+        <Button type="submit" loading={loading} size="lg" className="w-full">
           Ingresar
         </Button>
 
         <Link
           to="/forgot-password"
-          className="mt-4 block text-center text-sm font-semibold text-primary hover:underline"
+          className="flex min-h-11 items-center justify-center text-sm font-semibold text-blue-d hover:underline"
         >
           ¿Olvidaste tu contraseña?
         </Link>
       </form>
-    </div>
+    </AuthCard>
   );
 }

@@ -24,10 +24,14 @@ interface NumberFieldProps {
   prefix?: ReactNode;
   /** Adorno a la derecha (p. ej. "%"). */
   suffix?: ReactNode;
+  /** `numeric` para cantidades enteras (teclado de dígitos, sin punto ni signo); `decimal` para montos. */
+  inputMode?: 'decimal' | 'numeric';
+  disabled?: boolean;
 }
 
 /** Solo dígitos opcionalmente con un punto decimal y signo negativo. */
 const NUMERIC_RE = /^-?\d*\.?\d*$/;
+const INTEGER_RE = /^[0-9]*$/;
 
 function toText(value: number | null | undefined): string {
   return value == null || Number.isNaN(value) ? '' : String(value);
@@ -57,6 +61,8 @@ export function NumberField({
   hint,
   prefix,
   suffix,
+  inputMode = 'decimal',
+  disabled,
 }: NumberFieldProps) {
   const fieldId = useFieldId(id ?? name);
   const [text, setText] = useState<string>(() => toText(value));
@@ -72,7 +78,7 @@ export function NumberField({
   }, [value]);
 
   function handleChange(raw: string) {
-    if (raw !== '' && !NUMERIC_RE.test(raw)) return;
+    if (raw !== '' && !(inputMode === 'numeric' ? INTEGER_RE : NUMERIC_RE).test(raw)) return;
     setText(raw);
     if (raw.trim() === '' || raw === '-' || raw === '.' || raw === '-.') {
       onValueChange(null);
@@ -104,7 +110,7 @@ export function NumberField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={fieldId} className="text-xs font-bold font-display uppercase tracking-wide text-text-muted">
+      <label htmlFor={fieldId} className="text-sm font-bold font-display uppercase tracking-wider text-navy">
         {label}
       </label>
       <div className="relative flex items-center">
@@ -117,13 +123,15 @@ export function NumberField({
           id={fieldId}
           name={name}
           type="text"
-          inputMode="decimal"
+          inputMode={inputMode}
+          disabled={disabled}
           required={required}
           placeholder={placeholder}
           value={text}
           onChange={(e) => handleChange(e.target.value)}
           onBlur={handleBlur}
           aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${fieldId}-error` : undefined}
           className={cn(
             fieldClassName,
             prefix != null && 'pl-9',
@@ -141,7 +149,7 @@ export function NumberField({
       </div>
       {hint && !error && <p className="text-xs text-text-muted">{hint}</p>}
       {error && (
-        <p role="alert" className="text-xs font-medium text-destructive">
+        <p id={`${fieldId}-error`} role="alert" className="text-xs font-medium text-destructive">
           {error}
         </p>
       )}

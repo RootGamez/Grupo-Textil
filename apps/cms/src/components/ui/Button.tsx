@@ -4,33 +4,35 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
+/**
+ * Botones de la "etiqueta tejida" (propuesta D, versión calma):
+ *  · primary / accent → etiqueta celeste de marca con costura clara (acción principal)
+ *  · secondary        → etiqueta celeste suave con costura de marca
+ *  · outline / ghost / link → sin costura, para acciones secundarias
+ * Todos miden >= 44 px de alto (xs es solo para filas densas de escritorio).
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold font-display uppercase tracking-wide transition-all disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 active:shadow-none [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-display font-extrabold uppercase tracking-wider transition-[transform,background-color,color] disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          'bg-primary text-primary-foreground shadow-sticker-lime hover:-translate-y-0.5 hover:brightness-110',
-        accent:
-          'bg-accent text-accent-foreground border-2 border-forest shadow-sticker hover:-translate-y-0.5 hover:brightness-105',
-        secondary:
-          'bg-secondary text-secondary-foreground border-2 border-forest shadow-sticker hover:-translate-y-0.5',
-        outline:
-          'border-2 border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground',
-        ghost: 'text-text hover:bg-muted',
-        link: 'text-primary underline-offset-4 hover:underline',
-        danger:
-          'bg-destructive text-destructive-foreground shadow-sticker hover:-translate-y-0.5 hover:brightness-110',
+        primary: 'tejida cosido shadow-sticker',
+        accent: 'tejida cosido shadow-sticker',
+        secondary: 'denim cosido shadow-sticker',
+        outline: 'border-2 border-navy bg-transparent text-navy hover:bg-navy hover:text-white',
+        ghost: 'text-navy hover:bg-muted',
+        link: 'text-blue-d underline-offset-4 hover:underline',
+        danger: 'cosido hilo-claro bg-destructive text-destructive-foreground shadow-sticker hover:bg-sky-strong',
       },
       size: {
-        sm: 'h-9 px-4',
-        md: 'h-11 px-6',
-        lg: 'h-14 px-8 text-base',
-        icon: 'size-11',
+        sm: 'min-h-11 px-4 text-base',
+        md: 'min-h-12 px-5 text-lg',
+        lg: 'min-h-14 px-7 text-xl',
+        icon: 'size-11 text-base',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
-  }
+  },
 );
 
 export interface ButtonProps
@@ -63,7 +65,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )}
       </Comp>
     );
-  }
+  },
 );
 Button.displayName = 'Button';
 

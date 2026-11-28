@@ -1,299 +1,118 @@
-import { useConfirm } from '../components/ui/ConfirmDialog';
-import { useMemo, useState, type FormEvent } from 'react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
-import type { CreateCategoryInput, Size } from '@fa/shared';
-import type { CategoryWithPrices } from '../lib/adminTypes';
-import { useCategories, useSizes } from '../hooks/useCmsData';
-import { useMutation } from '../hooks/useMutation';
-import { api } from '../lib/api';
-import { slugify } from '../lib/slug';
-import { pizzaSizesOf } from '../lib/sizeKinds';
-import { formatPrice } from '../lib/format';
-import { toastError, toastSuccess } from '../store/toastStore';
-import { CategoryBannerControl } from '../components/categories/CategoryBannerControl';
-import { SizePricesEditor, toSizePriceInputs } from '../components/categories/SizePricesEditor';
-import { TextField } from '../components/ui/FormField';
-import { NumberField } from '../components/ui/NumberField';
-import { Button } from '../components/ui/Button';
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
+import { useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import type { CategoryKind } from '@fa/shared';
+import { useCategories } from '../hooks/useCmsData';
+import { useAction } from '../hooks/useMutation';
+import { categoriesApi, type CategoryWithCount } from '../lib/catalogApi';
+import { toastSuccess } from '../store/toastStore';
+import { CategoryFormDialog } from '../components/catalog/CategoryFormDialog';
 import { Badge } from '../components/ui/badge';
-import { SwitchField } from '../components/ui/Switch';
-import { TableSkeleton } from '../components/ui/Skeleton';
-import { ErrorState } from '../components/ui/ErrorState';
+import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/card';
+import { useConfirm } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorState } from '../components/ui/ErrorState';
+import { PageHeader } from '../components/ui/PageHeader';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { TableSkeleton } from '../components/ui/Skeleton';
 
-interface FormState {
-  nameEs: string;
-  nameEn: string;
-  slug: string;
-  hasSizes: boolean;
-  displayOrder: number | null;
-  isActive: boolean;
-  prices: Map<number, number | null>;
-}
+const KIND_OPTIONS = [
+  { value: 'product', label: 'Productos' },
+  { value: 'service', label: 'Servicios' },
+];
 
-const EMPTY_FORM: FormState = {
-  nameEs: '',
-  nameEn: '',
-  slug: '',
-  hasSizes: false,
-  displayOrder: null,
-  isActive: true,
-  prices: new Map(),
-};
-
-function formFromCategory(category: CategoryWithPrices): FormState {
-  return {
-    nameEs: category.nameEs,
-    nameEn: category.nameEn,
-    slug: category.slug,
-    hasSizes: category.hasSizes,
-    displayOrder: category.displayOrder,
-    isActive: category.isActive,
-    prices: new Map(category.prices.map((p) => [p.sizeId, p.price])),
-  };
-}
-
-export function CategoriesPage() {
-  const { data: categories, loading, error, refetch } = useCategories();
-  const { data: allSizes } = useSizes();
-  // Las presentaciones (Media docena…) no son tamaños de categoría: no llevan precio por categoría.
-  const sizes = useMemo(() => (allSizes ? pizzaSizesOf(allSizes) : undefined), [allSizes]);
-
-  const [showForm, setShowForm] = useState(false);
-  const [editing, setEditing] = useState<CategoryWithPrices | null>(null);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
-
-  const { mutate: save, loading: saving } = useMutation(
-    async (input: CreateCategoryInput, id?: number) => {
-      if (id) return api.patch(`/categories/${id}`, input);
-      return api.post('/categories', input);
-    },
-  );
-  const { mutate: remove } = useMutation((id: number) => api.delete(`/categories/${id}`));
-
-  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  }
-
-  function openCreate() {
-    setEditing(null);
-    setForm(EMPTY_FORM);
-    setShowForm(true);
-  }
-
-  function openEdit(category: CategoryWithPrices) {
-    setEditing(category);
-    setForm(formFromCategory(category));
-    setShowForm(true);
-  }
-
-  function closeForm() {
-    setShowForm(false);
-    setEditing(null);
-    setForm(EMPTY_FORM);
-  }
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const nameEs = form.nameEs.trim();
-    if (!nameEs) return;
-
-    const priceInputs = toSizePriceInputs(form.prices);
-    if (form.hasSizes && sizes && priceInputs.length < sizes.length) {
-      toastError(`Una categoría con tamaños necesita precio para los ${sizes.length} tamaños`);
-      return;
-    }
-
-    const input: CreateCategoryInput = {
-      nameEs,
-      nameEn: form.nameEn.trim(),
-      slug: form.slug.trim() || slugify(nameEs),
-      hasSizes: form.hasSizes,
-      displayOrder: form.displayOrder ?? 0,
-      isActive: form.isActive,
-      ...(form.hasSizes ? { prices: priceInputs } : {}),
-    };
-    const result = await save(input, editing?.id);
-    if (result !== undefined) {
-      toastSuccess(editing ? 'Categoría actualizada' : 'Categoría creada');
-      closeForm();
-      refetch();
-    }
-  }
-
+/** Categorías del catálogo. Un producto va en una categoría de productos y un servicio en una de servicios. */
+export default function CategoriesPage() {
+  const [kind, setKind] = useState<CategoryKind>('product');
+  const { data: categories, loading, error, refetch } = useCategories(kind);
+  const [editing, setEditing] = useState<CategoryWithCount | null>(null);
+  const [creating, setCreating] = useState(false);
   const confirm = useConfirm();
+  const { run: remove } = useAction((id: number) => categoriesApi.remove(id));
 
-  async function handleDelete(id: number) {
-    if (!(await confirm({ title: '¿Eliminar esta categoría?', description: 'Esta acción no se puede deshacer.', confirmLabel: 'Eliminar' }))) return;
-    const result = await remove(id);
-    if (result !== undefined) {
+  async function handleDelete(category: CategoryWithCount) {
+    const ok = await confirm({
+      title: `¿Eliminar "${category.name}"?`,
+      description: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+    });
+    if (!ok) return;
+    if ((await remove(category.id)).ok) {
       toastSuccess('Categoría eliminada');
       refetch();
     }
   }
 
-  const sizeLabel = (sizeId: number, allSizes: Size[] | undefined) =>
-    allSizes?.find((s) => s.id === sizeId)?.labelEs ?? `#${sizeId}`;
+  const sorted = [...(categories ?? [])].sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name, 'es'));
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-text">Categorías</h1>
-          <p className="text-sm text-text-muted">
-            Secciones del menú. Las que venden por tamaño definen el precio base de sus pizzas.
-          </p>
-        </div>
-        {!showForm && (
-          <Button variant="accent" onClick={openCreate}>
-            <Plus className="size-4" />
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Categorías"
+        description="Cómo se agrupa el catálogo en la web y en el POS."
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <Plus aria-hidden="true" />
             Nueva categoría
           </Button>
-        )}
-      </div>
+        }
+      />
 
-      {showForm && (
-        <Card>
-          <CardHeader className="flex-row items-center justify-between gap-2">
-            <CardTitle>{editing ? `Editar «${editing.nameEs}»` : 'Nueva categoría'}</CardTitle>
-            <Button variant="ghost" size="sm" onClick={closeForm} aria-label="Cancelar">
-              <X className="size-4" />
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField
-                  label="Nombre (español)"
-                  required
-                  value={form.nameEs}
-                  onChange={(e) => update('nameEs', e.target.value)}
-                />
-                <TextField
-                  label="Nombre (inglés)"
-                  hint="Vacío = se muestra el nombre en español."
-                  value={form.nameEn}
-                  onChange={(e) => update('nameEn', e.target.value)}
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <TextField
-                  label="Slug"
-                  hint="URL amigable; vacío = se genera del nombre."
-                  placeholder={form.nameEs ? slugify(form.nameEs) : 'ej: clasicas'}
-                  value={form.slug}
-                  onChange={(e) => update('slug', e.target.value)}
-                />
-                <NumberField
-                  label="Orden de exhibición"
-                  min={0}
-                  value={form.displayOrder}
-                  onValueChange={(v) => update('displayOrder', v)}
-                  placeholder="0"
-                />
-              </div>
+      <SegmentedControl aria-label="Tipo de categoría" value={kind} onValueChange={(v) => setKind(v as CategoryKind)} options={KIND_OPTIONS} />
 
-              <SwitchField
-                label="Vende por tamaño"
-                description={`Los ítems heredan un precio por cada tamaño (Mediana / Grande / Familiar).${
-                  editing ? ' No se puede cambiar si la categoría ya tiene ítems.' : ''
-                }`}
-                checked={form.hasSizes}
-                onCheckedChange={(checked) => update('hasSizes', checked)}
-              />
-
-              {form.hasSizes &&
-                (sizes ? (
-                  <SizePricesEditor
-                    sizes={sizes}
-                    values={form.prices}
-                    onChange={(sizeId, price) =>
-                      setForm((prev) => {
-                        const prices = new Map(prev.prices);
-                        prices.set(sizeId, price);
-                        return { ...prev, prices };
-                      })
-                    }
-                  />
-                ) : (
-                  <p className="text-sm text-text-muted">Cargando tamaños…</p>
-                ))}
-
-              <SwitchField
-                label="Categoría activa"
-                description="Visible en el catálogo público."
-                checked={form.isActive}
-                onCheckedChange={(checked) => update('isActive', checked)}
-              />
-
-              <Button type="submit" loading={saving} className="self-start">
-                {editing ? 'Guardar cambios' : 'Crear categoría'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+      {loading && <TableSkeleton rows={4} />}
+      {error && <ErrorState message={error} onRetry={refetch} />}
+      {categories && sorted.length === 0 && (
+        <EmptyState title="Aún no hay categorías de este tipo" description="Crea la primera para poder agregar ítems." />
       )}
+      <ul className="flex flex-col gap-2">
+        {sorted.map((category) => (
+          <li key={category.id}>
+            <Card className="flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                  {category.name}
+                  {!category.isActive && <Badge variant="muted">Oculta</Badge>}
+                </p>
+                <p className="truncate text-sm text-text-muted">
+                  /{category.slug} · orden {category.displayOrder}
+                  {` · ${category.itemCount} ${category.kind === 'product' ? 'productos' : 'servicios'}`}
+                  {category.description ? ` · ${category.description}` : ''}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={() => setEditing(category)} aria-label={`Editar ${category.name}`}>
+                  <Pencil aria-hidden="true" />
+                  Editar
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  disabled={category.itemCount > 0}
+                  title={category.itemCount > 0 ? 'Tiene ítems: muévelos o desactiva la categoría' : undefined}
+                  onClick={() => void handleDelete(category)}
+                  aria-label={`Eliminar ${category.name}`}
+                >
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </div>
+            </Card>
+          </li>
+        ))}
+      </ul>
 
-      <div>
-        {loading && <TableSkeleton />}
-        {error && <ErrorState message={error} onRetry={refetch} />}
-        {!loading && !error && categories && categories.length === 0 && (
-          <EmptyState title="Todavía no hay categorías" description="Crea la primera con el botón de arriba." />
-        )}
-        {!loading && !error && categories && categories.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {categories.map((category) => (
-              <li key={category.id}>
-                <Card className="flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-text">
-                      {category.nameEs}
-                      {category.nameEn ? (
-                        <span className="font-normal text-text-muted">· {category.nameEn}</span>
-                      ) : (
-                        <Badge variant="outline">Sin traducir (EN)</Badge>
-                      )}
-                      {!category.isActive && <Badge variant="muted">Inactiva</Badge>}
-                    </p>
-                    <p className="text-xs text-text-muted">/{category.slug}</p>
-                    {category.hasSizes ? (
-                      <p className="mt-1 text-xs text-text-muted">
-                        {category.prices
-                          .map((p) => `${sizeLabel(p.sizeId, sizes)}: ${formatPrice(p.price)}`)
-                          .join(' · ') || 'Sin precios cargados'}
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-xs text-text-muted">Precio propio por ítem</p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <CategoryBannerControl category={category} onChange={refetch} />
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(category)}
-                        aria-label={`Editar ${category.nameEs}`}
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(category.id)}
-                        aria-label={`Eliminar ${category.nameEs}`}
-                        className="rounded-lg p-2 text-text-muted transition-colors hover:text-destructive"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  </div>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {(creating || editing) && (
+        <CategoryFormDialog
+          key={editing?.id ?? 'new'}
+          category={editing}
+          kind={editing?.kind ?? kind}
+          onClose={() => {
+            setCreating(false);
+            setEditing(null);
+          }}
+          onSaved={refetch}
+        />
+      )}
     </div>
   );
 }

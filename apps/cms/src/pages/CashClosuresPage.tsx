@@ -1,123 +1,81 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ShoppingCart } from 'lucide-react';
-import type { CashSessionDetail } from '@fa/shared';
-import { ClosureHistory } from '../components/closures/ClosureHistory';
-import { ClosureSummaryView } from '../components/closures/ClosureSummaryView';
-import { CloseRegisterFlow } from '../components/closures/CloseRegisterFlow';
-import { Button } from '../components/ui/Button';
+import { addLocalDays, todayLocal } from '@fa/shared';
+import { CashHistory } from '../components/ops/cash/CashHistory';
+import { CashSummaryCard } from '../components/ops/cash/CashSummaryCard';
+import { CloseRegisterForm } from '../components/ops/cash/CloseRegisterForm';
+import { PageHeader } from '../components/ops/PageHeader';
+import { QueryState, StallPicker } from '../components/ops/shared';
+import { SectionTitle } from '../components/ops/Stitched';
+import { OpenRegisterPanel } from '../components/pos/OpenRegisterPanel';
 import { EmptyState } from '../components/ui/EmptyState';
-import { ErrorState } from '../components/ui/ErrorState';
-import { Skeleton } from '../components/ui/Skeleton';
-import { useCashSessionDetail } from '../hooks/useClosures';
-import { useCurrentSession } from '../hooks/usePos';
-import { useSessionStore } from '../store/sessionStore';
+import { useAsync } from '../hooks/useAsync';
+import { differenceInfo, liveSummary } from '../lib/ops/cash';
+import { useActiveLocation, useCurrentSession } from '../lib/ops/hooks';
+import type { CashSessionView } from '../lib/ops/types';
+import { fetchCashSessions } from '../lib/opsApi';
 
-const SESSION_PARAM = 'id';
+const HISTORY_DAYS = 30;
 
-function parseSessionId(raw: string | null): number | null {
-  const id = Number(raw);
-  return raw !== null && Number.isInteger(id) && id > 0 ? id : null;
-}
-
-function PageHeading({ title, subtitle }: { title: string; subtitle: string }) {
+function ClosedNotice({ view }: { view: CashSessionView }) {
+  const snapshot = view.closeSnapshot;
+  const diff = snapshot?.reconciled ? differenceInfo(snapshot.differenceCents) : null;
   return (
-    <header className="flex flex-col gap-1">
-      <h1 className="font-display text-3xl font-bold text-text">{title}</h1>
-      <p className="text-sm text-text-muted">{subtitle}</p>
-    </header>
+    <div role="status" className="rounded-xl bg-[#cfeafb] px-4 py-3 text-[#08507f]">
+      <p className="font-display text-lg font-extrabold uppercase">Caja cerrada</p>
+      <p className="text-sm">{diff ? diff.text : 'Se cerró sin cuadrar el efectivo.'}</p>
+    </div>
   );
 }
 
-/** Resumen de una sesión cerrada (la recién cerrada o una del historial), cargado por id. */
-function SessionSummary({ id, justClosed, onBack }: { id: number; justClosed: boolean; onBack: () => void }) {
-  const { data, error, refetch } = useCashSessionDetail(id);
-  if (error) {
-    return (
-      <div className="flex flex-col items-center gap-2">
-        <ErrorState message={error} onRetry={refetch} />
-        <Button variant="outline" onClick={onBack}>
-          Volver a cierres
-        </Button>
-      </div>
-    );
-  }
-  if (!data) return <Skeleton className="h-96 w-full" />;
-  return <ClosureSummaryView detail={data} justClosed={justClosed} onBack={onBack} backLabel="Volver a cierres" />;
-}
-
-function NoOpenRegister({ canSeeHistory }: { canSeeHistory: boolean }) {
-  return (
-    <EmptyState
-      title="No hay una caja abierta"
-      description={
-        canSeeHistory
-          ? 'Cuando abras una caja desde el punto de venta, podrás cerrarla desde acá.'
-          : 'Abre la caja en el punto de venta para empezar a vender y cerrarla al terminar el turno.'
-      }
-      action={
-        <Button asChild variant="outline">
-          <Link to="/ventas/pos">
-            <ShoppingCart aria-hidden="true" />
-            Ir al punto de venta
-          </Link>
-        </Button>
-      }
-    />
+/** /caja: abrir, ver el efectivo esperado y cerrar (cuadrando o no), con historial. */
+export default function CashClosuresPage() {
+  const active = useActiveLocation();
+  const session = useCurrentSession(active.locationId);
+  const [closed, setClosed] = useState<CashSessionView | null>(null);
+  const today = todayLocal();
+  const history = useAsync(
+    () => (active.locationId === null ? Promise.resolve([]) : fetchCashSessions(active.locationId, addLocalDays(today, -HISTORY_DAYS), today)),
+    [active.locationId, closed?.id, session.data?.id],
   );
-}
 
-/**
- * Cierres de caja. Con caja abierta: arqueo y cierre. Al cerrar: resumen del día
- * con la imagen para compartir (`?id=` permite recargar sin perderlo). Owner/admin
- * además ven el historial y pueden regenerar la imagen de cualquier cierre.
- * El cajero (D9) solo cierra su caja y ve el resumen recién cerrado.
- */
-export function CashClosuresPage() {
-  const isCashier = useSessionStore((s) => s.user?.role) === 'cashier';
-  const [params, setParams] = useSearchParams();
-  const selectedId = parseSessionId(params.get(SESSION_PARAM));
-  const [justClosedId, setJustClosedId] = useState<number | null>(null);
-  const [historyPage, setHistoryPage] = useState(1);
-  const current = useCurrentSession();
-
-  const openSummary = (id: number) => setParams({ [SESSION_PARAM]: String(id) });
-  const closeSummary = () => {
-    setParams({}, { replace: true });
-    setJustClosedId(null);
-  };
-  const handleClosed = (detail: CashSessionDetail) => {
-    setJustClosedId(detail.id);
-    current.refetch();
-    openSummary(detail.id);
-  };
-
-  if (selectedId !== null) {
-    return (
-      <div className="mx-auto flex max-w-6xl flex-col gap-5">
-        <SessionSummary id={selectedId} justClosed={selectedId === justClosedId} onBack={closeSummary} />
-      </div>
-    );
+  if (!active.loading && !active.error && !active.location) {
+    return <EmptyState title="Sin puesto asignado" description="Pide a un administrador que te asigne un puesto." />;
   }
+  const live = session.data ? liveSummary(session.data) : null;
 
-  const session = current.data;
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8">
-      <PageHeading
-        title="Cierres de caja"
-        subtitle="Cierra la caja, cuenta el efectivo si quieres cuadrarla y comparte el resumen del día en imagen."
-      />
-      {session === undefined && (current.error ? <ErrorState message={current.error} onRetry={current.refetch} /> : <Skeleton className="h-72 w-full" />)}
-      {session === null && <NoOpenRegister canSeeHistory={!isCashier} />}
-      {session && <CloseRegisterFlow key={session.id} session={session} onClosed={handleClosed} onRefresh={current.refetch} />}
-      {!isCashier && (
-        <section aria-labelledby="closure-history-title" className="flex flex-col gap-3">
-          <h2 id="closure-history-title" className="font-display text-xl font-bold text-text">
-            Historial de cierres
-          </h2>
-          <ClosureHistory page={historyPage} onPageChange={setHistoryPage} onSelect={openSummary} />
-        </section>
-      )}
+    <div className="mx-auto grid max-w-2xl gap-4">
+      <PageHeader title="Caja" subtitle={active.location?.name} actions={<StallPicker active={active} />} />
+      <QueryState loading={active.loading || session.loading} error={active.error ?? session.error} onRetry={() => { active.retry(); session.refetch(); }}>
+        {closed && <ClosedNotice view={closed} />}
+        {active.location && session.data === null && (
+          <OpenRegisterPanel
+            stallName={active.location.name}
+            locationId={active.isAdmin ? active.location.id : undefined}
+            onOpened={() => {
+              setClosed(null);
+              session.refetch();
+            }}
+          />
+        )}
+        {session.data && live && (
+          <>
+            <CashSummaryCard summary={live} expectedCashCents={live.expectedCashCents} />
+            <CloseRegisterForm
+              sessionId={session.data.id}
+              expectedCashCents={live.expectedCashCents}
+              onClosed={(view) => {
+                setClosed(view);
+                session.refetch();
+              }}
+            />
+          </>
+        )}
+      </QueryState>
+      <SectionTitle>Últimos {HISTORY_DAYS} días</SectionTitle>
+      <QueryState loading={history.loading} error={history.error} onRetry={history.refetch} skeletonClass="h-32">
+        {history.data && history.data.length > 0 ? <CashHistory sessions={history.data} /> : <EmptyState title="Sin cajas en este período" />}
+      </QueryState>
     </div>
   );
 }

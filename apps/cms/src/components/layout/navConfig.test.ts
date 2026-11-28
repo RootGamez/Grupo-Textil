@@ -1,64 +1,77 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { NAV_AREAS, ROOT_ITEMS, areaForPath, filterNavAreas, filterRootItems } from './navConfig';
+import { NAV_GROUPS, activeItem, bottomNavItems, filterNavGroups, isItemActive } from './navConfig';
 
-const allItems = NAV_AREAS.flatMap((a) => a.groups.flatMap((g) => g.items));
+const routesFor = (role: 'owner' | 'admin' | 'seller') =>
+  filterNavGroups(NAV_GROUPS, role).flatMap((group) => group.items.map((item) => item.to));
 
-describe('areaForPath', () => {
-  it('clasifica las rutas en su área', () => {
-    assert.equal(areaForPath(NAV_AREAS, '/ventas/pos'), 'pos');
-    assert.equal(areaForPath(NAV_AREAS, '/gastos'), 'pos');
-    assert.equal(areaForPath(NAV_AREAS, '/reportes'), 'pos');
-    assert.equal(areaForPath(NAV_AREAS, '/tienda/menu'), 'carta');
-    assert.equal(areaForPath(NAV_AREAS, '/ajustes/usuarios'), 'carta');
-    assert.equal(areaForPath(NAV_AREAS, '/tienda/pedidos'), 'web');
-    assert.equal(areaForPath(NAV_AREAS, '/tienda/whatsapp'), 'web');
+describe('filtrado por rol', () => {
+  it('el vendedor solo ve POS, pedidos, caja, hoy, stock y su perfil', () => {
+    assert.deepEqual(routesFor('seller'), ['/pos', '/pedidos', '/caja', '/hoy', '/inventario', '/ajustes/perfil']);
   });
 
-  it('resuelve subrutas dinámicas al área del padre', () => {
-    assert.equal(areaForPath(NAV_AREAS, '/tienda/menu/abc-123'), 'carta');
+  it('admin ve todo menos Usuarios', () => {
+    const admin = routesFor('admin');
+    assert.ok(admin.includes('/catalogo/productos'));
+    assert.ok(admin.includes('/reportes'));
+    assert.ok(admin.includes('/ajustes/puestos'));
+    assert.ok(!admin.includes('/ajustes/usuarios'));
   });
 
-  it('prefiere la coincidencia más específica', () => {
-    assert.equal(areaForPath(NAV_AREAS, '/gastos/categorias'), 'pos');
+  it('owner ve todo, incluido Usuarios', () => {
+    assert.ok(routesFor('owner').includes('/ajustes/usuarios'));
+    assert.equal(routesFor('owner').length, NAV_GROUPS.flatMap((g) => g.items).length);
   });
 
-  it('devuelve null para la raíz, el perfil y rutas desconocidas', () => {
-    assert.equal(areaForPath(NAV_AREAS, '/'), null);
-    assert.equal(areaForPath(NAV_AREAS, '/ajustes/perfil'), null);
-    assert.equal(areaForPath(NAV_AREAS, '/no-existe'), null);
-    assert.equal(areaForPath(NAV_AREAS, '/tienda/menuxyz'), null);
+  it('sin rol no muestra nada y no muta la config', () => {
+    const before = NAV_GROUPS.flatMap((g) => g.items).length;
+    assert.deepEqual(filterNavGroups(NAV_GROUPS, undefined), []);
+    assert.equal(NAV_GROUPS.flatMap((g) => g.items).length, before);
   });
 });
 
-describe('filtrado por rol', () => {
-  it('el cajero solo ve POS (punto de venta y cierres)', () => {
-    const areas = filterNavAreas(NAV_AREAS, 'cashier');
-    assert.deepEqual(areas.map((a) => a.id), ['pos']);
-    const links = areas[0]!.groups.flatMap((g) => g.items.map((i) => i.to));
-    assert.deepEqual(links, ['/ventas/pos', '/ventas/cierres']);
-    assert.deepEqual(filterRootItems(ROOT_ITEMS, 'cashier').map((i) => i.to), ['/ajustes/perfil']);
+describe('barra inferior', () => {
+  it('el vendedor tiene 5 accesos en orden', () => {
+    assert.deepEqual(
+      bottomNavItems(NAV_GROUPS, 'seller').map((i) => i.to),
+      ['/pos', '/pedidos', '/caja', '/hoy', '/inventario'],
+    );
   });
 
-  it('admin ve las 3 áreas pero no Usuarios; owner sí', () => {
-    const admin = filterNavAreas(NAV_AREAS, 'admin');
-    assert.equal(admin.length, 3);
-    assert.ok(!admin.flatMap((a) => a.groups.flatMap((g) => g.items)).some((i) => i.to === '/ajustes/usuarios'));
-    const owner = filterNavAreas(NAV_AREAS, 'owner');
-    assert.ok(owner.flatMap((a) => a.groups.flatMap((g) => g.items)).some((i) => i.to === '/ajustes/usuarios'));
+  it('admin no ve accesos que su rol no tiene', () => {
+    assert.deepEqual(
+      bottomNavItems(NAV_GROUPS, 'admin').map((i) => i.to),
+      ['/', '/pos', '/pedidos', '/inventario'],
+    );
+  });
+});
+
+describe('ítem activo', () => {
+  it('prefiere la coincidencia más específica', () => {
+    assert.equal(activeItem(NAV_GROUPS, '/gastos/categorias')?.to, '/gastos/categorias');
+    assert.equal(activeItem(NAV_GROUPS, '/gastos')?.to, '/gastos');
   });
 
-  it('sin rol no muestra ítems restringidos y no muta la config', () => {
-    const before = allItems.length;
-    const areas = filterNavAreas(NAV_AREAS, undefined);
-    assert.deepEqual(areas.map((a) => a.id), ['pos']);
-    assert.equal(allItems.length, before);
+  it('resuelve subrutas al ítem padre', () => {
+    assert.equal(activeItem(NAV_GROUPS, '/pedidos/45')?.to, '/pedidos');
+    assert.equal(activeItem(NAV_GROUPS, '/catalogo/productos/nuevo')?.to, '/catalogo/productos');
+  });
+
+  it('la raíz solo coincide con "/" y las rutas desconocidas con nada', () => {
+    assert.equal(activeItem(NAV_GROUPS, '/')?.to, '/');
+    assert.equal(activeItem(NAV_GROUPS, '/no-existe'), null);
+    assert.equal(activeItem(NAV_GROUPS, '/pedidosxyz'), null);
+  });
+
+  it('isItemActive respeta end', () => {
+    const home = NAV_GROUPS[0]!.items[0]!;
+    assert.equal(isItemActive(home, '/pos'), false);
   });
 });
 
 describe('integridad de la config', () => {
-  it('no repite rutas entre áreas', () => {
-    const tos = allItems.map((i) => i.to);
+  it('no repite rutas', () => {
+    const tos = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.to));
     assert.equal(new Set(tos).size, tos.length);
   });
 });

@@ -1,108 +1,76 @@
-import { useRef, useState } from 'react';
-import type { OrderStatus } from '@fa/shared';
-import { useCategories, useOrders, useSizes } from '../hooks/useCmsData';
-import { Button } from '../components/ui/Button';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
-import { Skeleton } from '../components/ui/Skeleton';
-import { ErrorState } from '../components/ui/ErrorState';
-import { EmptyState } from '../components/ui/EmptyState';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import { formatPEN } from '@fa/shared';
 import { OrderCard } from '../components/orders/OrderCard';
+import { PageHeader } from '../components/ops/PageHeader';
+import { QueryState, StallPicker, StatTile } from '../components/ops/shared';
+import { Button } from '../components/ui/Button';
+import { EmptyState } from '../components/ui/EmptyState';
+import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
+import { useAsync } from '../hooks/useAsync';
+import { useActiveLocation, useToday } from '../lib/ops/hooks';
+import { ORDER_FILTER_OPTIONS, ordersQuery, sortByUrgency, summarizeOrders, type OrderFilter } from '../lib/ops/orderView';
+import { fetchOrders } from '../lib/opsApi';
 
-type StatusFilter = OrderStatus | 'all';
+/** /pedidos: pendientes con total, abonado, saldo y fecha de entrega; filtros por estado, puesto y búsqueda. */
+export default function PedidosPage() {
+  const active = useActiveLocation();
+  const today = useToday();
+  const [filter, setFilter] = useState<OrderFilter>('open');
+  const [search, setSearch] = useState('');
+  const [allStalls, setAllStalls] = useState(true);
+  const locationId = active.isAdmin && allStalls ? null : active.locationId;
+  const query = ordersQuery(filter, locationId, search);
+  const result = useAsync(() => fetchOrders(query), [query]);
 
-const TABS: { value: StatusFilter; label: string }[] = [
-  { value: 'pending', label: 'Pendientes' },
-  { value: 'confirmed', label: 'Confirmados' },
-  { value: 'cancelled', label: 'Cancelados' },
-  { value: 'all', label: 'Todos' },
-];
-
-export function PedidosPage() {
-  const [status, setStatus] = useState<StatusFilter>('pending');
-  const [page, setPage] = useState(1);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-
-  const { data: result, loading, error, refetch } = useOrders({
-    status: status === 'all' ? undefined : status,
-    page,
-  });
-  // Cargados una sola vez aquí (no por card) para el editor de ítems de P2.9.
-  const { data: categories } = useCategories();
-  const { data: sizes } = useSizes();
-
-  function handleUpdated() {
-    refetch();
-    // La card que acaba de actuar puede salir de la lista (ej. sale de
-    // "Pendientes" al confirmar) y se lleva el foco con ella; sin esto cae a
-    // <body> y un usuario de teclado/lector de pantalla pierde su lugar.
-    titleRef.current?.focus();
-  }
-
-  const totalPages = result ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1;
+  const rows = useMemo(() => (filter === 'open' ? sortByUrgency(result.data ?? []) : (result.data ?? [])), [result.data, filter]);
+  const summary = useMemo(() => summarizeOrders(rows, today), [rows, today]);
+  const stallNames = useMemo(() => new Map(active.locations.map((location) => [location.id, location.name])), [active.locations]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 ref={titleRef} tabIndex={-1} className="font-display text-2xl font-bold text-text outline-none">
-          Pedidos
-        </h1>
-        <p className="text-sm text-text-muted">Confirma o cancela los pedidos que coordinas por WhatsApp.</p>
-      </div>
-
-      <SegmentedControl
-        aria-label="Filtrar pedidos por estado"
-        value={status}
-        onValueChange={(next) => {
-          setStatus(next as StatusFilter);
-          setPage(1);
-        }}
-        options={TABS}
+    <div className="grid gap-4">
+      <PageHeader
+        title="Pedidos"
+        subtitle="Confecciones con adelanto: cobra el saldo antes de entregar."
+        actions={
+          <Button asChild>
+            <Link to="/pos">
+              <Plus aria-hidden="true" /> Nuevo pedido
+            </Link>
+          </Button>
+        }
       />
-
-      <div>
-        {loading && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={`skeleton-${i}`} className="h-56 w-full rounded-xl2" />
-            ))}
-          </div>
-        )}
-        {error && <ErrorState message={error} onRetry={refetch} />}
-        {!loading && !error && result && result.items.length === 0 && (
-          <EmptyState
-            title="No hay pedidos"
-            description="Los pedidos nuevos de la web van a aparecer aquí."
-          />
-        )}
-        {!loading && !error && result && result.items.length > 0 && (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {result.items.map((order) => (
-              <li key={order.id}>
-                <OrderCard order={order} categories={categories} sizes={sizes} onUpdated={handleUpdated} />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {result && result.total > result.pageSize && (
-          <div className="mt-6 flex items-center justify-center gap-4">
-            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              Anterior
-            </Button>
-            <span className="text-sm text-text-muted">
-              Página {result.page} de {totalPages}
-            </span>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Siguiente
-            </Button>
-          </div>
+      {filter === 'open' && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <StatTile label="Pedidos abiertos" value={String(summary.count)} hint={summary.overdueCount > 0 ? `${summary.overdueCount} atrasados` : 'Ninguno atrasado'} />
+          <StatTile label="Total" value={formatPEN(summary.totalCents)} />
+          <StatTile label="Abonado" value={formatPEN(summary.paidCents)} />
+          <StatTile label="Por cobrar" value={formatPEN(summary.balanceCents)} tone={summary.balanceCents > 0 ? 'warn' : 'default'} />
+        </div>
+      )}
+      <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
+        <Select aria-label="Estado" value={filter} onValueChange={(value) => setFilter(value as OrderFilter)} options={ORDER_FILTER_OPTIONS.map((option) => ({ value: option.value, label: option.label }))} />
+        <Input type="search" aria-label="Buscar pedido" placeholder="Código, cliente o teléfono" value={search} maxLength={20} onChange={(event) => setSearch(event.target.value)} className="min-h-12 md:w-72" />
+        {active.isAdmin && (
+          <Button variant="outline" size="lg" onClick={() => setAllStalls((current) => !current)} aria-pressed={allStalls}>
+            {allStalls ? 'Todos los puestos' : (active.location?.name ?? 'Puesto')}
+          </Button>
         )}
       </div>
+      {active.isAdmin && !allStalls && <StallPicker active={active} />}
+      <QueryState loading={result.loading} error={result.error} onRetry={result.refetch} skeletonClass="h-64">
+        {rows.length === 0 ? (
+          <EmptyState title="No hay pedidos con este filtro" description="Crea uno desde Vender: arma el ticket y toca «Convertir en pedido»." />
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {rows.map((order) => (
+              <OrderCard key={order.id} order={order} today={today} stallName={active.isAdmin ? stallNames.get(order.locationId) : undefined} />
+            ))}
+          </div>
+        )}
+      </QueryState>
     </div>
   );
 }

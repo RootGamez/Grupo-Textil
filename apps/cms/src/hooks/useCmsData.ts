@@ -1,60 +1,46 @@
-import type {
-  OrderDto,
-  OrderStatus,
-  PaginatedResult,
-  Size,
-  User,
-  WhatsappConfig,
-} from '@fa/shared';
-import type { CategoryWithPrices, MenuItemDetailAdmin, MenuItemWithCover } from '../lib/adminTypes';
-import { api } from '../lib/api';
+import { useEffect, useState } from 'react';
+import type { CategoryKind, QuoteStatus } from '@fa/shared';
+import { locationsApi, quotesApi, usersApi, whatsappApi } from '../lib/adminApi';
+import { categoriesApi, fabricsApi, productsApi, servicesApi, type CatalogListParams } from '../lib/catalogApi';
+import { customersApi } from '../lib/customersApi';
+import { inventoryApi } from '../lib/inventoryApi';
 import { useAsync } from './useAsync';
 
-export function useCategories() {
-  return useAsync<CategoryWithPrices[]>(() => api.get('/categories'), []);
-}
+/** Lecturas del CMS (catálogo, puestos, usuarios, clientes, stock): cada hook devuelve `{ data, loading, error, refetch }`. */
 
-export function useSizes() {
-  return useAsync<Size[]>(() => api.get('/sizes'), []);
-}
+export const useCategories = (kind?: CategoryKind) => useAsync(() => categoriesApi.list(kind), [kind]);
 
-export function useMenuItems(params: { categoryId?: number; search?: string; page?: number }) {
-  const query = new URLSearchParams();
-  if (params.categoryId) query.set('categoryId', String(params.categoryId));
-  if (params.search) query.set('search', params.search);
-  if (params.page) query.set('page', String(params.page));
-  const qs = query.toString();
+export const useProducts = (params: CatalogListParams) =>
+  useAsync(() => productsApi.list(params), [params.search, params.categoryId, params.active]);
 
-  return useAsync<PaginatedResult<MenuItemWithCover>>(
-    () => api.get(`/menu-items${qs ? `?${qs}` : ''}`),
-    [params.categoryId, params.search, params.page],
-  );
-}
+export const useServices = (params: CatalogListParams) =>
+  useAsync(() => servicesApi.list(params), [params.search, params.categoryId, params.active]);
 
-export function useMenuItemDetail(idOrSlug: string | undefined) {
-  return useAsync<MenuItemDetailAdmin>(() => {
-    if (!idOrSlug) return Promise.reject(new Error('id requerido'));
-    return api.get(`/menu-items/${idOrSlug}`);
-  }, [idOrSlug]);
-}
+export const useFabrics = () => useAsync(() => fabricsApi.list(), []);
 
-export function useWhatsappConfig() {
-  return useAsync<WhatsappConfig>(() => api.get('/whatsapp'), []);
-}
+export const useUsers = () => useAsync(() => usersApi.list(), []);
 
-export function useUsers() {
-  return useAsync<User[]>(() => api.get('/users'), []);
-}
+export const useLocations = () => useAsync(() => locationsApi.list(), []);
 
-export function useOrders(params: { status?: OrderStatus; page?: number; pageSize?: number }) {
-  const query = new URLSearchParams();
-  if (params.status) query.set('status', params.status);
-  if (params.page) query.set('page', String(params.page));
-  if (params.pageSize) query.set('pageSize', String(params.pageSize));
-  const qs = query.toString();
+export const useWhatsappConfig = () => useAsync(() => whatsappApi.get(), []);
 
-  return useAsync<PaginatedResult<OrderDto>>(
-    () => api.get(`/orders${qs ? `?${qs}` : ''}`),
-    [params.status, params.page, params.pageSize],
-  );
+export const useQuotes = (status?: QuoteStatus) => useAsync(() => quotesApi.list(status), [status]);
+
+export const useCustomers = (search: string, page: number) =>
+  useAsync(() => customersApi.list(search || undefined, page), [search, page]);
+
+export const useCustomer = (id: number) => useAsync(() => customersApi.get(id), [id]);
+
+/** `locationId` indefinido = todos los puestos (solo owner/admin). */
+export const useStock = (locationId: number | undefined) =>
+  useAsync(() => inventoryApi.stock(locationId), [locationId]);
+
+/** Valor con retraso: evita una petición por cada tecla en los buscadores. */
+export function useDebouncedValue<T>(value: T, delayMs = 300): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
 }

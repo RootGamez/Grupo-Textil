@@ -1,79 +1,91 @@
 import { useEffect, useState } from 'react';
+import { whatsappUpdateSchema, type WhatsappConfig } from '@fa/shared';
 import { useWhatsappConfig } from '../hooks/useCmsData';
 import { useMutation } from '../hooks/useMutation';
-import { api } from '../lib/api';
+import { whatsappApi } from '../lib/adminApi';
+import { fieldError, parseWith, type FieldErrors } from '../lib/zodForm';
 import { toastSuccess } from '../store/toastStore';
-import { TextField, TextAreaField } from '../components/ui/FormField';
 import { Button } from '../components/ui/Button';
-import { Skeleton } from '../components/ui/Skeleton';
 import { ErrorState } from '../components/ui/ErrorState';
+import { TextAreaField, TextField } from '../components/ui/FormField';
+import { PageHeader } from '../components/ui/PageHeader';
+import { Section } from '../components/ui/Section';
+import { Skeleton } from '../components/ui/Skeleton';
 
-export function WhatsappConfigPage() {
-  const { data: config, loading, error, refetch } = useWhatsappConfig();
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [messageTemplateEs, setMessageTemplateEs] = useState('');
-  const [messageTemplateEn, setMessageTemplateEn] = useState('');
+const SAMPLE_NAME = 'María Pérez';
+const SAMPLE_CODE = 'K7M2QX';
+
+/** Vista previa del encabezado con datos de ejemplo (misma sustitución que hace `buildQuoteMessage`). */
+function previewHeader(template: string): string {
+  return template.replaceAll('[cliente]', SAMPLE_NAME).replaceAll('[codigo]', SAMPLE_CODE).trim();
+}
+
+function WhatsappForm({ config, onSaved }: { config: WhatsappConfig; onSaved: () => void }) {
+  const [phoneNumber, setPhoneNumber] = useState(config.phoneNumber);
+  const [messageTemplate, setMessageTemplate] = useState(config.messageTemplate);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const { mutate, loading } = useMutation(whatsappApi.update);
 
   useEffect(() => {
-    if (config) {
-      setPhoneNumber(config.phoneNumber);
-      setMessageTemplateEs(config.messageTemplateEs);
-      setMessageTemplateEn(config.messageTemplateEn);
-    }
+    setPhoneNumber(config.phoneNumber);
+    setMessageTemplate(config.messageTemplate);
   }, [config]);
 
-  const { mutate, loading: saving } = useMutation(() =>
-    api.patch('/whatsapp', { phoneNumber, messageTemplateEs, messageTemplateEn }),
-  );
-
-  if (loading) return <Skeleton className="h-64 w-full max-w-xl" />;
-  if (error) return <ErrorState message={error} onRetry={refetch} />;
+  async function handleSave() {
+    const parsed = parseWith(whatsappUpdateSchema, { phoneNumber: phoneNumber.replace(/\D/g, ''), messageTemplate });
+    if (!parsed.ok) {
+      setErrors(parsed.errors);
+      return;
+    }
+    setErrors({});
+    if ((await mutate(parsed.data)) !== undefined) {
+      toastSuccess('Configuración guardada');
+      onSaved();
+    }
+  }
 
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="font-display text-2xl font-bold text-text">Configuración de WhatsApp</h1>
-      <p className="mt-1 text-sm text-text-muted">
-        Número y plantillas del mensaje de pedido, una por idioma. Placeholders disponibles:{' '}
-        <code>[nombre]</code>, <code>[tamaño]</code>, <code>[precio]</code> y <code>[link]</code>.
-        En ítems sin tamaño, <code>[tamaño]</code> se quita solo del mensaje.
-      </p>
-
-      <div className="mt-6 flex flex-col gap-4">
-        <TextField
-          label="Número (con código de país, sin +)"
-          value={phoneNumber}
-          onChange={(e) => setPhoneNumber(e.target.value)}
-          placeholder="51932770766"
-        />
-        <TextAreaField
-          label="Plantilla del mensaje (español)"
-          value={messageTemplateEs}
-          onChange={(e) => setMessageTemplateEs(e.target.value)}
-          rows={3}
-          hint='Ej: ¡Hola! Quiero pedir: *[nombre]* ([tamaño]) — [precio]. [link] (evita emojis: algunos llegan como "?" en WhatsApp)'
-        />
-        <TextAreaField
-          label="Plantilla del mensaje (inglés)"
-          value={messageTemplateEn}
-          onChange={(e) => setMessageTemplateEn(e.target.value)}
-          rows={3}
-          hint="Ej: Hi! I'd like to order: *[nombre]* ([tamaño]) — [precio]. [link] (avoid emoji: some arrive as a '?' on WhatsApp)"
-        />
-        <Button
-          type="button"
-          loading={saving}
-          className="self-start"
-          onClick={async () => {
-            const result = await mutate();
-            if (result !== undefined) {
-              toastSuccess('Configuración guardada');
-              refetch();
-            }
-          }}
-        >
-          Guardar
-        </Button>
+    <Section title="Mensaje de cotización" description="Lo que ve el cliente cuando envía su cotización por WhatsApp.">
+      <TextField
+        id="wa-phone"
+        label="Número de WhatsApp"
+        type="tel"
+        inputMode="tel"
+        placeholder="51987654321"
+        hint="Solo dígitos, con el código de país (51 para Perú), sin +."
+        value={phoneNumber}
+        error={fieldError(errors, 'phoneNumber')}
+        onChange={(e) => setPhoneNumber(e.target.value)}
+      />
+      <TextAreaField
+        id="wa-template"
+        label="Encabezado del mensaje"
+        rows={3}
+        maxLength={300}
+        hint="Puedes usar [cliente] y [codigo]. Evita emojis: algunos celulares los muestran como “?”."
+        value={messageTemplate}
+        error={fieldError(errors, 'messageTemplate')}
+        onChange={(e) => setMessageTemplate(e.target.value)}
+      />
+      <div className="rounded-md border border-dashed border-input bg-info-bg/60 p-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-info-fg">Así se verá (con datos de ejemplo)</p>
+        <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{previewHeader(messageTemplate) || '—'}</p>
       </div>
+      <Button className="self-start" loading={loading} onClick={() => void handleSave()}>
+        Guardar
+      </Button>
+    </Section>
+  );
+}
+
+export default function WhatsappConfigPage() {
+  const { data: config, loading, error, refetch } = useWhatsappConfig();
+  return (
+    <div className="flex max-w-2xl flex-col gap-4">
+      <PageHeader title="WhatsApp" description="Número y mensaje con el que llegan las cotizaciones de la web." />
+      {loading && !config && <Skeleton className="h-72 w-full" />}
+      {error && <ErrorState message={error} onRetry={refetch} />}
+      {config && <WhatsappForm config={config} onSaved={refetch} />}
     </div>
   );
 }

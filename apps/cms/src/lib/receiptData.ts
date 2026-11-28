@@ -1,137 +1,136 @@
 /**
- * Datos del comprobante de venta (puros, sin React): convierte una `Sale` en lo
- * que pinta la tarjeta, con fechas en hora de Lima. Es un comprobante interno,
- * NO tributario (no es boleta ni factura).
+ * Datos de la NOTA DE VENTA (documento interno, nunca "boleta"). Puro:
+ * convierte un `SaleDetail` de la API en lo que dibuja el recibo y en el
+ * texto para WhatsApp. Cada línea muestra lista vs real solo si hubo regateo.
  */
-import { BRAND, formatPEN, tableDisplayName, ticketDetailLines, type Sale } from '@fa/shared';
-import { formatLimaLongDate, formatLimaTime, limaDay, parseUtc } from './closureFormat';
-
-/** Leyenda del comprobante: es interno, no tributario. */
-const LEGAL_NOTICE = 'Documento no válido como boleta ni factura.';
-
-const MS_PER_MINUTE = 60_000;
-const MINUTES_PER_HOUR = 60;
-
-export type ReceiptOrigin =
-  | {
-      kind: 'table';
-      tableLabel: string;
-      openedAtLabel: string;
-      paidAtLabel: string;
-      /** "1 h 5 min"; `null` si las horas no cuadran. */
-      stayLabel: string | null;
-    }
-  | { kind: 'web' }
-  | { kind: 'counter' };
+import {
+  BRAND,
+  RECEIPT_LEGEND,
+  RECEIPT_TITLE,
+  buildWhatsappUrl,
+  formatPEN,
+  type PaymentMethod,
+  type SaleDetail,
+  type SaleItem,
+} from '@fa/shared';
 
 export interface ReceiptLine {
-  id: number;
+  description: string;
+  detail: string;
   quantity: number;
-  /** "Pizza Pepperoni (Grande)". */
-  title: string;
-  /** Sabores / adicional / nota, con el mismo texto que el ticket térmico. */
-  details: string[];
-  lineTotalCents: number;
+  unitCents: number;
+  /** Solo si el precio real difiere de la lista. */
+  listUnitCents: number | null;
+  totalCents: number;
 }
 
 export interface ReceiptData {
-  saleId: number;
-  number: number;
-  dateLabel: string;
-  timeLabel: string;
-  origin: ReceiptOrigin;
+  title: string;
+  legend: string;
+  businessName: string;
+  ruc: string;
+  address: string;
+  phone: string;
+  stallName: string;
+  sellerName: string;
+  receiptNumber: string;
+  dateText: string;
+  customerName: string;
+  customerDocument: string;
   lines: ReceiptLine[];
-  subtotalCents: number;
+  listTotalCents: number;
   discountCents: number;
   totalCents: number;
-  methodLabel: string;
-  /** Solo hay efectivo recibido y vuelto en pagos en efectivo. */
+  paymentLabel: string;
   cashReceivedCents: number | null;
   changeCents: number | null;
-  /**
-   * Venta anulada. El motivo NO forma parte del comprobante: es una nota interna
-   * del cajero y el comprobante se comparte con el cliente.
-   */
-  voided: boolean;
-  fileName: string;
-  shareText: string;
+  note: string;
+  isVoided: boolean;
+  voidReason: string;
 }
 
-/** "45 min", "1 h", "1 h 5 min". `null` si el intervalo es negativo o no se puede leer. */
-export function formatStay(fromUtc: string, toUtc: string): string | null {
-  const from = parseUtc(fromUtc);
-  const to = parseUtc(toUtc);
-  if (!from || !to) return null;
-  const minutes = Math.round((to.getTime() - from.getTime()) / MS_PER_MINUTE);
-  if (minutes < 0) return null;
-  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
-  const rest = minutes % MINUTES_PER_HOUR;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const LIMA_OFFSET_MS = -5 * 60 * 60 * 1000;
+
+/** "2026-11-28 19:35:10" (UTC de D1) → "28/11/2026 14:35" (hora de Lima). */
+export function formatLimaDateTime(sqliteUtc: string): string {
+  const instant = new Date(`${sqliteUtc.replace(' ', 'T')}Z`);
+  if (Number.isNaN(instant.getTime())) return sqliteUtc;
+  const lima = new Date(instant.getTime() + LIMA_OFFSET_MS);
+  return `${pad(lima.getUTCDate())}/${pad(lima.getUTCMonth() + 1)}/${lima.getUTCFullYear()} ${pad(lima.getUTCHours())}:${pad(lima.getUTCMinutes())}`;
 }
 
-function toOrigin(sale: Sale): ReceiptOrigin {
-  if (sale.table) {
-    return {
-      kind: 'table',
-      tableLabel: sale.table.tableLabel,
-      openedAtLabel: formatLimaTime(sale.table.openedAt),
-      paidAtLabel: formatLimaTime(sale.createdAt),
-      stayLabel: formatStay(sale.table.openedAt, sale.createdAt),
-    };
-  }
-  return sale.orderId !== null ? { kind: 'web' } : { kind: 'counter' };
+function itemDetail(item: SaleItem): string {
+  const parts: string[] = [];
+  if (item.variantLabel) parts.push(item.variantLabel);
+  for (const option of item.options ?? []) parts.push(option.label);
+  if (item.note) parts.push(item.note);
+  return parts.join(' · ');
 }
 
-function toLines(sale: Sale): ReceiptLine[] {
-  return sale.items.map((item) => ({
-    id: item.id,
+function toReceiptLine(item: SaleItem): ReceiptLine {
+  const discounted = item.lineKind !== 'custom' && item.listUnitPriceCents !== item.unitPriceCents;
+  return {
+    description: item.description,
+    detail: itemDetail(item),
     quantity: item.quantity,
-    title: item.sizeLabel ? `${item.name} (${item.sizeLabel})` : item.name,
-    details: ticketDetailLines({ flavors: item.flavors, note: item.note, quantity: item.quantity }),
-    lineTotalCents: item.lineTotalCents,
-  }));
+    unitCents: item.unitPriceCents,
+    listUnitCents: discounted ? item.listUnitPriceCents : null,
+    totalCents: item.lineTotalCents,
+  };
 }
 
-/** Etiqueta corta del origen ("Mesa 5", "Pedido web", "Mostrador"). */
-export function originLabel(origin: ReceiptOrigin): string {
-  if (origin.kind === 'table') {
-    // La API guarda solo el rótulo: "5" -> "Mesa 5"; un nombre ("Terraza", "Mesa 2") se muestra tal cual.
-    return tableDisplayName(origin.tableLabel);
-  }
-  return origin.kind === 'web' ? 'Pedido web' : 'Mostrador';
+export function paymentLabel(key: string, methods: readonly PaymentMethod[]): string {
+  return methods.find((method) => method.key === key)?.label ?? key;
 }
 
-function buildShareText(data: Omit<ReceiptData, 'shareText'>): string {
-  const lines = [
-    `Comprobante de venta #${data.number} — ${BRAND.name}${data.voided ? ' (ANULADA)' : ''}`,
-    `${data.dateLabel}, ${data.timeLabel} · ${originLabel(data.origin)}`,
-    ...data.lines.map((line) => `${line.quantity}× ${line.title} — ${formatPEN(line.lineTotalCents)}`),
-    `Total: ${formatPEN(data.totalCents)} (${data.methodLabel})`,
-    'Gracias por tu compra.',
-    LEGAL_NOTICE,
-  ];
-  return lines.join('\n');
-}
-
-/** `methodLabels`: etiqueta por clave de método de pago ("cash" -> "Efectivo"). */
-export function toReceiptData(sale: Sale, methodLabels: ReadonlyMap<string, string>): ReceiptData {
-  const hasCash = sale.cashReceivedCents !== null;
-  const base: Omit<ReceiptData, 'shareText'> = {
-    saleId: sale.id,
-    number: sale.number,
-    dateLabel: formatLimaLongDate(sale.createdAt),
-    timeLabel: formatLimaTime(sale.createdAt),
-    origin: toOrigin(sale),
-    lines: toLines(sale),
-    subtotalCents: sale.subtotalCents,
+export function buildReceiptData(sale: SaleDetail, methods: readonly PaymentMethod[]): ReceiptData {
+  return {
+    title: RECEIPT_TITLE,
+    legend: RECEIPT_LEGEND,
+    businessName: BRAND.legal.businessName,
+    ruc: BRAND.legal.ruc,
+    address: `${BRAND.address.street}, ${BRAND.address.locality}`,
+    phone: BRAND.phone,
+    stallName: sale.location.name,
+    sellerName: sale.sellerName ?? '',
+    receiptNumber: sale.receiptNumber,
+    dateText: formatLimaDateTime(sale.createdAt),
+    customerName: sale.customerName,
+    customerDocument: sale.customerDocument,
+    lines: sale.items.map(toReceiptLine),
+    listTotalCents: sale.listTotalCents,
     discountCents: sale.discountCents,
     totalCents: sale.totalCents,
-    methodLabel: methodLabels.get(sale.paymentMethod) ?? sale.paymentMethod,
+    paymentLabel: paymentLabel(sale.paymentMethod, methods),
     cashReceivedCents: sale.cashReceivedCents,
-    changeCents: hasCash ? sale.changeCents : null,
-    voided: sale.voidedAt !== null,
-    fileName: `comprobante-venta-${sale.number}-${limaDay(sale.createdAt)}.png`,
+    changeCents: sale.changeCents,
+    note: sale.note,
+    isVoided: sale.voidedAt !== null,
+    voidReason: sale.voidReason ?? '',
   };
-  return { ...base, shareText: buildShareText(base) };
+}
+
+function textLine(line: ReceiptLine): string {
+  const price = line.listUnitCents !== null ? `${formatPEN(line.unitCents)} (lista ${formatPEN(line.listUnitCents)})` : formatPEN(line.unitCents);
+  const detail = line.detail ? ` (${line.detail})` : '';
+  return `• ${line.quantity} × ${line.description}${detail} — ${price} = ${formatPEN(line.totalCents)}`;
+}
+
+/** Texto plano para compartir por WhatsApp (formato *negrita* de WhatsApp). */
+export function receiptShareText(data: ReceiptData): string {
+  const rows = [`*${data.businessName}*`, `*${data.title}* ${data.receiptNumber}`, `${data.stallName} · ${data.dateText}`];
+  if (data.customerName) rows.push(`Cliente: ${data.customerName}`);
+  rows.push('', ...data.lines.map(textLine), '');
+  if (data.discountCents > 0) rows.push(`Descuento: -${formatPEN(data.discountCents)}`);
+  rows.push(`*TOTAL: ${formatPEN(data.totalCents)}* (${data.paymentLabel})`, '', `_${data.legend}_`, '¡Gracias por tu compra!');
+  return rows.join('\n');
+}
+
+/** Link de WhatsApp: al número del cliente si lo hay; si no, abre el selector de contactos. */
+export function receiptWhatsappUrl(data: ReceiptData, customerPhone?: string): string {
+  const text = receiptShareText(data);
+  const digits = (customerPhone ?? '').replace(/\D/g, '');
+  if (digits.length >= 9) return buildWhatsappUrl(digits.length === 9 ? `51${digits}` : digits, text);
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }

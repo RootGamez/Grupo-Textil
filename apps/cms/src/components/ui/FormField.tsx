@@ -28,7 +28,7 @@ interface FieldProps {
   children: ReactNode;
 }
 
-const LABEL_CLASS = 'text-xs font-bold font-display uppercase tracking-wide text-text-muted';
+const LABEL_CLASS = 'text-sm font-bold font-display uppercase tracking-wider text-navy';
 
 /** Id del elemento que etiqueta a un control compuesto (ver `Field` con `group`). */
 export function fieldLabelId(fieldId: string): string {
