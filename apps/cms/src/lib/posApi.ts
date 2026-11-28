@@ -7,7 +7,7 @@ import type {
   PendingWebOrder,
   Sale,
   Size,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { api } from './api';
 import {
   POS_SECTION_ITEM_LIMIT,

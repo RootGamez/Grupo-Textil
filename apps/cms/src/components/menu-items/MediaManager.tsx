@@ -1,8 +1,8 @@
 import { useConfirm } from '../ui/ConfirmDialog';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { ChevronLeft, ChevronRight, Trash2, Upload } from 'lucide-react';
-import type { MenuItemMedia } from '@sabor/shared';
-import { ALLOWED_MEDIA_MIME, MEDIA_MAX_UPLOAD_BYTES, MEDIA_MAX_UPLOAD_MB } from '@sabor/shared';
+import type { MenuItemMedia } from '@fa/shared';
+import { ALLOWED_MEDIA_MIME, MEDIA_MAX_UPLOAD_BYTES, MEDIA_MAX_UPLOAD_MB } from '@fa/shared';
 import { useMutation } from '../../hooks/useMutation';
 import { api } from '../../lib/api';
 import { mediaUrl } from '../../lib/format';
@@ -17,7 +17,7 @@ interface MediaManagerProps {
 
 /**
  * Subida, reordenamiento y borrado de imágenes/video de un ítem del menú.
- * Valida MIME y tamaño con las mismas reglas de @sabor/shared que aplica la
+ * Valida MIME y tamaño con las mismas reglas de @fa/shared que aplica la
  * API, para evitar viajes de ida y vuelta con archivos inválidos.
  */
 export function MediaManager({ itemId, media, onChange }: MediaManagerProps) {

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { OrderStatus } from '@sabor/shared';
+import type { OrderStatus } from '@fa/shared';
 import { useCategories, useOrders, useSizes } from '../hooks/useCmsData';
 import { Button } from '../components/ui/Button';
 import { SegmentedControl } from '../components/ui/SegmentedControl';

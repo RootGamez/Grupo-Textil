@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { whatsappUpdateSchema } from '@sabor/shared';
+import { whatsappUpdateSchema } from '@fa/shared';
 import type { AppEnv } from '../env';
 import type { WhatsappRow } from '../db/rows';
 import { mapWhatsapp } from '../db/rows';

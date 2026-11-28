@@ -6,7 +6,6 @@ import { resolveGridView, unitsByCategory, type ActiveCategory } from '../../lib
 import { useCart, useCartApi } from '../../store/posCartContext';
 import { usePosCatalogStore } from '../../store/posCatalogStore';
 import { toastError } from '../../store/toastStore';
-import { FlavorPicker, type FlavorRequest } from './FlavorPicker';
 import { EmptyState } from '../ui/EmptyState';
 import { ErrorState } from '../ui/ErrorState';
 import { Skeleton } from '../ui/Skeleton';
@@ -50,7 +49,7 @@ function useRepriceCartOnLoad(catalog: PosCatalog | undefined, enabled: boolean)
   }, [catalog, enabled, cart]);
 }
 
-/** Deja el catálogo cargado a mano del ticket (sabores de una línea) sin volver a pedirlo a la red. */
+/** Deja el catálogo cargado a mano del ticket sin volver a pedirlo a la red. */
 function usePublishCatalog(state: CatalogState) {
   const publish = usePosCatalogStore((s) => s.publish);
   const { data, error, refetch } = state;
@@ -75,7 +74,6 @@ function CatalogBody({
   const lines = useCart((s) => s.lines);
   const add = useCart((s) => s.add);
   const [sizeProduct, setSizeProduct] = useState<PosProduct | null>(null);
-  const [promoRequest, setPromoRequest] = useState<FlavorRequest | null>(null);
 
   const unitsByProduct = useMemo(() => {
     const units = new Map<number, number>();
@@ -97,9 +95,7 @@ function CatalogBody({
 
   function handleSelect(product: PosProduct) {
     const [only] = product.options;
-    // Promo con pizzas a elegir: primero los sabores (precio en vivo con adicionales), luego al ticket.
-    if (product.promo && only) setPromoRequest({ product, sizeId: null, initial: null });
-    else if (product.options.length === 1 && only) addOption(product, only);
+    if (product.options.length === 1 && only) addOption(product, only);
     else if (product.options.length > 1) setSizeProduct(product);
   }
 
@@ -136,17 +132,6 @@ function CatalogBody({
         onPick={(product, option) => {
           addOption(product, option);
           setSizeProduct(null);
-        }}
-      />
-      <FlavorPicker
-        request={promoRequest}
-        confirmLabel="Agregar al ticket"
-        onClose={() => setPromoRequest(null)}
-        onConfirm={(choice) => {
-          const product = promoRequest?.product;
-          const [only] = product?.options ?? [];
-          if (product && only) add({ itemId: product.id, sizeId: only.sizeId, name: product.name, sizeLabel: only.label, ...choice });
-          setPromoRequest(null);
         }}
       />
     </>

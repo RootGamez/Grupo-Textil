@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CashSession, CashSessionDetail, PaginatedResult, Sale } from '@sabor/shared';
+import type { CashSession, CashSessionDetail, PaginatedResult, Sale } from '@fa/shared';
 import {
   api,
   createUser,

@@ -1,4 +1,4 @@
-import { WRONG_CURRENT_PASSWORD_MESSAGE } from '@sabor/shared';
+import { WRONG_CURRENT_PASSWORD_MESSAGE } from '@fa/shared';
 import { API_BASE_URL } from './env';
 import { useSessionStore } from '../store/sessionStore';
 

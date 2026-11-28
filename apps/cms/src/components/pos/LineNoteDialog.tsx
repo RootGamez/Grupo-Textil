@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import { LINE_NOTE_MAX, normalizeLineNote } from '@sabor/shared';
+import { LINE_NOTE_MAX, normalizeLineNote } from '@fa/shared';
 import { Button } from '../ui/Button';
 import { PosModal } from './PosModal';
 

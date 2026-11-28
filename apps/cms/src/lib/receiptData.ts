@@ -3,7 +3,7 @@
  * que pinta la tarjeta, con fechas en hora de Lima. Es un comprobante interno,
  * NO tributario (no es boleta ni factura).
  */
-import { BRAND, formatPEN, tableDisplayName, ticketDetailLines, type Sale } from '@sabor/shared';
+import { BRAND, formatPEN, tableDisplayName, ticketDetailLines, type Sale } from '@fa/shared';
 import { formatLimaLongDate, formatLimaTime, limaDay, parseUtc } from './closureFormat';
 
 /** Leyenda del comprobante: es interno, no tributario. */

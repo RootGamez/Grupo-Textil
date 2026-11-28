@@ -10,7 +10,7 @@ import {
   updateCategorySchema,
   type Category,
   type CategoryPrice,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import type { CategoryPriceRow, CategoryRow, SizeRow } from '../db/rows';
 import { mapCategory, mapCategoryPrice } from '../db/rows';

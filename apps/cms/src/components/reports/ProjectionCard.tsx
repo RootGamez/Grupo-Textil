@@ -1,5 +1,5 @@
 import { Info, TrendingUp } from 'lucide-react';
-import { formatPEN, type MonthProjection } from '@sabor/shared';
+import { formatPEN, type MonthProjection } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import { formatDeltaPct } from '../../lib/dashboardFormat';
 import type { MonthProjectionState } from '../../hooks/useMonthProjection';

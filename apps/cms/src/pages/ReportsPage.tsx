@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { ReportRange } from '@sabor/shared';
+import type { ReportRange } from '@fa/shared';
 import { useReportSummary } from '../hooks/useReports';
 import { useMonthProjection } from '../hooks/useMonthProjection';
 import { periodFromParams, periodToParams, type PeriodKey } from '../lib/dashboardFormat';

@@ -4,7 +4,7 @@
  * 1 docena…). Sin imports de runtime a propósito: se prueba con `node --test`
  * (ver `priceOptions.test.ts`) y la usan la card, el modal y el selector.
  */
-import type { Lang, ResolvedPrice, Size } from "@sabor/shared";
+import type { Lang, ResolvedPrice, Size } from "@fa/shared";
 
 export type OptionKind = "size" | "portion";
 

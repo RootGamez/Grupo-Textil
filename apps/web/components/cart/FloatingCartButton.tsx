@@ -6,7 +6,7 @@ import { useCart } from "@/lib/cart";
 
 /**
  * Burbuja flotante del carrito, mismo lugar/tamaño que `FloatingWhatsApp`
- * (P.ej. `/menu`, donde reemplaza a esa burbuja — ver `app/menu/page.tsx`).
+ * (P.ej. `/catalogo`, donde reemplaza a esa burbuja — ver `app/catalogo/page.tsx`).
  * Azul de marca para no confundirse con el rojo de "Confirmar pedido" ni el
  * verde de WhatsApp. El pulso continuo solo corre con productos en el
  * carrito — sin nada que atender, no hay nada que "llame la atención".

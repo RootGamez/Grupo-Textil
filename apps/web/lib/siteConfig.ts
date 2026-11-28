@@ -6,89 +6,55 @@ import type { NavLink, SocialLink } from "@/types";
  * hardcodeado dentro de los componentes.
  */
 export const siteConfig = {
-  name: "Sabor Llanero",
-  fullName: "Pizzería Sabor Llanero",
-  slogan: "Pizza artesanal con sabor de dos tierras",
+  name: "F&A Grupo Textil",
+  fullName: "F&A Grupo Textil",
+  slogan: "Calidad, creatividad y compromiso en cada detalle",
   description:
-    "Pizzería artesanal familiar en Pisco, Ica. Fusión de sabores de Venezuela y Perú: masa artesanal, ingredientes frescos y delivery a todo Pisco y San Andrés. Promociones todos los días.",
+    "F&A Grupo Textil en Pisco, Ica: ropa, bordado y sublimado personalizados. Calidad, creatividad y compromiso en cada detalle. Cotiza por WhatsApp.",
 
-  /** URL pública del sitio */
-  url: "https://saborllanero.online",
+  /** URL pública del sitio (TODO: reemplazar por la URL *.workers.dev real o el dominio definitivo) */
+  url: "https://fa-textil-web.<subdominio>.workers.dev",
 
-  phone: "+51 932 770 766",
-  phoneHref: "tel:+51932770766",
+  // TODO: teléfono real del negocio
+  phone: "+51 000 000 000",
+  phoneHref: "tel:+51000000000",
 
   whatsapp: {
-    number: "51932770766",
-    message: "¡Hola! Quisiera hacer un pedido en Pizzería Sabor Llanero.",
+    // TODO: número real (formato internacional, sin "+")
+    number: "51000000000",
+    message: "¡Hola! Quisiera cotizar un pedido en F&A Grupo Textil.",
     get url(): string {
       return `https://wa.me/${this.number}?text=${encodeURIComponent(this.message)}`;
     },
   },
 
   address: {
-    street: "Urb. La Alborada Mz. D Lt. 22",
+    // TODO: dirección real
+    street: "TODO: dirección",
     locality: "Pisco",
     region: "Ica",
     country: "PE",
     display: "Pisco, Ica, Perú",
   },
 
-  /** Coordenadas del local (pin de la ficha de Google) */
+  /** Coordenadas del local (TODO: reemplazar por las reales; por ahora, Pisco centro) */
   geo: {
-    latitude: -13.7064761,
-    longitude: -76.2135703,
+    latitude: -13.7099,
+    longitude: -76.2057,
   },
-
-  /** Botón "Cómo llegar": abre la ficha real del negocio en Google Maps (CID) */
-  googleMapsUrl: "https://maps.google.com/?cid=8331271402479403448",
-
-  /** Mapa embebido — SOLO la URL del src del iframe oficial de tu ficha de Google */
-  googleMapsEmbedUrl:
-    "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3876.1976473100926!2d-76.2135703!3d-13.7064761!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91106fa6a9c72deb%3A0x739e9f331827c1b8!2sPizzeria%20-%20Sabor%20llanero!5e0!3m2!1sen!2spe!4v1781191403496!5m2!1sen!2spe",
-
-  /** Zona de reparto y promociones */
-  delivery: {
-    areas: "Todo Pisco y San Andrés",
-    note: "Promociones todos los días",
-  },
-
-  /** Tamaños disponibles — ajusta porciones y medidas a tu carta real */
-  pizzaSizes: [
-    { name: "Mediana", detail: "8 porciones · 30 cm", scale: 0.58, featured: false },
-    { name: "Grande", detail: "10 porciones · 35 cm", scale: 0.78, featured: false },
-    { name: "Familiar", detail: "12 porciones · 40 cm", scale: 1, featured: true },
-  ],
-
-  /** Gancho de variedad (del flyer: "Más de 15 sabores para elegir") */
-  flavorsClaim: "Más de 20 sabores para elegir",
 
   socials: [
-    { name: "Instagram", url: "https://www.instagram.com/saborllanero_pisco/" },
-    { name: "Facebook", url: "https://www.facebook.com/profile.php?id=61551465756868" },
-    { name: "WhatsApp", url: "https://wa.me/51932770766" },
+    // TODO: redes reales
+    { name: "WhatsApp", url: "https://wa.me/51000000000" },
   ] satisfies SocialLink[],
 
-  // Hrefs absolutos: desde la landing siguen haciendo scroll al anchor;
-  // desde /menu navegan de vuelta a la home. "Menú" va a su ruta dedicada.
   navLinks: [
-    { label: "Inicio", href: "/#inicio" },
-    { label: "Nosotros", href: "/#nosotros" },
-    { label: "Menú", href: "/menu/" },
-    { label: "Premios", href: "/premios/" },
-    { label: "Galería", href: "/#galeria" },
-    { label: "Reseñas", href: "/#resenas" },
-    { label: "Ubicación", href: "/#ubicacion" },
+    { label: "Inicio", href: "/" },
+    { label: "Catálogo", href: "/catalogo/" },
   ] satisfies NavLink[],
 
-  /** Rutas de medios de marca */
+  /** Rutas de medios de marca (TODO: agregar los assets reales en public/) */
   media: {
-    logo: "/images/brand/logo.jpg",
-    localVideo: "/videos/local.mp4",
-    alborada: "/images/featured/pizza-alborada.jpg",
-    tequenos: "/images/featured/tequenos.png",
+    logo: "/icons/icon-512.png",
   },
-
-  /** ID del widget de Featurable (reseñas reales de Google) */
-  featurableId: "featurable-c01d0c94-1a52-42ba-a5b6-558847cf2dac",
 } as const;

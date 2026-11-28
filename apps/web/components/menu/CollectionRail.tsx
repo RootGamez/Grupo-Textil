@@ -7,7 +7,7 @@ import type {
   MenuItemWithPrices,
   Size,
   WhatsappConfig,
-} from "@sabor/shared";
+} from "@fa/shared";
 import { CATALOG_UI, displayCollectionTitle } from "@/lib/catalogUi";
 import Carousel from "@/components/menu/Carousel";
 import ItemCard from "@/components/menu/ItemCard";

@@ -25,7 +25,7 @@ export type { CartLine, CartLineInput, StaleReason } from "@/lib/cartLines";
  * Navbar y la página /carrito comparten la misma instancia mientras se navega
  * client-side entre rutas, sin depender de releer localStorage en cada page.
  */
-const STORAGE_KEY = "sabor-llanero-cart";
+const STORAGE_KEY = "fa-textil-cart";
 
 interface CartActions {
   addLine: (input: CartLineInput, quantity?: number) => void;
@@ -49,7 +49,7 @@ interface CartState {
 
 // Separado en dos contextos a propósito: `CartActionsContext` nunca cambia de
 // referencia (las 4 funciones son `useCallback` con deps `[]`), así que
-// `ItemCard`/`ItemModal` — que en /menu hay decenas montados a la vez y solo
+// `ItemCard`/`ItemModal` — que en /catalogo hay decenas montados a la vez y solo
 // necesitan `addLine` — pueden suscribirse solo a las acciones sin
 // re-renderizar cada vez que `lines` cambia en cualquier parte de la app
 // (stepper de /carrito, otro ItemCard agregando algo, etc).

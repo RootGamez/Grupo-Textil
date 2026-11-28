@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import type { ExpenseSummary, ExpenseSummaryCategory, ExpenseSummaryItem } from '@sabor/shared';
+import type { ExpenseSummary, ExpenseSummaryCategory, ExpenseSummaryItem } from '@fa/shared';
 import type { AppEnv } from '../env';
 import type { ExpenseFilters } from './expense-filters';
 import { badRequest } from './http-error';

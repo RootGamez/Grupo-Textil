@@ -10,7 +10,7 @@ import {
   type PaginatedResult,
   type PendingWebOrder,
   type Sale,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import { mapOrder, type OrderRow, type SaleRow } from '../db/rows';
 import { badRequest, conflict, forbidden, notFound } from '../lib/http-error';

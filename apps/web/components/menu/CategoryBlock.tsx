@@ -7,7 +7,7 @@ import {
   type MenuItemWithPrices,
   type Size,
   type WhatsappConfig,
-} from "@sabor/shared";
+} from "@fa/shared";
 import type { CatalogSection } from "@/lib/menuData";
 import ItemCard from "@/components/menu/ItemCard";
 import MenuHeading from "@/components/menu/MenuHeading";

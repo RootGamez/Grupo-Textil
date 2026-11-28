@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { MenuItemWithPrices } from "@sabor/shared";
+import type { MenuItemWithPrices } from "@fa/shared";
 
 const ITEM_HASH = /^#item-(.+)$/;
 
 /**
- * Enlaces `/menu/#item-<slug>` (carrito, vista previa de WhatsApp vía
+ * Enlaces `/catalogo/#item-<slug>` (carrito, vista previa de WhatsApp vía
  * worker.ts): las cards se montan recién cuando llega el catálogo, así que el
  * scroll nativo al ancla ocurre antes de que existan. Al cargar las secciones
  * se resuelve el hash UNA vez: se lleva la card a la vista y se abre su modal,

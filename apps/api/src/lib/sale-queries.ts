@@ -1,12 +1,10 @@
-import type { Sale, SaleTable } from '@sabor/shared';
+import type { Sale } from '@fa/shared';
 import {
   mapSale,
   mapSaleItem,
-  mapSaleTable,
   type CashSessionRow,
   type SaleItemRow,
   type SaleRow,
-  type SaleTableRow,
 } from '../db/rows';
 
 /** Caja abierta actual (a lo sumo una: índice único parcial en la DB). */
@@ -46,38 +44,15 @@ async function loadItemsBySale(db: D1Database, saleIds: readonly number[]): Prom
   return bySale;
 }
 
-/** Mesa de origen por venta: solo las ventas cobradas desde una cuenta de mesa tienen fila acá. */
-async function loadTableChunk(db: D1Database, saleIds: readonly number[]): Promise<SaleTableRow[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT dt.sale_id AS sale_id, dt.id AS tab_id, t.label AS table_label, dt.opened_at AS opened_at
-         FROM dining_tabs dt JOIN dining_tables t ON t.id = dt.table_id
-        WHERE dt.sale_id IN (${saleIds.map(() => '?').join(',')})`,
-    )
-    .bind(...saleIds)
-    .all<SaleTableRow>();
-  return results;
-}
-
-async function loadTablesBySale(db: D1Database, saleIds: readonly number[]): Promise<Map<number, SaleTable>> {
-  const chunks = await Promise.all(chunkIds(saleIds).map((ids) => loadTableChunk(db, ids)));
-  return new Map(chunks.flat().map((row) => [row.sale_id, mapSaleTable(row)]));
-}
-
 /**
- * Anti-N+1: carga las líneas y la mesa de varias ventas (un SELECT cada una por
- * lote de `HYDRATE_CHUNK_SIZE` ids: 2 consultas en total hasta 90 ventas) y arma los DTO.
+ * Anti-N+1: carga las líneas de varias ventas (un SELECT por
+ * lote de `HYDRATE_CHUNK_SIZE` ids) y arma los DTO.
  */
 export async function hydrateSales(db: D1Database, rows: readonly SaleRow[]): Promise<Sale[]> {
   if (rows.length === 0) return [];
   const saleIds = rows.map((row) => row.id);
-  const [itemsBySale, tableBySale] = await Promise.all([
-    loadItemsBySale(db, saleIds),
-    loadTablesBySale(db, saleIds),
-  ]);
-  return rows.map((row) =>
-    mapSale(row, (itemsBySale.get(row.id) ?? []).map(mapSaleItem), tableBySale.get(row.id) ?? null),
-  );
+  const itemsBySale = await loadItemsBySale(db, saleIds);
+  return rows.map((row) => mapSale(row, (itemsBySale.get(row.id) ?? []).map(mapSaleItem)));
 }
 
 export async function findSaleRow(db: D1Database, id: number): Promise<SaleRow | null> {

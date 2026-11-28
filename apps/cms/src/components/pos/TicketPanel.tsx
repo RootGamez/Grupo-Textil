@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Minus, Plus, ReceiptText, Trash2 } from 'lucide-react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import { cartCount, cartSubtotal, cartTotal, centsToInputText, lineTotal, parseSolesToCents, type CartLine } from '../../lib/posCart';
 import { cn } from '../../lib/utils';
 import { useCart, useCartApi } from '../../store/posCartContext';

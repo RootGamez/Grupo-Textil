@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Receipt } from 'lucide-react';
-import { formatPEN, type PaymentMethod, type Sale } from '@sabor/shared';
+import { formatPEN, type PaymentMethod, type Sale } from '@fa/shared';
 import { useSessionSales } from '../../hooks/usePos';
 import { useMutation } from '../../hooks/useMutation';
 import { voidSale } from '../../lib/posApi';

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Globe, History, Lock } from 'lucide-react';
-import { formatPEN, type CashSessionDetail } from '@sabor/shared';
+import { formatPEN, type CashSessionDetail } from '@fa/shared';
 import { formatDateTime } from '../../lib/format';
 import { cn } from '../../lib/utils';
 

@@ -7,7 +7,7 @@ import type {
   SalesByHourRow,
   SalesByWeekdayRow,
   TimeseriesPoint,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { bucketStart, enumerateBuckets } from './report-range';
 
 /** Agregados crudos de ventas de un período (una sola fila de SQL). */

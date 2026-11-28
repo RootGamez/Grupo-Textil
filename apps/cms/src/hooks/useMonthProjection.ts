@@ -5,7 +5,7 @@ import {
   todayLocal,
   type MonthProjection,
   type ReportRange,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { fetchSummary, fetchTimeseries } from '../lib/reportsApi';
 import { useAsync } from './useAsync';
 

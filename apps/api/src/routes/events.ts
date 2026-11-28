@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { registerEventSchema } from '@sabor/shared';
+import { registerEventSchema } from '@fa/shared';
 import type { AppEnv } from '../env';
 import { notFound } from '../lib/http-error';
 import { parseBody } from '../lib/validate';

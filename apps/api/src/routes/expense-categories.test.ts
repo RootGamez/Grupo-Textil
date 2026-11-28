@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ExpenseCategory, ExpenseCategoryNode } from '@sabor/shared';
+import type { ExpenseCategory, ExpenseCategoryNode } from '@fa/shared';
 import { api, createUser, type TestUser } from '../../test/pos-fixtures';
 
 describe('routes/expense-categories', () => {

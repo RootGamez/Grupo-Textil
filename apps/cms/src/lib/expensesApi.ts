@@ -9,7 +9,7 @@ import type {
   ExpenseSummary,
   ExpenseUpdateInput,
   PaymentMethod,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { api } from './api';
 
 export interface ExpenseFilterValues {

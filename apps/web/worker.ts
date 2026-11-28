@@ -1,4 +1,4 @@
-import { formatPrice, type MenuItemDetail } from "@sabor/shared";
+import { formatPrice, type MenuItemDetail } from "@fa/shared";
 
 /**
  * Worker de Cloudflare (BLUEPRINT: vista previa de producto en WhatsApp). El
@@ -7,24 +7,24 @@ import { formatPrice, type MenuItemDetail } from "@sabor/shared";
  * carpeta `functions/` (convención exclusiva de Pages) no sirve aquí; esto es
  * lo que realmente intercepta requests en este tipo de proyecto.
  *
- * `wrangler.jsonc` solo invoca este Worker para `/menu/item/*`
+ * `wrangler.jsonc` solo invoca este Worker para `/catalogo/p/*`
  * (`run_worker_first`) — todo lo demás lo sirve Cloudflare directo desde
  * `assets` sin pasar por aquí, cero cambio de latencia/costo para el resto
  * del sitio.
  *
  * El sitio es 100% export estático (`output: "export"`), así que el link que
- * antes se mandaba por WhatsApp — `/menu/#item-slug` — es un ancla: el
+ * antes se mandaba por WhatsApp — `/catalogo/#item-slug` — es un ancla: el
  * crawler de WhatsApp nunca la ve (los fragmentos nunca viajan al servidor),
- * así que todo producto compartía la misma vista previa genérica de /menu (o
+ * así que todo producto compartía la misma vista previa genérica de /catalogo (o
  * ninguna). Esta ruta resuelve el ítem contra la API pública en tiempo real y
  * devuelve HTML con Open Graph reales (foto, nombre, precio) — siempre al día
  * con el CMS, sin rebuild. Un visitante real (o el propio crawler, que no
  * ejecuta el redirect) cae aquí un instante; el <head> ya tiene todo lo que
  * necesita el unfurling y el body redirige de inmediato al ítem real dentro
- * de /menu.
+ * de /catalogo.
  *
  * `lib/whatsapp.ts` arma el `[link]` del mensaje apuntando aquí
- * (`/menu/item/{slug}`) en vez de al ancla.
+ * (`/catalogo/p/{slug}`) en vez de al ancla.
  */
 
 interface Fetcher {
@@ -36,9 +36,10 @@ interface Env {
   API_BASE_URL?: string;
 }
 
-const DEFAULT_API_BASE_URL = "https://api.saborllanero.online";
-const FALLBACK_IMAGE = "https://saborllanero.online/images/featured/pizza-alborada.jpg";
-const SITE_NAME = "Pizzería Sabor Llanero";
+// TODO: reemplazar por las URLs reales (*.workers.dev) al desplegar.
+const DEFAULT_API_BASE_URL = "https://fa-textil-api.<subdominio>.workers.dev";
+const FALLBACK_IMAGE = "https://fa-textil-web.<subdominio>.workers.dev/images/og-default.jpg";
+const SITE_NAME = "F&A Grupo Textil";
 
 function escapeHtml(value: string): string {
   return value
@@ -50,7 +51,7 @@ function escapeHtml(value: string): string {
 }
 
 function priceDescription(item: MenuItemDetail): string {
-  // Tamaños de pizza o presentaciones (Media docena, 1 docena…): precio "desde".
+  // Varios precios (tallas u opciones): precio "desde".
   if (item.prices.length > 1 || (item.category.hasSizes && item.prices.length > 0)) {
     const min = Math.min(...item.prices.map((p) => p.price));
     return `Desde ${formatPrice(min)} · ${SITE_NAME}`;
@@ -64,7 +65,7 @@ function priceDescription(item: MenuItemDetail): string {
  * fotos que sube el CMS son el original de la cámara (2–3 MB, a veces PNG) y
  * WhatsApp descarta en silencio cualquier og:image de más de ~600 KB: la
  * vista previa quedaba sin foto. Reducida a 800 px en JPEG queda en ~100 KB.
- * Requiere "Image Transformations" habilitado en la zona saborllanero.online
+ * Requiere "Image Transformations" habilitado en la zona del sitio
  * (Cloudflare → Images → Transformations); sin eso /cdn-cgi/image/ da 404.
  */
 const OG_IMAGE_TRANSFORM = "width=800,quality=75,fit=scale-down,format=jpeg";
@@ -76,8 +77,8 @@ function coverImageUrl(item: MenuItemDetail, apiBaseUrl: string, origin: string)
 }
 
 function renderShareHtml(item: MenuItemDetail, origin: string, apiBaseUrl: string): string {
-  const pageUrl = `${origin}/menu/item/${item.slug}`;
-  const targetUrl = `${origin}/menu/#item-${item.slug}`;
+  const pageUrl = `${origin}/catalogo/p/${item.slug}`;
+  const targetUrl = `${origin}/catalogo/#item-${item.slug}`;
   const title = escapeHtml(item.nameEs);
   const description = escapeHtml(priceDescription(item));
   const image = escapeHtml(coverImageUrl(item, apiBaseUrl, origin));
@@ -107,7 +108,7 @@ function renderShareHtml(item: MenuItemDetail, origin: string, apiBaseUrl: strin
 </style>
 </head>
 <body>
-  <p>Abriendo ${title} en la carta… si no pasa nada, <a href="${targetUrl}">toca aquí</a>.</p>
+  <p>Abriendo ${title} en el catálogo… si no pasa nada, <a href="${targetUrl}">toca aquí</a>.</p>
 </body>
 </html>`;
 }
@@ -125,8 +126,8 @@ async function handleItemShare(slug: string, origin: string, env: Env): Promise<
   }
 
   // Ítem inexistente/inactivo o API caída: no hay nada que unfurlear, se
-  // manda directo a la carta en vez de mostrar una vista previa vacía.
-  if (!item) return Response.redirect(`${origin}/menu/`, 302);
+  // manda directo al catálogo en vez de mostrar una vista previa vacía.
+  if (!item) return Response.redirect(`${origin}/catalogo/`, 302);
 
   return new Response(renderShareHtml(item, origin, apiBaseUrl), {
     headers: {
@@ -141,7 +142,7 @@ async function handleItemShare(slug: string, origin: string, env: Env): Promise<
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    const match = /^\/menu\/item\/([^/]+)\/?$/.exec(url.pathname);
+    const match = /^\/catalogo\/p\/([^/]+)\/?$/.exec(url.pathname);
     if (match) return handleItemShare(decodeURIComponent(match[1]!), url.origin, env);
     return env.ASSETS.fetch(request);
   },

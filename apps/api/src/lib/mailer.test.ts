@@ -4,13 +4,13 @@ import {
   EMAIL_TIMESTAMP_HEADER,
   emailRequestSchema,
   verifyEmailSignature,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { MailerError, sendEmail, sendEmailSafely } from './mailer';
 
 const LAMBDA_URL = 'https://mailer.example.test/';
 const SECRET = 'test-mailer-secret';
 const configured = { MAIL_LAMBDA_URL: LAMBDA_URL, MAIL_LAMBDA_SECRET: SECRET };
-const resetData = { link: 'https://saborllanero.online/cuenta/restablecer/#token=abc', expiresMinutes: 30 };
+const resetData = { link: 'https://cms.example.test/reset-password#token=abc', expiresMinutes: 30 };
 
 describe('sendEmail', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;

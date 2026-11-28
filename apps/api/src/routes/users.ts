@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { createUserSchema, updateUserSchema } from '@sabor/shared';
+import { createUserSchema, updateUserSchema } from '@fa/shared';
 import type { AppEnv } from '../env';
 import type { UserRow } from '../db/rows';
 import { mapUser } from '../db/rows';

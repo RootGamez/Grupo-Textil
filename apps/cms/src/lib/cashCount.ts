@@ -2,7 +2,7 @@
  * Arqueo de efectivo (PEN): denominaciones, suma y lectura de la diferencia.
  * Todo en céntimos enteros (D1) y sin mutar argumentos.
  */
-import { MAX_CENTS } from '@sabor/shared';
+import { MAX_CENTS } from '@fa/shared';
 
 export interface Denomination {
   cents: number;

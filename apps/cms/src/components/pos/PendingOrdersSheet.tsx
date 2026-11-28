@@ -1,4 +1,4 @@
-import { formatPEN, type PendingWebOrder } from '@sabor/shared';
+import { formatPEN, type PendingWebOrder } from '@fa/shared';
 import type { AsyncState } from '../../hooks/useAsync';
 import { formatClock } from '../../lib/posFormat';
 import { EmptyState } from '../ui/EmptyState';

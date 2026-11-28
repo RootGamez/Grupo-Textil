@@ -23,7 +23,7 @@ const VARIANT_CLASSES: Record<MenuCtaVariant, string> = {
 };
 
 /**
- * CTA "Ver menú": navega a la ruta dedicada /menu/. Espeja el
+ * CTA "Ver menú": navega a la ruta dedicada /catalogo/. Espeja el
  * tratamiento de los CTAs de WhatsApp existentes en la landing.
  */
 export default function MenuCta({
@@ -33,7 +33,7 @@ export default function MenuCta({
 }: MenuCtaProps) {
   return (
     <Link
-      href="/menu/"
+      href="/catalogo/"
       className={`inline-flex items-center justify-center gap-2.5 rounded-full px-9 py-4 text-base font-semibold transition-all duration-300 hover:scale-[1.04] active:scale-95 ${VARIANT_CLASSES[variant]} ${className}`}
     >
       <PizzaSliceIcon className="h-5 w-5" />

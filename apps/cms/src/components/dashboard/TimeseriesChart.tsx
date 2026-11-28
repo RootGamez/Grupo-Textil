@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { formatPEN, type ProjectedDay, type ReportGranularity, type TimeseriesPoint } from '@sabor/shared';
+import { formatPEN, type ProjectedDay, type ReportGranularity, type TimeseriesPoint } from '@fa/shared';
 import { formatAxisSoles, formatBucketAxis, formatBucketLong, niceTicksRange } from '../../lib/dashboardFormat';
 import { useElementWidth } from '../../hooks/useElementWidth';
 import { DataTable, Legend, TOOLTIP_WIDTH, Tooltip, granularityNoun } from './TimeseriesParts';

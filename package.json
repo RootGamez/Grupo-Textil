@@ -1,5 +1,5 @@
 {
-  "name": "sabor-llanero",
+  "name": "fa-grupo-textil",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,8 +8,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev:web": "pnpm --filter @sabor/web dev",
-    "dev:cms": "pnpm --filter @sabor/cms dev",
+    "dev:web": "pnpm --filter @fa/web dev",
+    "dev:cms": "pnpm --filter @fa/cms dev",
     "typecheck": "pnpm -r --if-present run typecheck",
     "build": "pnpm -r --if-present run build",
     "lint": "eslint ."

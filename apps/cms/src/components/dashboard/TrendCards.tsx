@@ -7,7 +7,7 @@ import {
   type ReportRange,
   type SalesByHourRow,
   type SalesByWeekdayRow,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { useReportSalesByHour, useReportSalesByWeekday, useReportTimeseries } from '../../hooks/useReports';
 import {
   GRANULARITY_LABELS,

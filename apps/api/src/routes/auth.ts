@@ -9,7 +9,7 @@ import {
   type ChangePasswordResponse,
   type LoginResponse,
   type MessageResponse,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import type { UserRow } from '../db/rows';
 import { mapUser } from '../db/rows';

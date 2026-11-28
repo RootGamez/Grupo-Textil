@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 
 /*
- * Design tokens del CMS — Sabor Llanero.
+ * Design tokens del CMS — F&A Grupo Textil.
  * Self-contained (no depende de packages/shared: ese paquete todavía no trae
  * tokens.css compartido — ver BLUEPRINT §2.5/§5). Misma arquitectura que el
  * CMS de referencia (Jaw): paleta base -> semánticos (:root) -> @theme de

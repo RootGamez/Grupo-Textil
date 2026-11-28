@@ -9,7 +9,7 @@ import {
   type MenuItemWithPrices,
   type Size,
   type WhatsappConfig,
-} from "@sabor/shared";
+} from "@fa/shared";
 import { ChevronRightIcon, ExpandIcon, StarIcon } from "@/components/ui/icons";
 import { accentStyle } from "@/lib/catalogAccent";
 import { CATALOG_UI } from "@/lib/catalogUi";
@@ -18,7 +18,6 @@ import { useItemOrder } from "@/lib/useItemOrder";
 import AddToCartButton from "@/components/menu/AddToCartButton";
 import MenuImage from "@/components/menu/MenuImage";
 import OrderButton from "@/components/menu/OrderButton";
-import SizeSelector from "@/components/menu/SizeSelector";
 
 interface ItemCardProps {
   item: MenuItemWithPrices;
@@ -171,16 +170,6 @@ export default function ItemCard({
 
         {/* Chips de tamaño + CTA: en la card vertical (rails y grid desde sm). */}
         <div className={compact ? "" : "hidden sm:block"}>
-          {hasOptions && (
-            <SizeSelector
-              prices={item.prices}
-              sizes={sizes}
-              lang={lang}
-              selectedSizeId={selectedSizeId}
-              onSelect={setSelectedSizeId}
-              label={ui.optionLegend[order.optionKind]}
-            />
-          )}
         </div>
 
         <div

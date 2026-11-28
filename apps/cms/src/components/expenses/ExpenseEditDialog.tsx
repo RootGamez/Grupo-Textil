@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { todayLocal, type Expense, type ExpenseUpdateInput, type PaymentMethod } from '@sabor/shared';
+import { todayLocal, type Expense, type ExpenseUpdateInput, type PaymentMethod } from '@fa/shared';
 import { useFieldErrors } from '../../hooks/useFieldErrors';
 import { useMutation } from '../../hooks/useMutation';
 import { updateExpense } from '../../lib/expensesApi';

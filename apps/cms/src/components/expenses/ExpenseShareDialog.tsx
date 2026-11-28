@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { buildExpenseSummaryText } from '@sabor/shared';
+import { buildExpenseSummaryText } from '@fa/shared';
 import { useClosureImage } from '../../hooks/useClosureImage';
 import { useExpenseSummary } from '../../hooks/useExpenses';
 import type { ExpenseFilterValues } from '../../lib/expensesApi';

@@ -6,7 +6,7 @@ import {
   type QuickPeriod,
   type ReportGranularity,
   type ReportRange,
-} from '@sabor/shared';
+} from '@fa/shared';
 
 /** Período elegido: uno rápido o un rango propio. Vive en la URL (`?p=&from=&to=`). */
 export type PeriodKey = QuickPeriod | 'personalizado';

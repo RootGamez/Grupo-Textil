@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatPEN, type ReportRange, type TopCategoryRow } from '@sabor/shared';
+import { formatPEN, type ReportRange, type TopCategoryRow } from '@fa/shared';
 import { useReportTopCategories } from '../../hooks/useReports';
 import { formatCount, formatShare } from '../../lib/dashboardFormat';
 import { BarList, type BarListItem } from '../dashboard/BarList';

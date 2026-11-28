@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { emailRequestSchema } from '@sabor/shared';
+import { emailRequestSchema } from '@fa/shared';
 import { hashPassword, verifyPassword } from './password';
 import {
   requestPasswordReset,
@@ -15,13 +15,12 @@ const resetEnv: ResetEnv = {
   DB: env.DB,
   MAIL_LAMBDA_URL: 'https://mailer.example.test/',
   MAIL_LAMBDA_SECRET: 'test-secret',
-  WEB_ORIGIN: 'https://saborllanero.online,https://www.saborllanero.online',
-  CMS_ORIGIN: 'https://cms.saborllanero.online',
+  WEB_ORIGIN: 'https://web.example.test',
+  CMS_ORIGIN: 'https://cms.example.test',
 };
 
 const TABLES: Record<ResetAudience, { accounts: string; tokens: string; fk: string }> = {
   staff: { accounts: 'users', tokens: 'password_reset_tokens', fk: 'user_id' },
-  customer: { accounts: 'customers', tokens: 'customer_password_reset_tokens', fk: 'customer_id' },
 };
 
 let counter = 0;
@@ -29,18 +28,11 @@ let counter = 0;
 async function createAccount(audience: ResetAudience, password = 'oldpassword123') {
   const email = `reset-helper-${audience}-${++counter}@test.local`;
   const passwordHash = await hashPassword(password);
-  const row =
-    audience === 'staff'
-      ? await env.DB.prepare(
-          "INSERT INTO users (email, password_hash, name, role) VALUES (?, ?, 'T', 'admin') RETURNING id",
-        )
-          .bind(email, passwordHash)
-          .first<{ id: number }>()
-      : await env.DB.prepare(
-          "INSERT INTO customers (email, phone, password_hash, name) VALUES (?, '1', ?, 'T') RETURNING id",
-        )
-          .bind(email, passwordHash)
-          .first<{ id: number }>();
+  const row = await env.DB.prepare(
+    "INSERT INTO users (email, password_hash, name, role) VALUES (?, ?, 'T', 'admin') RETURNING id",
+  )
+    .bind(email, passwordHash)
+    .first<{ id: number }>();
   return { id: row!.id, email };
 }
 
@@ -73,7 +65,7 @@ describe('password-reset', () => {
     fetchSpy.mockRestore();
   });
 
-  describe.each<ResetAudience>(['staff', 'customer'])('requestPasswordReset (%s)', (audience) => {
+  describe.each<ResetAudience>(['staff'])('requestPasswordReset (%s)', (audience) => {
     it('crea un token (solo su hash) y pide el email de recuperación', async () => {
       const account = await createAccount(audience);
 
@@ -153,7 +145,7 @@ describe('password-reset', () => {
     });
   });
 
-  it.each<ResetAudience>(['staff', 'customer'])(
+  it.each<ResetAudience>(['staff'])(
     'pedidos simultáneos para la misma cuenta mandan un solo email (%s)',
     async (audience) => {
       const account = await createAccount(audience);
@@ -165,7 +157,7 @@ describe('password-reset', () => {
     },
   );
 
-  it.each<ResetAudience>(['staff', 'customer'])(
+  it.each<ResetAudience>(['staff'])(
     'dos canjes simultáneos del mismo token: solo uno gana (%s)',
     async (audience) => {
       const account = await createAccount(audience);
@@ -187,35 +179,29 @@ describe('password-reset', () => {
     },
   );
 
-  it('el link de staff apunta al CMS y el de cliente a la web (primer origen)', async () => {
+  it('el link de staff apunta al CMS (primer origen)', async () => {
     const staff = await createAccount('staff');
-    const customer = await createAccount('customer');
 
     await request('staff', staff.email);
-    await request('customer', customer.email);
 
-    const [staffEmail, customerEmail] = sentEmails();
-    expect(staffEmail!.data.link).toMatch(/^https:\/\/cms\.saborllanero\.online\/reset-password#token=/);
-    expect(customerEmail!.data.link).toMatch(
-      /^https:\/\/saborllanero\.online\/cuenta\/restablecer\/#token=/,
-    );
+    expect(sentEmails()[0]!.data.link).toMatch(/^https:\/\/cms\.example\.test\/reset-password#token=/);
   });
 
   it('sin orígenes configurados cae a localhost (dev)', async () => {
-    const customer = await createAccount('customer');
+    const staff = await createAccount('staff');
     const pending: Promise<unknown>[] = [];
 
     await requestPasswordReset(
       { env: { ...resetEnv, WEB_ORIGIN: undefined, CMS_ORIGIN: undefined }, waitUntil: (p) => pending.push(p) },
-      'customer',
-      customer.email,
+      'staff',
+      staff.email,
     );
     await Promise.all(pending);
 
-    expect(sentEmails()[0]!.data.link).toMatch(/^http:\/\/localhost:3000\/cuenta\/restablecer\/#token=/);
+    expect(sentEmails()[0]!.data.link).toMatch(/^http:\/\/localhost:5174\/reset-password#token=/);
   });
 
-  describe.each<ResetAudience>(['staff', 'customer'])('resetPassword (%s)', (audience) => {
+  describe.each<ResetAudience>(['staff'])('resetPassword (%s)', (audience) => {
     async function issueToken(email: string): Promise<string> {
       await request(audience, email);
       const sent = sentEmails().at(-1)!;
@@ -258,13 +244,5 @@ describe('password-reset', () => {
       expect(await resetPassword(resetEnv, audience, token, 'whatever12345')).toBe(false);
       expect(await resetPassword(resetEnv, audience, 'nunca-existio', 'whatever12345')).toBe(false);
     });
-  });
-
-  it('un token de staff no sirve para resetear un cliente, ni al revés', async () => {
-    const staff = await createAccount('staff');
-    await request('staff', staff.email);
-    const staffToken = decodeURIComponent(sentEmails().at(-1)!.data.link.split('#token=')[1]!);
-
-    expect(await resetPassword(resetEnv, 'customer', staffToken, 'whatever12345')).toBe(false);
   });
 });

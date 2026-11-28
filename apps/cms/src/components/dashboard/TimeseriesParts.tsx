@@ -1,4 +1,4 @@
-import { formatPEN, type ReportGranularity } from '@sabor/shared';
+import { formatPEN, type ReportGranularity } from '@fa/shared';
 import { formatBucketLong } from '../../lib/dashboardFormat';
 import type { ChartRow } from './timeseriesRows';
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { CATALOG_COPY, type Lang } from "@sabor/shared";
+import { CATALOG_COPY, type Lang } from "@fa/shared";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { trackOrderClick } from "@/lib/events";
 

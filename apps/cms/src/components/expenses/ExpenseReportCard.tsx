@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import { CARD_HEIGHT, CARD_WIDTH } from '../../lib/closureShare';
 import { BrandLogo } from '../closures/BrandLogo';
 import type { ExpenseReportData } from './expenseReportData';
@@ -48,7 +48,7 @@ export const ExpenseReportCard = forwardRef<HTMLDivElement, ExpenseReportCardPro
             <ExpenseRows summary={summary} showDates={data.showDates} />
           </>
         )}
-        <p className="text-center text-[24px] font-semibold leading-none text-text-muted">Sabor Llanero · Pizzería artesanal en Pisco</p>
+        <p className="text-center text-[24px] font-semibold leading-none text-text-muted">F&A Grupo Textil · Pisco, Ica</p>
       </div>
     </div>
   );

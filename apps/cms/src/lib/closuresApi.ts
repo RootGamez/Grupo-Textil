@@ -1,5 +1,5 @@
 /** Llamadas HTTP de cierres de caja (cerrar, historial y detalle). */
-import type { CashSession, CashSessionDetail, CloseSessionInput, PaginatedResult } from '@sabor/shared';
+import type { CashSession, CashSessionDetail, CloseSessionInput, PaginatedResult } from '@fa/shared';
 import { api } from './api';
 
 export const HISTORY_PAGE_SIZE = 20;

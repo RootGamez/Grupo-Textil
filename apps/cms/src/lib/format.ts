@@ -1,4 +1,4 @@
-import { formatPrice as sharedFormatPrice } from '@sabor/shared';
+import { formatPrice as sharedFormatPrice } from '@fa/shared';
 import { API_BASE_URL } from './env';
 
 /** Precio en soles (S/), mismo formateador que usa la API/landing (packages/shared). */

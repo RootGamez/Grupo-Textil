@@ -1,15 +1,14 @@
 /**
- * Recuperación de contraseña, compartida entre staff (`users`) y clientes
- * (`customers`). Cada audiencia tiene su propia tabla de tokens — los dos
- * mundos de auth nunca comparten tablas — pero el flujo es idéntico, así que
- * la lógica vive una sola vez aquí y las rutas solo eligen la audiencia.
+ * Recuperación de contraseña del staff (`users`). Cada audiencia tiene su
+ * propia tabla de tokens; hoy solo existe `staff`, pero la lógica queda
+ * parametrizada por audiencia por si se agrega otra.
  */
 import type { Bindings } from '../env';
 import { hashPassword } from './password';
 import { sendEmailSafely } from './mailer';
 import { generateResetToken, hashResetToken } from './reset-token';
 
-export type ResetAudience = 'staff' | 'customer';
+export type ResetAudience = 'staff';
 
 export type ResetEnv = Pick<
   Bindings,
@@ -17,7 +16,7 @@ export type ResetEnv = Pick<
 >;
 
 export const RESET_TOKEN_TTL_MINUTES = 30;
-/** Mismo mensaje exista o no la cuenta (anti-enumeración), para ambas audiencias. */
+/** Mismo mensaje exista o no la cuenta (anti-enumeración), . */
 export const RESET_MESSAGE = 'Si el email existe, vas a recibir un link para recuperar tu contraseña.';
 /**
  * Mínimo entre dos emails de recuperación para la misma cuenta. Frena que el
@@ -55,14 +54,6 @@ const TARGETS: Record<ResetAudience, ResetTarget> = {
     // En dev local no hay dominio real (CMS_ORIGIN solo está seteado en producción).
     linkBase: (env) => firstOrigin(env.CMS_ORIGIN, 'http://localhost:5174'),
     linkPath: '/reset-password',
-  },
-  customer: {
-    accountsTable: 'customers',
-    tokensTable: 'customer_password_reset_tokens',
-    accountIdColumn: 'customer_id',
-    // OJO: el primer origen de WEB_ORIGIN debe estar también en ALLOWED_LINK_ORIGINS de la Lambda.
-    linkBase: (env) => firstOrigin(env.WEB_ORIGIN, 'http://localhost:3000'),
-    linkPath: '/cuenta/restablecer/',
   },
 };
 

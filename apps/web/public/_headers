@@ -4,19 +4,18 @@
 #
 # Notas de la CSP:
 # - script-src 'unsafe-inline': Next.js (export estático) emite <script> inline
-#   de hidratación; featurable.com es el widget de reseñas de Google.
-# - connect-src https:: fetch del catálogo hacia la API (sabor-llanero-api,
+#   de hidratación; (sin widgets externos).
+# - connect-src https:: fetch del catálogo hacia la API (fa-textil-api,
 #   Worker) y las llamadas del widget de Featurable.
 # - img-src https: data: blob:: fotos del catálogo servidas por la API desde
-#   R2 (/api/media/*), avatares de las reseñas de Google, y blob: para las
-#   texturas que GLTFLoader (Three.js) extrae del modelo pizza.glb.
-# - frame-src: iframe del mapa de la ficha de Google (Footer).
+#   R2 (/api/media/*), y blob: para previews locales de imágenes.
+# - frame-src: iframe del mapa de la ficha de Google (ubicación, si se usa).
 # - Las fuentes (Bangers/Poppins) las self-hostea next/font: no se necesita
 #   fonts.googleapis.com.
 #
-# TODO(fase 6): cuando exista la URL definitiva del Worker sabor-llanero-api,
+# TODO(fase 6): cuando exista la URL definitiva del Worker fa-textil-api,
 # endurecer connect-src e img-src de "https:" a la lista explícita de
-# orígenes reales (la API + https://featurable.com + los avatares de Google,
+# orígenes reales (la API + + los avatares de Google,
 # ej. https://lh3.googleusercontent.com), en vez del wildcard de esquema.
 #
 # PWA: el service worker y el manifest deben revalidarse siempre; si el
@@ -30,4 +29,4 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://featurable.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https:; media-src 'self'; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

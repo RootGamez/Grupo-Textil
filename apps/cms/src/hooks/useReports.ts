@@ -1,4 +1,4 @@
-import type { ReportGranularity, ReportRange } from '@sabor/shared';
+import type { ReportGranularity, ReportRange } from '@fa/shared';
 import {
   fetchExpensesByCategory,
   fetchSalesByHour,

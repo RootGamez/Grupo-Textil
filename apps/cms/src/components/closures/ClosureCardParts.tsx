@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check } from 'lucide-react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import { describeDifference, type DifferenceKind } from '../../lib/cashCount';
 import { percentOf } from '../../lib/closureFormat';
 import type { ClosureData } from '../../lib/closureData';

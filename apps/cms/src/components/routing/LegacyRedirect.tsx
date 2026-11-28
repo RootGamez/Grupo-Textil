@@ -7,11 +7,7 @@ import { Navigate, useLocation, useParams } from 'react-router-dom';
 export const LEGACY_REDIRECTS: ReadonlyArray<readonly [from: string, to: string]> = [
   ['/menu', '/tienda/menu'],
   ['/pedidos', '/tienda/pedidos'],
-  ['/premios', '/tienda/premios'],
-  ['/sorteo', '/tienda/sorteo'],
-  ['/config-puntos', '/tienda/puntos'],
   ['/categorias', '/tienda/categorias'],
-  ['/merchandising', '/tienda/destacados'],
   ['/whatsapp', '/tienda/whatsapp'],
   ['/usuarios', '/ajustes/usuarios'],
   ['/perfil', '/ajustes/perfil'],

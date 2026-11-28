@@ -10,7 +10,7 @@ import type {
   MenuItemWithPrices,
   Size,
   WhatsappConfig,
-} from "@sabor/shared";
+} from "@fa/shared";
 import { api } from "@/lib/api";
 import { FALLBACK_WHATSAPP_CONFIG } from "@/lib/whatsapp";
 

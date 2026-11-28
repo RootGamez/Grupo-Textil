@@ -1,4 +1,4 @@
-import type { CashCloseSnapshot, CashSessionSummary } from '@sabor/shared';
+import type { CashCloseSnapshot, CashSessionSummary } from '@fa/shared';
 
 /**
  * Foto del cierre (D15). Con conteo (`countedCashCents` numérico) lleva

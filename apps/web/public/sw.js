@@ -1,22 +1,22 @@
 /*
- * Service worker de Sabor Llanero (PWA instalable).
+ * Service worker de F&A Grupo Textil (PWA instalable).
  *
- * Política deliberadamente conservadora — la carta, los precios, la sesión y
+ * Política deliberadamente conservadora — el catálogo, los precios, la sesión y
  * los pedidos NUNCA deben servirse desde caché:
- *   - Solo intercepta GET del mismo origen. La API (api.saborllanero.online)
+ *   - Solo intercepta GET del mismo origen. La API (fa-textil-api.*.workers.dev)
  *     es otro origen, así que ni pasa por aquí.
  *   - Navegaciones (HTML): siempre red; si no hay internet, /offline.html.
- *   - /menu/item/* queda fuera: lo resuelve el Worker de Cloudflare (vista
+ *   - /catalogo/p/* queda fuera: lo resuelve el Worker de Cloudflare (vista
  *     previa de WhatsApp + redirección) y no debe cachearse.
  *   - Estáticos con hash (/_next/static/) e íconos: cache-first (inmutables).
  *   - Imágenes de /images/: stale-while-revalidate.
- *   - /models y /videos no se tocan: son pesados y usan Range requests.
+ *   - /videos no se tocan: son pesados y usan Range requests.
  *
  * Al cambiar la lógica, subir CACHE_VERSION para invalidar lo anterior.
  */
 const CACHE_VERSION = "v2";
-const STATIC_CACHE = `sabor-static-${CACHE_VERSION}`;
-const IMAGE_CACHE = `sabor-images-${CACHE_VERSION}`;
+const STATIC_CACHE = `fa-static-${CACHE_VERSION}`;
+const IMAGE_CACHE = `fa-images-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline.html";
 // Ícono que muestra offline.html, para que se vea completa sin internet.
 const OFFLINE_ICON_URL = "/icons/icon-192.png";
@@ -53,7 +53,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("sabor-") && !current.has(key))
+            .filter((key) => key.startsWith("fa-") && !current.has(key))
             .map((key) => caches.delete(key)),
         ),
       )
@@ -101,7 +101,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/menu/item/")) return;
+  if (url.pathname.startsWith("/catalogo/p/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(navigationWithOfflineFallback(request));

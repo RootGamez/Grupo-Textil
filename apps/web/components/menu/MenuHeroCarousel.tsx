@@ -10,7 +10,7 @@ import {
   type CollectionWithItems,
   type Lang,
   type MenuItemWithPrices,
-} from "@sabor/shared";
+} from "@fa/shared";
 import {
   ArrowDownIcon,
   ChevronLeftIcon,
@@ -19,14 +19,12 @@ import {
   PizzaSliceIcon,
   StarIcon,
 } from "@/components/ui/icons";
-import HeroBackdrop from "@/components/menu/HeroBackdrop";
-import LangToggle from "@/components/menu/LangToggle";
 import { mediaUrl } from "@/lib/api";
 import { CATALOG_UI, displayCollectionTitle } from "@/lib/catalogUi";
 
 const AUTOPLAY_MS = 5000;
 
-/** Alto del navbar fijo (ver app/menu/page.tsx `pt-[4.25rem] md:pt-[4.75rem]`). */
+/** Alto del navbar fijo (ver app/catalogo/page.tsx `pt-[4.25rem] md:pt-[4.75rem]`). */
 const HERO_HEIGHT = "h-[calc(100dvh-4.25rem)] md:h-[calc(100dvh-4.75rem)]";
 
 /** Mismo `sizes` en la capa desenfocada y en la nítida: ambas piden la misma URL (una sola descarga). */
@@ -89,7 +87,7 @@ function priceLabelFor(item: MenuItemWithPrices, lang: Lang): string {
 }
 
 /**
- * Hero de la ruta /menu, estilo banner de tienda: ocupa exactamente el alto
+ * Hero de la ruta /catalogo, estilo banner de tienda: ocupa exactamente el alto
  * de pantalla disponible (100dvh menos el navbar) y NUNCA hace scroll.
  *
  * Cómo se garantiza que todo quepa: el marco de la foto es el único elemento
@@ -159,8 +157,6 @@ export default function MenuHeroCarousel({
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
     >
-      <HeroBackdrop />
-
       <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col px-4 md:px-6">
         {/* Encabezado: en móvil el selector va arriba a la derecha y el título
             debajo; desde md, título a la izquierda y selector a la derecha. */}
@@ -173,9 +169,6 @@ export default function MenuHeroCarousel({
               {ui.title}
             </h2>
             <p className="mt-2 hidden max-w-md text-sm text-white/70 lg:block">{ui.subtitle}</p>
-          </div>
-          <div className="self-end md:self-auto">
-            <LangToggle />
           </div>
         </header>
 

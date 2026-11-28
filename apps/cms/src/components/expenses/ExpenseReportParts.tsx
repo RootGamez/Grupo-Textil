@@ -1,4 +1,4 @@
-import { formatPEN, type ExpenseSummary } from '@sabor/shared';
+import { formatPEN, type ExpenseSummary } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import { categoryRows } from './expenseReportData';
 

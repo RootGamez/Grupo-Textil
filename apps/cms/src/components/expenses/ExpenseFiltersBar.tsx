@@ -1,4 +1,4 @@
-import type { PaymentMethod } from '@sabor/shared';
+import type { PaymentMethod } from '@fa/shared';
 import { Search } from 'lucide-react';
 import type { ExpenseFilterValues } from '../../lib/expensesApi';
 import { cn } from '../../lib/utils';

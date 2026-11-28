@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode, type RefObject } from 'react';
-import { BRAND, type ReportRange } from '@sabor/shared';
+import { BRAND, type ReportRange } from '@fa/shared';
 import { Camera, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { EXPORT_IGNORE_ATTR, downloadNodePng, exportFileName } from '../../lib/reportExport';
 import { formatRangeLabel } from '../../lib/dashboardFormat';

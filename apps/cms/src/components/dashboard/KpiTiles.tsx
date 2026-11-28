@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
-import { formatPEN, marginPct, type PeriodTotals, type ReportSummary } from '@sabor/shared';
+import { formatPEN, marginPct, type PeriodTotals, type ReportSummary } from '@fa/shared';
 import { Card, CardContent } from '../ui/card';
 import { Skeleton } from '../ui/Skeleton';
 import { cn } from '../../lib/utils';

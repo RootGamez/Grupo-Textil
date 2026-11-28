@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { displayName, type Category, type Lang } from "@sabor/shared";
+import { displayName, type Category, type Lang } from "@fa/shared";
 import { CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { CATALOG_UI } from "@/lib/catalogUi";
 

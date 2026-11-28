@@ -1,4 +1,4 @@
-import type { ReportRange } from '@sabor/shared';
+import type { ReportRange } from '@fa/shared';
 import { utcWindow } from './report-range';
 
 /**

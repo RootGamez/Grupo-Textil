@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
-import { formatPEN, isReconciledSnapshot, type CashSession } from '@sabor/shared';
+import { formatPEN, isReconciledSnapshot, type CashSession } from '@fa/shared';
 import { describeDifference } from '../../lib/cashCount';
 import { HISTORY_PAGE_SIZE } from '../../lib/closuresApi';
 import { formatLimaLongDate, formatShiftRange } from '../../lib/closureFormat';

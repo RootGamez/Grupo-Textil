@@ -14,7 +14,7 @@ import {
   type FlavorTarget,
   type MenuItemWithPrices,
   type Size,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { CartLine, PriceSource } from './posCart';
 
 /** Categoría con sus precios de lista por tamaño (`GET /categories`), base del adicional de promos. */

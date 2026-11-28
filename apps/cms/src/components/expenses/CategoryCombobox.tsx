@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { ChevronDown, Plus } from 'lucide-react';
-import { findCategoryByName, normalizeLabel } from '@sabor/shared';
+import { findCategoryByName, normalizeLabel } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import { Field, fieldA11y } from '../ui/FormField';
 import { fieldClassName } from '../ui/fieldStyles';

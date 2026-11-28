@@ -1,5 +1,5 @@
 import { Tag } from 'lucide-react';
-import type { Size } from '@sabor/shared';
+import type { Size } from '@fa/shared';
 import { formatPrice } from '../../lib/format';
 import type { CategoryWithPrices } from '../../lib/adminTypes';
 import { NumberField } from '../ui/NumberField';

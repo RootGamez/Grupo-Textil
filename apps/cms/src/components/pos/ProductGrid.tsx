@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import { displayPrice, type PosProduct } from '../../lib/posCatalog';
 import { cn } from '../../lib/utils';
 import { EmptyState } from '../ui/EmptyState';

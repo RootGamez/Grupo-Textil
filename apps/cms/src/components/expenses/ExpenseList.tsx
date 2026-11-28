@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react';
-import { formatPEN, type Expense, type PaymentMethod } from '@sabor/shared';
+import { formatPEN, type Expense, type PaymentMethod } from '@fa/shared';
 import { Badge } from '../ui/badge';
 import { formatDayHeading, type CategoryOption, type DayGroup } from './expenseUtils';
 

@@ -5,7 +5,7 @@ import {
   type CashSession,
   type CashSessionDetail,
   type PaginatedResult,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import { mapCashSession, type CashSessionRow } from '../db/rows';
 import { conflict, forbidden, notFound } from '../lib/http-error';

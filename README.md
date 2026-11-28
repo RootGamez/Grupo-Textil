@@ -1,83 +1,45 @@
-# 🍕 Sabor Llanero — Monorepo
+# F&A Grupo Textil
 
-Landing page (y, en fases siguientes, catálogo + CMS) de Pizzería Sabor Llanero.
-Monorepo pnpm modelado sobre la arquitectura de **Jaw-Project** — ver
-[`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) para el plan completo y las decisiones
-de diseño.
+Plataforma de F&A Grupo Textil (Pisco, Ica): ropa y servicios de bordado y
+sublimado. POS multi-puesto, inventario, pedidos con abonos y cotizador web
+por WhatsApp. Monorepo pnpm.
 
 ## Estructura
 
 ```
 apps/
-  web/    → landing pública (Next.js 15, output: "export"). Ver apps/web/README.md.
-  api/    → (fase 3, ver docs/BLUEPRINT.md §6) — Worker Hono + D1 + R2.
-  cms/    → (fase 4, ver docs/BLUEPRINT.md §6) — panel de administración.
+  web/      → sitio público (Next.js 15, export estático) + Worker de vista previa OG
+  api/      → Worker Hono + D1 + R2 (migraciones en apps/api/migrations)
+  cms/      → panel de administración y POS (React + Vite)
 packages/
-  shared/ → (fase 2, ver docs/BLUEPRINT.md §6) — tipos, DTOs, lógica de dominio.
+  shared/   → @fa/shared: tipos, DTOs y lógica de dominio compartida
 ```
-
-Hoy el repo solo contiene `apps/web`; el resto se agrega incrementalmente según
-las fases descritas en el blueprint.
 
 ## Arranque
 
 ```bash
 pnpm install
-make web          # o: pnpm --filter @sabor/web dev
+make init         # deps + .env/.dev.vars + D1 local con migraciones y seed
+make create-owner EMAIL=tu@email.com PASSWORD=algo NAME="Tu Nombre"
+make dev          # api (:8787) + web (:3000) + cms (:5174)
 ```
 
-Ver `make help` para el resto de comandos, y
-[`apps/web/README.md`](apps/web/README.md) para el detalle de la landing
-(dónde cambiar imágenes, textos, horarios, deploy, etc.).
-
-## Comandos principales
+## Comandos
 
 ```bash
-pnpm install          # dependencias del monorepo
-make web              # landing en modo dev (:3000)
-make build-web        # genera apps/web/out (export estático)
-make typecheck        # tsc --noEmit en todos los paquetes
-make clean             # borra node_modules/.next/out/.wrangler
+make help         # lista todos los comandos
+make api|web|cms  # levanta cada app por separado
+make typecheck    # tsc --noEmit en todos los paquetes
+make lint         # eslint en todo el repo
+make build        # compila todas las apps
+make e2e-cms      # Playwright del CMS
+make clean        # borra node_modules, dist, out, .next, .wrangler
 ```
 
-## Back-office (CMS)
+## Despliegue (Cloudflare)
 
-Panel de gestión para el dueño, administradores y cajeros. Módulos:
-
-- **POS** (`/ventas/pos`) — Punto de venta: catálogo, ticket, cobro, anular
-- **Cierres** (`/ventas/cierres`) — Arqueo de caja con PNG descargable
-- **Gastos** (`/gastos`) — Registro y listado de egresos con expresiones (`15+5`)
-- **Importar HomeBank** (`/gastos/importar`) — Carga de `.xhb`/`.csv` idempotente
-- **Dashboard** (`/`) — KPIs, ingresos vs egresos, top productos (solo owner/admin)
-- **Ajustes** — Menú, categorías, usuarios, perfil
-
-### Comandos
-
-```bash
-make cms                # CMS en modo dev (:5174)
-make dev                # api + web + cms juntos
-make e2e-cms            # Suite E2E del CMS (Playwright, base aislada)
-make create-owner EMAIL=x@x.com PASSWORD=abc NAME="Nombre"
-```
-
-### Importar HomeBank
-
-Ve a Gastos → Importar → sube tu `.xhb` o `.csv`. Los datos reales (`pos.db`,
-`.xhb`) nunca se commitean. Reimportar el mismo archivo da 0 duplicados.
-
-### Importar Aronium (F8 — pendiente)
-
-Requiere el backup actualizado de `pos.db` de Aronium. Contactar al dueño.
-
----
-
-## Documentación
-
-- [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) — arquitectura completa (catálogo,
-  CMS, API, D1) y fases del refactor.
-- [`docs/PLAN_IMPLEMENTACION.md`](docs/PLAN_IMPLEMENTACION.md) — plan de
-  ejecución vivo (seguridad de cuentas admin, carrito, puntos y sorteo). Se
-  actualiza fase por fase a medida que se implementa.
-- [`docs/PLAN_BACKOFFICE.md`](docs/PLAN_BACKOFFICE.md) — plan de fases del
-  back-office (F1–F10), criterios de aceptación y registro de cambios.
-- [`apps/web/README.md`](apps/web/README.md) — guía de la landing actual.
+Recursos: D1 `fa-textil`, R2 `fa-textil`, Workers `fa-textil-api` y
+`fa-textil-web`. Completar el `database_id` en `apps/api/wrangler.toml` y los
+orígenes CORS (`WEB_ORIGIN`/`CMS_ORIGIN`) con las URLs `*.workers.dev` /
+`*.pages.dev`. Luego: `make secrets`, `make db-migrate-remote`,
+`make db-seed-remote`, `make create-owner-remote ...` y `make deploy-api`.

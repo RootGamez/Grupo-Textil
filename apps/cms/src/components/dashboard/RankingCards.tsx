@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatPEN, type ExpenseCategoryReportRow, type ReportRange, type TopProductRow } from '@sabor/shared';
+import { formatPEN, type ExpenseCategoryReportRow, type ReportRange, type TopProductRow } from '@fa/shared';
 import {
   useReportExpensesByCategory,
   useReportSalesByPayment,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Sale, SaleItem } from '@sabor/shared';
+import type { Sale, SaleItem } from '@fa/shared';
 import { formatStay, originLabel, toReceiptData } from './receiptData';
 
 const LABELS: ReadonlyMap<string, string> = new Map([
@@ -65,10 +65,10 @@ describe('comprobante: líneas', () => {
 
   it('muestra la presentación vendida como "nombre (presentación)"', () => {
     const data = toReceiptData(
-      sale({ items: [item({ id: 1, name: 'Tequeños', sizeId: 5, sizeLabel: 'Media docena', lineTotalCents: 2000 })] }),
+      sale({ items: [item({ id: 1, name: 'Polo', sizeId: 5, sizeLabel: 'Media docena', lineTotalCents: 2000 })] }),
       LABELS,
     );
-    assert.equal(data.lines[0]?.title, 'Tequeños (Media docena)');
+    assert.equal(data.lines[0]?.title, 'Polo (Media docena)');
   });
 
   it('agrega el detalle de nota y sabores como en el ticket', () => {

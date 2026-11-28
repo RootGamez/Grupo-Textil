@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatPrice } from "@sabor/shared";
+import { formatPrice } from "@fa/shared";
 import { MinusIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 import type { CartLine, StaleReason } from "@/lib/cart";
 
@@ -52,7 +52,7 @@ export default function CartLineRow({
           <p className="mt-2 text-sm text-ink/80">
             {stale.hint}{" "}
             <Link
-              href={`/menu/#item-${line.itemSlug}`}
+              href={`/catalogo/#item-${line.itemSlug}`}
               className="inline-flex min-h-11 items-center font-semibold text-brand-blue underline hover:text-brand-red"
             >
               {stale.action}

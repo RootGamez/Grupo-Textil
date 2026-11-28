@@ -1,4 +1,4 @@
-import type { Sale, SaleItem } from '@sabor/shared';
+import type { Sale, SaleItem } from '@fa/shared';
 
 /** Hora local ("03:45 p. m.") de un timestamp UTC de D1 ("YYYY-MM-DD HH:MM:SS"). */
 export function formatClock(sqliteUtc: string): string {

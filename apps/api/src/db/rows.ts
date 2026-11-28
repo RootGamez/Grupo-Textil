@@ -1,6 +1,6 @@
 /**
  * Filas tal cual las devuelve D1 (snake_case) y mappers a los tipos de dominio
- * (camelCase, en @sabor/shared). D1 no tiene ORM: se mapea a mano.
+ * (camelCase, en @fa/shared). D1 no tiene ORM: se mapea a mano.
  * Regla: cambio de esquema ⇒ tocar migración + Row + mapper + tipo compartido, juntos.
  */
 import type {
@@ -41,8 +41,8 @@ import type {
   SizeKind,
   User,
   WhatsappConfig,
-} from '@sabor/shared';
-import { parseSaleItemFlavors } from '@sabor/shared';
+} from '@fa/shared';
+import { parseSaleItemFlavors } from '@fa/shared';
 
 export interface UserRow {
   id: number;
@@ -622,13 +622,3 @@ export const mapExpense = (r: ExpenseRow): Expense => ({
   createdBy: r.created_by,
   createdAt: r.created_at,
 });
-
-/** Mapeo Aronium → menú actual; sin DTO público: solo lo consume el script de importación (F8). */
-export interface LegacyProductMapRow {
-  source: 'aronium';
-  legacy_id: number;
-  legacy_name: string;
-  legacy_group: string;
-  item_id: number | null;
-  size_id: number | null;
-}

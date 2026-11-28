@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom';
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 import { RequireAuth } from '../auth/RequireAuth';
 import { RequireRole } from '../auth/RequireRole';
 import { AppShell } from './AppShell';

@@ -7,14 +7,14 @@
 #   iniciar sesión las veces que haga falta sin chocar con el límite de 10/min.
 # - Sin MAIL_LAMBDA_*: `sendEmail` no envía nada.
 # - Secretos de juguete: no sirven en ningún otro entorno.
-name = "sabor-llanero-e2e"
+name = "fa-textil-e2e"
 main = "../../api/src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "sabor-llanero-e2e"
+database_name = "fa-textil-e2e"
 # Placeholder deliberado, NUNCA el id real: un `--remote` por error no podría
 # resolver ninguna base de la cuenta.
 database_id = "00000000-0000-0000-0000-000000000000"

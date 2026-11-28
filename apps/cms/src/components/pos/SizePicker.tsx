@@ -1,4 +1,4 @@
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import type { PosOption, PosProduct } from '../../lib/posCatalog';
 import { PosModal } from './PosModal';
 

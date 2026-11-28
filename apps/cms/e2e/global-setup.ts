@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { loginAs, closeOpenSession } from './support/api';
 import { AUTH_DIR, CMS_URL, storageStatePath, type StaffRole } from './support/env';
 
-const SESSION_KEY = 'sabor-cms-session';
+const SESSION_KEY = 'fa-cms-session';
 const ROLES: readonly StaffRole[] = ['owner', 'admin', 'cashier'];
 
 async function saveStorageState(role: StaffRole): Promise<void> {

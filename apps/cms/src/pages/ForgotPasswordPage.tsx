@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import type { MessageResponse } from '@sabor/shared';
-import { BRAND, EMAIL_MAX, emailError, normalizeEmail } from '@sabor/shared';
+import type { MessageResponse } from '@fa/shared';
+import { BRAND, EMAIL_MAX, emailError, normalizeEmail } from '@fa/shared';
 import { api, ApiError } from '../lib/api';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 import { TextField } from '../components/ui/FormField';

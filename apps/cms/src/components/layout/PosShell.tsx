@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { DoorOpen, LogOut } from 'lucide-react';
-import { BRAND } from '@sabor/shared';
+import { BRAND } from '@fa/shared';
 import { homePathForRole } from '../../lib/homePath';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useSessionStore } from '../../store/sessionStore';

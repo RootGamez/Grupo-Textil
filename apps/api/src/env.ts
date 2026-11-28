@@ -1,4 +1,4 @@
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 
 /**
  * Binding nativo de Rate Limiting de Cloudflare Workers.
@@ -15,7 +15,7 @@ export interface Bindings {
   MEDIA: R2Bucket;
   JWT_SECRET: string;
   ENVIRONMENT: string;
-  /** Orígenes permitidos por CORS en producción (el de apps/web y, más adelante, apps/cms). */
+  /** Orígenes permitidos por CORS en producción (el de apps/web y el de apps/cms). */
   WEB_ORIGIN?: string;
   CMS_ORIGIN?: string;
   /**
@@ -25,15 +25,11 @@ export interface Bindings {
   LOGIN_LIMITER?: RateLimit;
   EVENTS_LIMITER?: RateLimit;
   /**
-   * Emails transaccionales vía la Lambda de AWS (apps/mailer), ver `lib/mailer.ts`.
-   * Son secrets (`wrangler secret put`); `MAIL_LAMBDA_SECRET` es el mismo
-   * valor que `SIGNING_SECRET` en la Lambda. Sin ellos (dev local) no se envía nada.
+   * Emails transaccionales (opcional), ver `lib/mailer.ts`. Son secrets
+   * (`wrangler secret put`). Sin ellos el mailer es no-op (no se envía nada).
    */
   MAIL_LAMBDA_URL?: string;
   MAIL_LAMBDA_SECRET?: string;
-  /** Secret separado del `JWT_SECRET` de staff (P2.2) — ver `lib/jwt.ts`. */
-  CUSTOMER_JWT_SECRET: string;
-  CUSTOMER_AUTH_LIMITER?: RateLimit;
 }
 
 /** Datos del usuario autenticado, adjuntados al contexto por el middleware de auth */
@@ -43,15 +39,8 @@ export interface AuthUser {
   role: Role;
 }
 
-/** Datos del cliente autenticado (namespace separado de `AuthUser`, sin `role`). */
-export interface AuthCustomer {
-  id: number;
-  email: string;
-}
-
 export interface Variables {
   user: AuthUser;
-  customer: AuthCustomer;
 }
 
 export type AppEnv = { Bindings: Bindings; Variables: Variables };

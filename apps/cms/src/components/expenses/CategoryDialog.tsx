@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type { ExpenseCategoryNode } from '@sabor/shared';
+import type { ExpenseCategoryNode } from '@fa/shared';
 import { useFieldErrors } from '../../hooks/useFieldErrors';
 import { useMutation } from '../../hooks/useMutation';
 import { createExpenseCategory, updateExpenseCategory } from '../../lib/expensesApi';

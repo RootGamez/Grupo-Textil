@@ -1,5 +1,5 @@
 import { CornerDownRight, Pencil, Plus, Power, Trash2 } from 'lucide-react';
-import type { ExpenseCategoryNode } from '@sabor/shared';
+import type { ExpenseCategoryNode } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import { Badge } from '../ui/badge';
 

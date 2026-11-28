@@ -10,7 +10,7 @@ import {
   cartLineIdentity,
   type CreateSaleInput,
   type SaleItemFlavors,
-} from '@sabor/shared';
+} from '@fa/shared';
 
 export const MAX_LINE_QUANTITY = 99;
 export const MAX_CART_LINES = ORDER_ITEMS_MAX;

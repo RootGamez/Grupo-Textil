@@ -12,7 +12,7 @@ describe('areaForPath', () => {
     assert.equal(areaForPath(NAV_AREAS, '/tienda/menu'), 'carta');
     assert.equal(areaForPath(NAV_AREAS, '/ajustes/usuarios'), 'carta');
     assert.equal(areaForPath(NAV_AREAS, '/tienda/pedidos'), 'web');
-    assert.equal(areaForPath(NAV_AREAS, '/tienda/sorteo'), 'web');
+    assert.equal(areaForPath(NAV_AREAS, '/tienda/whatsapp'), 'web');
   });
 
   it('resuelve subrutas dinámicas al área del padre', () => {
@@ -20,7 +20,7 @@ describe('areaForPath', () => {
   });
 
   it('prefiere la coincidencia más específica', () => {
-    assert.equal(areaForPath(NAV_AREAS, '/gastos/importar'), 'pos');
+    assert.equal(areaForPath(NAV_AREAS, '/gastos/categorias'), 'pos');
   });
 
   it('devuelve null para la raíz, el perfil y rutas desconocidas', () => {

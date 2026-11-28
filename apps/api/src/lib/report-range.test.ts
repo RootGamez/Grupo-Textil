@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localRangeDays } from '@sabor/shared';
+import { localRangeDays } from '@fa/shared';
 import { bucketStart, enumerateBuckets, previousRange, utcWindow } from './report-range';
 
 describe('report-range', () => {

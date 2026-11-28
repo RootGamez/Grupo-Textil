@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { MenuItemWithPrices, ResolvedPrice, Size } from '@sabor/shared';
+import type { MenuItemWithPrices, ResolvedPrice, Size } from '@fa/shared';
 import { addLine, lineKey, toSaleItems, type CartLine } from './posCart';
 import { buildCatalog, displayPrice, priceLookup, type PosMenuSection } from './posCatalog';
 

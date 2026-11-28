@@ -1,5 +1,5 @@
 import { forwardRef, type ReactNode } from 'react';
-import { BRAND, formatPEN } from '@sabor/shared';
+import { BRAND, formatPEN } from '@fa/shared';
 import { originLabel, type ReceiptData, type ReceiptLine, type ReceiptOrigin } from '../../lib/receiptData';
 import { cn } from '../../lib/utils';
 import { BrandLogo } from '../closures/BrandLogo';

@@ -1,7 +1,7 @@
 import { useConfirm } from '../components/ui/ConfirmDialog';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Pencil, Plus, Trash2, X } from 'lucide-react';
-import type { CreateCategoryInput, Size } from '@sabor/shared';
+import type { CreateCategoryInput, Size } from '@fa/shared';
 import type { CategoryWithPrices } from '../lib/adminTypes';
 import { useCategories, useSizes } from '../hooks/useCmsData';
 import { useMutation } from '../hooks/useMutation';

@@ -1,10 +1,10 @@
 /**
- * Formas de respuesta propias del CMS que no viven en @sabor/shared porque
+ * Formas de respuesta propias del CMS que no viven en @fa/shared porque
  * son shapes ad-hoc de ciertos endpoints (categorías con sus precios por
  * tamaño ya resueltos, ítems con portada resuelta). Ver apps/api/src/routes
  * para el shape exacto de cada respuesta.
  */
-import type { Category, CategoryPrice, MenuItem, MenuItemMedia, ResolvedPrice } from '@sabor/shared';
+import type { Category, CategoryPrice, MenuItem, MenuItemMedia, ResolvedPrice } from '@fa/shared';
 
 export interface CategoryWithPrices extends Category {
   prices: CategoryPrice[];

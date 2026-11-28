@@ -1,4 +1,4 @@
-import { formatPEN, ticketDetailLines, type SaleItem, type SaleItemFlavors } from '@sabor/shared';
+import { formatPEN, ticketDetailLines, type SaleItem, type SaleItemFlavors } from '@fa/shared';
 import { cn } from '../../lib/utils';
 
 interface LineDetailsProps {

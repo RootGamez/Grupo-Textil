@@ -6,13 +6,13 @@ import {
   type BackofficeSource,
   type CashSessionDetail,
   type CashSessionTotals,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { describeDifference } from './cashCount';
 import { averageTicketCents, formatLimaLongDate, formatShiftRange, limaDay } from './closureFormat';
 
 /**
  * Lo que necesita la tarjeta/resumen de un cierre. Sale del snapshot congelado;
- * las sesiones importadas (Aronium/HomeBank) pueden no tener conteo de efectivo.
+ * las sesiones importadas pueden no tener conteo de efectivo.
  * `reconciled: false` = caja cerrada sin cuadrar (D15): sin esperado, contado ni diferencia.
  */
 export interface ClosureData extends CashSessionTotals {

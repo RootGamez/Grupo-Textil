@@ -1,5 +1,5 @@
 /** Fechas y cifras del cierre de caja, siempre en hora de Lima (D2), sin importar la zona del navegador. */
-import { localDate, type CashSessionSummary } from '@sabor/shared';
+import { localDate, type CashSessionSummary } from '@fa/shared';
 
 const LIMA_TZ = 'America/Lima';
 

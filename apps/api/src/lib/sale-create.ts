@@ -35,12 +35,11 @@ function errorText(err: unknown): string {
   return `${err.message} ${cause}`;
 }
 
-/** Columnas opcionales de `sale_items` (sabores en JSON + nota) para el INSERT de una línea. */
+/** Columnas opcionales de `sale_items` (nota) para el INSERT de una línea. */
 export function lineExtras(line: SaleLine): { columns: string; placeholders: string; values: Array<string | null> } {
-  const flavors = line.flavors ? JSON.stringify(line.flavors) : null;
   const note = line.note ?? null;
-  if (flavors === null && note === null) return { columns: '', placeholders: '', values: [] };
-  return { columns: ', flavors_json, note', placeholders: ', ?, ?', values: [flavors, note] };
+  if (note === null) return { columns: '', placeholders: '', values: [] };
+  return { columns: ', note', placeholders: ', ?', values: [note] };
 }
 
 function buildStatements(db: D1Database, sale: NewSale): D1PreparedStatement[] {

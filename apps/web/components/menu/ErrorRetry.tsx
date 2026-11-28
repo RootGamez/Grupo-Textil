@@ -1,6 +1,6 @@
 "use client";
 
-import type { Lang } from "@sabor/shared";
+import type { Lang } from "@fa/shared";
 import { CATALOG_UI } from "@/lib/catalogUi";
 
 interface ErrorRetryProps {

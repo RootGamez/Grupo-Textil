@@ -10,7 +10,7 @@ import {
   passwordError,
   type ChangePasswordResponse,
   type User,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { useMutation } from '../hooks/useMutation';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 import { useSessionStore } from '../store/sessionStore';

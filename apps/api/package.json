@@ -1,23 +1,21 @@
 {
-  "name": "@sabor/api",
+  "name": "@fa/api",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "build": "tsc --noEmit",
-    "deploy": "wrangler d1 migrations apply sabor-llanero --env production --remote && wrangler deploy --env production",
+    "deploy": "wrangler d1 migrations apply fa-textil --env production --remote && wrangler deploy --env production",
     "typecheck": "tsc --noEmit",
-    "db:migrations:apply:local": "wrangler d1 migrations apply sabor-llanero --local",
-    "db:migrations:apply:prod": "wrangler d1 migrations apply sabor-llanero --env production --remote",
-    "db:seed:local": "wrangler d1 execute sabor-llanero --local --file=./seed.sql",
+    "db:migrations:apply:local": "wrangler d1 migrations apply fa-textil --local",
+    "db:migrations:apply:prod": "wrangler d1 migrations apply fa-textil --env production --remote",
+    "db:seed:local": "wrangler d1 execute fa-textil --local --file=./seed.sql",
     "create-owner": "tsx scripts/create-owner.ts",
-    "test": "vitest run",
-    "import-aronium": "tsx scripts/aronium/cli.ts",
-    "test:aronium": "vitest run --config scripts/aronium/vitest.config.ts"
+    "test": "vitest run"
   },
   "dependencies": {
-    "@sabor/shared": "workspace:*",
+    "@fa/shared": "workspace:*",
     "hono": "^4.6.13",
     "zod": "^4.4.3"
   },

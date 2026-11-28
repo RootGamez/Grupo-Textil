@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ClipboardCopy, Download, Loader2, Share2 } from 'lucide-react';
-import { BRAND } from '@sabor/shared';
+import { BRAND } from '@fa/shared';
 import type { ClosureImage } from '../../hooks/useClosureImage';
 import { canShareFile, copyText, downloadBlob, shareFile, toPngFile } from '../../lib/closureShare';
 import { toastError, toastSuccess } from '../../store/toastStore';

@@ -1,5 +1,5 @@
 import { forwardRef, useLayoutEffect, useRef, useState } from 'react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import type { ClosureData } from '../../lib/closureData';
 import { CARD_HEIGHT, CARD_WIDTH } from '../../lib/closureShare';
 import { ClosureCard } from './ClosureCard';

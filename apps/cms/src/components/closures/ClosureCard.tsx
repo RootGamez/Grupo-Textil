@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import { averageTicketCents, formatLimaLongDate, formatShiftRange } from '../../lib/closureFormat';
 import type { ClosureData } from '../../lib/closureData';
 import { CARD_HEIGHT, CARD_WIDTH } from '../../lib/closureShare';
@@ -51,7 +51,7 @@ export const ClosureCard = forwardRef<HTMLDivElement, ClosureCardProps>(function
         <PaymentBars data={data} compact={compact} />
         <TopProductsList data={data} compact={compact} />
         <CashBlock data={data} />
-        <p className="text-center text-[24px] font-semibold leading-none text-text-muted">Sabor Llanero · Pizzería artesanal en Pisco</p>
+        <p className="text-center text-[24px] font-semibold leading-none text-text-muted">F&A Grupo Textil · Pisco, Ica</p>
       </div>
     </div>
   );

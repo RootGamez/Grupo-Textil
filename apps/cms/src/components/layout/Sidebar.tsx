@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut, MoveLeft } from 'lucide-react';
-import { BRAND } from '@sabor/shared';
+import { BRAND } from '@fa/shared';
 import { useSessionStore } from '../../store/sessionStore';
 import { cn } from '../../lib/utils';
 import {

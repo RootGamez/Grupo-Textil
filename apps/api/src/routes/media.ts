@@ -6,7 +6,7 @@ import {
   MEDIA_MAX_UPLOAD_MB,
   PUBLIC_MEDIA_PREFIXES,
   mediaOrderSchema,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import type { MediaRow } from '../db/rows';
 import { mapMedia } from '../db/rows';

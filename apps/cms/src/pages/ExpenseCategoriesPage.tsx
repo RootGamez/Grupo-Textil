@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
-import type { ExpenseCategoryNode } from '@sabor/shared';
+import type { ExpenseCategoryNode } from '@fa/shared';
 import { CategoryDialog, type CategoryDialogTarget } from '../components/expenses/CategoryDialog';
 import { CategoryRow } from '../components/expenses/CategoryRow';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';

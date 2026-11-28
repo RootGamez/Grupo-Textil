@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
-import type { ReportRange } from '@sabor/shared';
+import type { ReportRange } from '@fa/shared';
 import { useReportSummary } from '../hooks/useReports';
 import { periodFromParams, periodToParams, type PeriodKey } from '../lib/dashboardFormat';
 import { ErrorState } from '../components/ui/ErrorState';

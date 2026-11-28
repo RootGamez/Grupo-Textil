@@ -1,7 +1,7 @@
 /**
  * Envío de emails transaccionales. El Worker no habla SMTP: le pide el envío a
  * una Lambda de AWS (apps/mailer) con un POST firmado con HMAC. El contrato
- * (plantillas y datos permitidos) vive en `@sabor/shared` y es el mismo que
+ * (plantillas y datos permitidos) vive en `@fa/shared` y es el mismo que
  * valida la Lambda. Para un email nuevo solo se llama `sendEmail` con otra
  * plantilla — no hay que tocar este archivo.
  */
@@ -12,7 +12,7 @@ import {
   signEmailBody,
   type EmailData,
   type EmailTemplate,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { Bindings } from '../env';
 
 /** Tope de espera a la Lambda; el envío corre en `waitUntil`, no bloquea la respuesta. */

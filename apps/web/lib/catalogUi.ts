@@ -1,10 +1,10 @@
 /**
  * Diccionario de UI del catálogo COMPLEMENTARIO al `CATALOG_COPY` de
- * @sabor/shared (que ya cubre orderOnWhatsapp/from/noItems/etc.). Vive acá
+ * @fa/shared (que ya cubre orderOnWhatsapp/from/noItems/etc.). Vive acá
  * y no en shared porque el contrato del paquete compartido está cerrado
  * (fase 2); estas strings son detalles de presentación de la landing.
  */
-import type { Lang } from "@sabor/shared";
+import type { Lang } from "@fa/shared";
 import type { OptionKind } from "@/lib/priceOptions";
 
 interface CatalogUiCopy {

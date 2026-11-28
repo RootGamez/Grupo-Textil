@@ -1,4 +1,4 @@
-import type { OrderDto, OrderStatus, Size } from '@sabor/shared';
+import type { OrderDto, OrderStatus, Size } from '@fa/shared';
 import type { CategoryWithPrices } from '../../lib/adminTypes';
 import { formatDateTime, formatPrice } from '../../lib/format';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
@@ -33,7 +33,6 @@ export function OrderCard({ order, categories, sizes, onUpdated }: OrderCardProp
       <CardHeader className="flex-row items-center justify-between gap-2">
         <CardTitle className="font-mono text-base tracking-wide">#{order.code}</CardTitle>
         <div className="flex items-center gap-2">
-          {order.source === 'reward_redemption' && <Badge variant="sky">Premio</Badge>}
           <Badge variant={STATUS_VARIANT[order.status]}>{STATUS_LABEL[order.status]}</Badge>
         </div>
       </CardHeader>

@@ -1,4 +1,4 @@
-import type { Size, SizePriceInput } from '@sabor/shared';
+import type { Size, SizePriceInput } from '@fa/shared';
 import { NumberField } from '../ui/NumberField';
 
 interface SizePricesEditorProps {

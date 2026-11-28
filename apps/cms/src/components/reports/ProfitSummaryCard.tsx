@@ -1,4 +1,4 @@
-import { formatPEN, marginPct, type ReportSummary } from '@sabor/shared';
+import { formatPEN, marginPct, type ReportSummary } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import { formatMargin } from '../../lib/dashboardFormat';
 import { ChartCard, toCardStatus } from '../dashboard/ChartCard';

@@ -17,7 +17,7 @@ import {
   type PaginatedResult,
   type ResolvedPrice,
   type Size,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { slugify } from '../lib/slug';
 import type { AppEnv } from '../env';
 import type {
@@ -34,7 +34,6 @@ import { authenticate, requireAuth, requireRole } from '../middleware/auth';
 import { badRequest, conflict, notFound } from '../lib/http-error';
 import { parseBody } from '../lib/validate';
 import { parsePositiveInt, requireIdParam } from '../lib/params';
-import { WEB_CHANNELS, channelCondition, requestedChannels } from '../lib/menu-channel';
 import { allSizes } from './categories';
 
 export const menuItemRoutes = new Hono<AppEnv>();
@@ -49,9 +48,8 @@ menuItemRoutes.get('/', async (c) => {
   const page = Math.max(1, parsePositiveInt(c.req.query('page'), 1));
   const pageSize = Math.min(100, Math.max(1, parsePositiveInt(c.req.query('pageSize'), PAGE_SIZE_DEFAULT)));
 
-  const channel = channelCondition(await requestedChannels(c));
-  const conditions = ['is_active = 1', channel.sql];
-  const params: unknown[] = [...channel.params];
+  const conditions = ['is_active = 1'];
+  const params: unknown[] = [];
   if (categoryId !== undefined) {
     const parsedCategoryId = Number(categoryId);
     if (!Number.isInteger(parsedCategoryId) || parsedCategoryId <= 0) {
@@ -106,10 +104,11 @@ interface MenuSectionResponse {
  * YA resueltos (BLUEPRINT §4.2) — el público nunca calcula precios.
  */
 menuItemRoutes.get('/sections', async (c) => {
-  const channels = await requestedChannels(c);
-  const maxItems = channels.includes('pos') ? SECTION_ITEMS_MAX_STAFF : SECTION_ITEMS_MAX;
+  // Staff (`?channel=pos|all`) exige sesión y no tiene el tope público.
+  const isStaffView = c.req.query('channel') !== undefined && c.req.query('channel') !== 'web';
+  if (isStaffView) await authenticate(c);
+  const maxItems = isStaffView ? SECTION_ITEMS_MAX_STAFF : SECTION_ITEMS_MAX;
   const limit = Math.min(maxItems, Math.max(1, parsePositiveInt(c.req.query('limit'), SECTION_ITEMS_DEFAULT)));
-  const channel = channelCondition(channels, 'mi.channel');
 
   const [{ results: categories }, { results: items }, sizeRows] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name_es ASC').all<CategoryRow>(),
@@ -119,10 +118,10 @@ menuItemRoutes.get('/sections', async (c) => {
            PARTITION BY mi.category_id ORDER BY mi.display_order ASC, mi.id ASC
          ) AS rn
          FROM menu_items mi
-         WHERE mi.is_active = 1 AND ${channel.sql}
+         WHERE mi.is_active = 1
        ) WHERE rn <= ?`,
     )
-      .bind(...channel.params, limit)
+      .bind(limit)
       .all<MenuItemRow & { rn: number }>(),
     c.env.DB.prepare('SELECT * FROM sizes ORDER BY display_order ASC').all<SizeRow>(),
   ]);
@@ -196,11 +195,8 @@ menuItemRoutes.get('/:slug', async (c) => {
       .first<MenuItemRow>();
   } else {
     // Acceso público por slug: solo ítems activos, para no filtrar borradores.
-    const channel = channelCondition(WEB_CHANNELS);
-    item = await c.env.DB.prepare(
-      `SELECT * FROM menu_items WHERE slug = ? AND is_active = 1 AND ${channel.sql}`,
-    )
-      .bind(slug, ...channel.params)
+    item = await c.env.DB.prepare('SELECT * FROM menu_items WHERE slug = ? AND is_active = 1')
+      .bind(slug)
       .first<MenuItemRow>();
   }
   if (!item) throw notFound('Ítem no encontrado');

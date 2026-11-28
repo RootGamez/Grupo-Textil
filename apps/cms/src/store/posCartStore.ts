@@ -16,7 +16,7 @@ import {
   type NewCartLine,
   type PriceSource,
 } from '../lib/posCart';
-import { normalizeLineNote, parseSaleItemFlavors } from '@sabor/shared';
+import { normalizeLineNote, parseSaleItemFlavors } from '@fa/shared';
 
 export interface PosCartState {
   lines: CartLine[];
@@ -158,7 +158,7 @@ export const usePosCartStore = create<PosCartState>()(
   persist(
     (set, get) => cartState(set, get),
     {
-      name: 'sabor-pos-cart',
+      name: 'fa-pos-cart',
       version: 1,
       storage: createJSONStorage(() => safeSessionStorage),
       partialize: (s) => ({ lines: s.lines, discountCents: s.discountCents, clientUuid: s.clientUuid }),

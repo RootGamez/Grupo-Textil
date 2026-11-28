@@ -1,6 +1,6 @@
 import { useConfirm } from '../ui/ConfirmDialog';
 import { useState } from 'react';
-import type { OrderDto, OrderStatusUpdateInput } from '@sabor/shared';
+import type { OrderDto, OrderStatusUpdateInput } from '@fa/shared';
 import { useMutation } from '../../hooks/useMutation';
 import { api } from '../../lib/api';
 import { toastSuccess } from '../../store/toastStore';
@@ -32,17 +32,10 @@ export function OrderStatusActions({ order, onUpdated }: OrderStatusActionsProps
   const confirm = useConfirm();
 
   async function handleUpdate(next: ConfirmableStatus) {
-    const isRewardRedemption = order.source === 'reward_redemption';
-    let question: string;
-    if (next === 'confirmed') {
-      question = isRewardRedemption
-        ? `¿Confirmar la entrega del premio del pedido #${order.code}?`
-        : `¿Confirmar el pedido #${order.code}? Se acreditan los puntos y la entrada al sorteo.`;
-    } else {
-      question = isRewardRedemption
-        ? `¿Cancelar el pedido #${order.code}? Se le devuelven los puntos canjeados al cliente.`
+    const question =
+      next === 'confirmed'
+        ? `¿Confirmar el pedido #${order.code}?`
         : `¿Cancelar el pedido #${order.code}? Esta acción no se puede deshacer.`;
-    }
     const accepted = await confirm({
       title: question,
       confirmLabel: next === 'confirmed' ? 'Confirmar' : 'Cancelar pedido',

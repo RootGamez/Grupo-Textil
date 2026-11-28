@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import { isValidLocalDate } from '@sabor/shared';
+import { isValidLocalDate } from '@fa/shared';
 import type { AppEnv } from '../env';
 import { badRequest } from './http-error';
 

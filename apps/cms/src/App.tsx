@@ -1,17 +1,13 @@
 import { Routes, Route } from 'react-router-dom';
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 import { LoginPage } from './pages/LoginPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { MenuItemsPage } from './pages/MenuItemsPage';
 import { PedidosPage } from './pages/PedidosPage';
-import { PremiosPage } from './pages/PremiosPage';
-import { SorteoPage } from './pages/SorteoPage';
-import { LoyaltyConfigPage } from './pages/LoyaltyConfigPage';
 import { MenuItemFormPage } from './pages/MenuItemFormPage';
 import { CategoriesPage } from './pages/CategoriesPage';
-import { MerchandisingPage } from './pages/MerchandisingPage';
 import { WhatsappConfigPage } from './pages/WhatsappConfigPage';
 import { UsersPage } from './pages/UsersPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -19,9 +15,7 @@ import { ReportsPage } from './pages/ReportsPage';
 import { PosPage } from './pages/PosPage';
 import { CashClosuresPage } from './pages/CashClosuresPage';
 import { SalesHistoryPage } from './pages/SalesHistoryPage';
-import { TablePlanPage } from './pages/TablePlanPage';
 import { ExpensesPage } from './pages/ExpensesPage';
-import { ExpenseImportPage } from './pages/ExpenseImportPage';
 import { ExpenseCategoriesPage } from './pages/ExpenseCategoriesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PosLayout, RoleLayout, ShellLayout } from './components/layout/RouteLayouts';
@@ -66,19 +60,13 @@ export default function App() {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/reportes" element={<ReportsPage />} />
             <Route path="/ventas/historial" element={<SalesHistoryPage />} />
-            <Route path="/ventas/mesas" element={<TablePlanPage />} />
             <Route path="/gastos" element={<ExpensesPage />} />
-            <Route path="/gastos/importar" element={<ExpenseImportPage />} />
             <Route path="/gastos/categorias" element={<ExpenseCategoriesPage />} />
 
             <Route path="/tienda/pedidos" element={<PedidosPage />} />
             <Route path="/tienda/menu" element={<MenuItemsPage />} />
             <Route path="/tienda/menu/:id" element={<MenuItemFormPage />} />
             <Route path="/tienda/categorias" element={<CategoriesPage />} />
-            <Route path="/tienda/destacados" element={<MerchandisingPage />} />
-            <Route path="/tienda/premios" element={<PremiosPage />} />
-            <Route path="/tienda/sorteo" element={<SorteoPage />} />
-            <Route path="/tienda/puntos" element={<LoyaltyConfigPage />} />
             <Route path="/tienda/whatsapp" element={<WhatsappConfigPage />} />
           </Route>
         </Route>

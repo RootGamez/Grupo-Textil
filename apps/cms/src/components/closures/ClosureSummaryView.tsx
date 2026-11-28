@@ -1,7 +1,7 @@
 import { Collapsible, CollapsibleContent, CollapsibleSummary } from '../ui/Collapsible';
 import { useMemo, useRef } from 'react';
 import { ArrowLeft, CircleCheck } from 'lucide-react';
-import type { CashSessionDetail } from '@sabor/shared';
+import type { CashSessionDetail } from '@fa/shared';
 import { useClosureImage } from '../../hooks/useClosureImage';
 import { buildClosureText, closureFileName, toClosureData } from '../../lib/closureData';
 import { formatLimaLongDate } from '../../lib/closureFormat';

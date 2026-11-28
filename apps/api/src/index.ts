@@ -5,16 +5,10 @@ import type { AppEnv, Bindings } from './env';
 import { HttpError } from './lib/http-error';
 
 import { authRoutes } from './routes/auth';
-import { customerAuthRoutes } from './routes/customer-auth';
-import { loyaltyConfigRoutes } from './routes/loyalty-config';
 import { ordersRoutes } from './routes/orders';
-import { raffleRoutes } from './routes/raffle';
-import { rewardsRoutes } from './routes/rewards';
 import { userRoutes } from './routes/users';
-import { sizeRoutes } from './routes/sizes';
 import { categoryRoutes } from './routes/categories';
 import { menuItemRoutes } from './routes/menu-items';
-import { collectionRoutes } from './routes/collections';
 import { itemMediaRoutes, mediaRoutes } from './routes/media';
 import { whatsappRoutes } from './routes/whatsapp';
 import { eventRoutes } from './routes/events';
@@ -24,8 +18,6 @@ import { saleRoutes } from './routes/sales';
 import { paymentMethodRoutes } from './routes/payment-methods';
 import { expenseRoutes } from './routes/expenses';
 import { expenseCategoryRoutes } from './routes/expense-categories';
-import { importRoutes } from './routes/imports';
-import { tableRoutes } from './routes/tables';
 
 const app = new Hono<AppEnv>().basePath('/api');
 
@@ -75,20 +67,6 @@ app.use('*', async (c, next) => {
     if (!c.env.LOGIN_LIMITER || !c.env.EVENTS_LIMITER) {
       return c.json({ error: 'Configuración inválida: faltan LOGIN_LIMITER/EVENTS_LIMITER' }, 500);
     }
-    // Los links de recuperación se arman con el primer origen de cada una: si faltan,
-    // caerían a localhost y la Lambda los rechazaría en silencio.
-    if (!c.env.WEB_ORIGIN || !c.env.CMS_ORIGIN) {
-      return c.json({ error: 'Configuración inválida: faltan WEB_ORIGIN y CMS_ORIGIN' }, 500);
-    }
-    if (!c.env.MAIL_LAMBDA_URL || !c.env.MAIL_LAMBDA_SECRET) {
-      return c.json({ error: 'Configuración inválida: faltan MAIL_LAMBDA_URL/MAIL_LAMBDA_SECRET' }, 500);
-    }
-    if (!c.env.CUSTOMER_JWT_SECRET) {
-      return c.json({ error: 'Configuración inválida: falta CUSTOMER_JWT_SECRET' }, 500);
-    }
-    if (!c.env.CUSTOMER_AUTH_LIMITER) {
-      return c.json({ error: 'Configuración inválida: falta CUSTOMER_AUTH_LIMITER' }, 500);
-    }
   }
   await next();
 });
@@ -105,17 +83,11 @@ app.use('*', (c, next) =>
 );
 
 app.route('/auth', authRoutes);
-app.route('/customers', customerAuthRoutes);
 app.route('/orders', ordersRoutes);
-app.route('/rewards', rewardsRoutes);
-app.route('/raffle', raffleRoutes);
-app.route('/loyalty-config', loyaltyConfigRoutes);
 app.route('/users', userRoutes);
-app.route('/sizes', sizeRoutes);
 app.route('/categories', categoryRoutes);
 app.route('/menu-items', menuItemRoutes);
 app.route('/menu-items', itemMediaRoutes); // /menu-items/:id/media
-app.route('/collections', collectionRoutes);
 app.route('/media', mediaRoutes);
 app.route('/whatsapp', whatsappRoutes);
 app.route('/events', eventRoutes);
@@ -125,8 +97,6 @@ app.route('/sales', saleRoutes);
 app.route('/payment-methods', paymentMethodRoutes);
 app.route('/expenses', expenseRoutes);
 app.route('/expense-categories', expenseCategoryRoutes);
-app.route('/imports', importRoutes);
-app.route('/tables', tableRoutes);
 
 app.notFound((c) => c.json({ error: 'Ruta no encontrada' }, 404));
 

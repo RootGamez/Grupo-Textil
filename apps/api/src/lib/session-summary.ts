@@ -1,4 +1,4 @@
-import type { CashCloseMethodTotal, CashCloseTopProduct, CashSessionSummary } from '@sabor/shared';
+import type { CashCloseMethodTotal, CashCloseTopProduct, CashSessionSummary } from '@fa/shared';
 import type { CashSessionRow } from '../db/rows';
 
 /** Clave estable del método que mueve el efectivo físico de la caja (seed de `payment_methods`). */

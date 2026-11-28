@@ -1,4 +1,4 @@
-import { findCategoryByName } from '@sabor/shared';
+import { findCategoryByName } from '@fa/shared';
 import { ApiError } from '../../lib/api';
 import { createExpenseCategory, fetchExpenseCategories, updateExpenseCategory } from '../../lib/expensesApi';
 import { flattenCategories, type CategoryOption } from './expenseUtils';

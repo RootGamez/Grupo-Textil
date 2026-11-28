@@ -1,5 +1,5 @@
 import type { Context, MiddlewareHandler } from 'hono';
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 import type { AppEnv, AuthUser } from '../env';
 import type { UserRow } from '../db/rows';
 import { verifyToken, type JwtPayload } from '../lib/jwt';

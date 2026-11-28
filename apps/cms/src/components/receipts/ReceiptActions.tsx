@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Download, Loader2, Printer, Share2 } from 'lucide-react';
-import { BRAND } from '@sabor/shared';
+import { BRAND } from '@fa/shared';
 import type { ClosureImage } from '../../hooks/useClosureImage';
 import { canShareFile, downloadBlob, shareFile, toPngFile } from '../../lib/closureShare';
 import type { ReceiptData } from '../../lib/receiptData';

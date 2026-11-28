@@ -12,7 +12,7 @@ import {
   type PhotoEnv,
 } from './posPhotos';
 
-const PROD: PhotoEnv = { apiBaseUrl: 'https://api.saborllanero.online', pageHostname: 'cms.saborllanero.online' };
+const PROD: PhotoEnv = { apiBaseUrl: 'https://api.fatextil.example', pageHostname: 'cms.fatextil.example' };
 const LOCAL: PhotoEnv = { apiBaseUrl: 'http://localhost:8787', pageHostname: 'localhost' };
 const KEY = 'items/1/foto.jpg';
 
@@ -20,9 +20,9 @@ describe('fotos del POS: URLs', () => {
   it('redimensiona solo cuando CMS y API comparten zona https', () => {
     assert.equal(canResizePhotos(PROD), true);
     assert.equal(canResizePhotos(LOCAL), false);
-    assert.equal(canResizePhotos({ ...PROD, pageHostname: 'sabor-llanero-cms.workers.dev' }), false);
+    assert.equal(canResizePhotos({ ...PROD, pageHostname: 'fa-textil-cms.workers.dev' }), false);
     assert.equal(
-      canResizePhotos({ apiBaseUrl: 'http://api.saborllanero.online', pageHostname: 'cms.saborllanero.online' }),
+      canResizePhotos({ apiBaseUrl: 'http://api.fatextil.example', pageHostname: 'cms.fatextil.example' }),
       false,
     );
   });
@@ -31,7 +31,7 @@ describe('fotos del POS: URLs', () => {
     const src = photoSrc(KEY, 160, PROD);
     assert.ok(src.startsWith('/cdn-cgi/image/width=160,height=160,fit=cover,'));
     assert.ok(src.includes('onerror=redirect'));
-    assert.ok(src.endsWith('/https://api.saborllanero.online/api/media/items/1/foto.jpg'));
+    assert.ok(src.endsWith('/https://api.fatextil.example/api/media/items/1/foto.jpg'));
   });
 
   it('devuelve la URL original (y sin srcset) fuera de la zona', () => {

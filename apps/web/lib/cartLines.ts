@@ -8,7 +8,7 @@ export interface CartLine {
   /** Identifica la línea: mismo ítem+tamaño/presentación acumula cantidad, no duplica fila. */
   key: string;
   itemId: number;
-  /** Slug del ítem, para armar el anchor de vuelta a /menu (mismo criterio que itemUrl de whatsapp.ts). */
+  /** Slug del ítem, para armar el anchor de vuelta a /catalogo (mismo criterio que itemUrl de whatsapp.ts). */
   itemSlug: string;
   /** Nombre ya resuelto en el idioma activo al momento de agregar (snapshot, igual que order_items). */
   name: string;

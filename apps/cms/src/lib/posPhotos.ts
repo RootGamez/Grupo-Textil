@@ -14,13 +14,13 @@ export const PHOTO_WIDTHS = [160, 240] as const;
 const PHOTO_QUALITY = 75;
 
 export interface PhotoEnv {
-  /** Base de la API (`https://api.saborllanero.online`): de ahí salen las fotos. */
+  /** Base de la API (`https://api.fatextil.example`): de ahí salen las fotos. */
   apiBaseUrl: string;
   /** `window.location.hostname` del CMS. */
   pageHostname: string;
 }
 
-/** Zona (últimos dos rótulos) de un host: `cms.saborllanero.online` -> `saborllanero.online`. */
+/** Zona (últimos dos rótulos) de un host: `cms.fatextil.example` -> `fatextil.example`. */
 function zoneOf(hostname: string): string {
   return hostname.split('.').slice(-2).join('.');
 }
@@ -51,7 +51,7 @@ export function photoSrcSet(key: string, env: PhotoEnv): string | undefined {
   return PHOTO_WIDTHS.map((width) => `${photoSrc(key, width, env)} ${width}w`).join(', ');
 }
 
-export const SHOW_PHOTOS_STORAGE_KEY = 'sabor-pos-show-photos';
+export const SHOW_PHOTOS_STORAGE_KEY = 'fa-pos-show-photos';
 
 /** Pistas de la conexión (`navigator.connection`): ahorro de datos o 2G. */
 export interface ConnectionHint {

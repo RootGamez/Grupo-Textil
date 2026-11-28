@@ -1,4 +1,4 @@
-import { type ExpenseSummary, type ExpenseSummaryCategory, type PaymentMethod } from '@sabor/shared';
+import { type ExpenseSummary, type ExpenseSummaryCategory, type PaymentMethod } from '@fa/shared';
 import type { ExpenseFilterValues } from '../../lib/expensesApi';
 import { formatDayHeading, type CategoryOption } from './expenseUtils';
 

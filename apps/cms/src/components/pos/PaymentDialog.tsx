@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { DEFAULT_PAYMENT_METHOD, formatPEN, type CreateSaleInput, type PaymentMethod, type Sale } from '@sabor/shared';
+import { DEFAULT_PAYMENT_METHOD, formatPEN, type CreateSaleInput, type PaymentMethod, type Sale } from '@fa/shared';
 import type { AsyncState } from '../../hooks/useAsync';
 import { useMutation } from '../../hooks/useMutation';
 import { createSale } from '../../lib/posApi';

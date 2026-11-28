@@ -6,7 +6,7 @@ import {
   type ExpenseDayTotal,
   type ExpenseListResult,
   type ExpenseUpdateInput,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import { mapExpense, type ExpenseRow } from '../db/rows';
 import { buildExpenseFilters } from '../lib/expense-filters';

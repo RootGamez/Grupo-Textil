@@ -1,4 +1,4 @@
-import type { ExpenseInput } from '@sabor/shared';
+import type { ExpenseInput } from '@fa/shared';
 import type { ExpenseCategoryRow } from '../db/rows';
 import { badRequest } from './http-error';
 import { CASH_METHOD_KEY } from './session-summary';

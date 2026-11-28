@@ -13,30 +13,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${siteConfig.url}/menu/`,
+      url: `${siteConfig.url}/catalogo/`,
       lastModified: new Date(),
-      // La carta cambia seguido (promos del día, destacados)
+      // El catálogo cambia seguido
       changeFrequency: "weekly",
       priority: 0.9,
-    },
-    {
-      url: `${siteConfig.url}/premios/`,
-      lastModified: new Date(),
-      // Catálogo público (P2.9): vitrina de premios también para invitados
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteConfig.url}/terminos/`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${siteConfig.url}/privacidad/`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
     },
   ];
 }

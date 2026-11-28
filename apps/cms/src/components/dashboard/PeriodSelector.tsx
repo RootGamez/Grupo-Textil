@@ -1,4 +1,4 @@
-import { isValidLocalDate, type ReportRange } from '@sabor/shared';
+import { isValidLocalDate, type ReportRange } from '@fa/shared';
 import { DateRangePicker } from '../ui/DateRangePicker';
 import { cn } from '../../lib/utils';
 import { PERIOD_OPTIONS, formatRangeLabel, type PeriodKey } from '../../lib/dashboardFormat';

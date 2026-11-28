@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatPEN, type CashSessionDetail, type PendingWebOrder, type Sale } from '@sabor/shared';
+import { formatPEN, type CashSessionDetail, type PendingWebOrder, type Sale } from '@fa/shared';
 import { usePaymentMethods, usePendingWebOrders, usePosCatalog } from '../../hooks/usePos';
 import { usePosShortcuts } from '../../hooks/usePosShortcuts';
 import { cartTotal, newClientUuid, toSaleItems } from '../../lib/posCart';

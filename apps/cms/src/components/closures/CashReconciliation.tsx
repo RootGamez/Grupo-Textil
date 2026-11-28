@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check } from 'lucide-react';
-import { formatPEN, type CashSessionSummary } from '@sabor/shared';
+import { formatPEN, type CashSessionSummary } from '@fa/shared';
 import { describeDifference, type DifferenceKind } from '../../lib/cashCount';
 import { cn } from '../../lib/utils';
 

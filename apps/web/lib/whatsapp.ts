@@ -1,17 +1,17 @@
 /**
  * Deep link de WhatsApp por ítem del catálogo (BLUEPRINT §2.6/§4.3): arma el
- * mensaje con `buildWhatsappLink` de @sabor/shared usando la plantilla del
+ * mensaje con `buildWhatsappLink` de @fa/shared usando la plantilla del
  * idioma activo.
  *
  * Fuente de la config de WhatsApp: GET /api/whatsapp es público (sin guard de
  * auth en apps/api/src/routes/whatsapp.ts — solo el PATCH exige rol), así que
  * se usa como fuente primaria porque trae la plantilla real configurada por
  * el dueño (con el placeholder [tamaño]). Si la API no responde, se cae a un
- * fallback estático con el número de BRAND (@sabor/shared) y una plantilla
+ * fallback estático con el número de BRAND (@fa/shared) y una plantilla
  * por defecto equivalente a la semilla del backend (BLUEPRINT §4.1), para que
  * el botón de pedir nunca quede roto aunque el catálogo no cargue.
  */
-import { BRAND, buildWhatsappLink, formatPrice, type Lang, type WhatsappConfig } from "@sabor/shared";
+import { BRAND, buildWhatsappLink, formatPrice, type Lang, type WhatsappConfig } from "@fa/shared";
 
 // Sin emoji: el 👋 llega como "?" en algunos teléfonos/versiones de WhatsApp
 // (glifo fuera del plano básico, mal decodificado por ciertos clientes al

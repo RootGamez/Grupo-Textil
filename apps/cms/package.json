@@ -1,5 +1,5 @@
 {
-  "name": "@sabor/cms",
+  "name": "@fa/cms",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "tsx --test src/components/layout/navConfig.test.ts src/lib/posNavigation.test.ts src/lib/dashboardFormat.test.ts src/lib/tableTab.test.ts src/lib/flavorSelection.test.ts src/lib/posPhotos.test.ts src/lib/receiptData.test.ts src/lib/posCatalog.test.ts src/lib/portionPrices.test.ts src/lib/menuItemInput.test.ts",
+    "test": "tsx --test src/components/layout/navConfig.test.ts src/lib/posNavigation.test.ts src/lib/dashboardFormat.test.ts src/lib/posPhotos.test.ts src/lib/receiptData.test.ts src/lib/posCatalog.test.ts src/lib/menuItemInput.test.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p e2e/tsconfig.json",
     "test:e2e": "playwright test -c e2e/playwright.config.ts"
   },
@@ -25,7 +25,7 @@
     "@radix-ui/react-slot": "^1.1.1",
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-tooltip": "^1.4.1",
-    "@sabor/shared": "workspace:*",
+    "@fa/shared": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "html-to-image": "^1.11.13",

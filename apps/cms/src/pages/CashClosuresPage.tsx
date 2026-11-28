@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ShoppingCart } from 'lucide-react';
-import type { CashSessionDetail } from '@sabor/shared';
+import type { CashSessionDetail } from '@fa/shared';
 import { ClosureHistory } from '../components/closures/ClosureHistory';
 import { ClosureSummaryView } from '../components/closures/ClosureSummaryView';
 import { CloseRegisterFlow } from '../components/closures/CloseRegisterFlow';

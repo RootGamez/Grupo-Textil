@@ -1,4 +1,4 @@
-import { isReconciledSnapshot, type CashCloseSnapshot } from '@sabor/shared';
+import { isReconciledSnapshot, type CashCloseSnapshot } from '@fa/shared';
 import type { CashSessionRow } from '../db/rows';
 import { buildCloseSnapshot, expectedForSnapshot } from './session-snapshot';
 import { computeSessionSummary } from './session-summary';

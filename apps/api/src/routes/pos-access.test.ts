@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { MenuItem, PaginatedResult, PaymentMethod } from '@sabor/shared';
+import type { MenuItem, PaginatedResult, PaymentMethod } from '@fa/shared';
 import { api, createUser, seedMenu, type MenuFixture, type TestUser } from '../../test/pos-fixtures';
 
 interface Section {
@@ -51,12 +51,7 @@ describe('acceso del cajero y canal del menú', () => {
       ['POST', '/menu-items', {}],
       ['PATCH', '/menu-items/1', {}],
       ['DELETE', '/menu-items/1'],
-      ['GET', '/collections/all'],
-      ['PATCH', '/sizes/1', {}],
       ['PATCH', '/whatsapp', {}],
-      ['GET', '/raffle/entries'],
-      ['POST', '/rewards', {}],
-      ['PATCH', '/loyalty-config', {}],
       ['GET', '/expenses'],
       ['POST', '/expenses', {}],
       ['PATCH', '/expenses/1', {}],
@@ -65,8 +60,6 @@ describe('acceso del cajero y canal del menú', () => {
       ['POST', '/expense-categories', {}],
       ['PATCH', '/expense-categories/1', {}],
       ['DELETE', '/expense-categories/1'],
-      ['POST', '/imports/homebank/preview', {}],
-      ['POST', '/imports/homebank/commit', {}],
     ];
 
     it.each(forbidden)('%s %s', async (method, path, body) => {

@@ -4,7 +4,7 @@ import {
   expenseCategoryUpdateSchema,
   type ExpenseCategory,
   type ExpenseCategoryNode,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import { mapExpenseCategory, type ExpenseCategoryRow } from '../db/rows';
 import { badRequest, conflict, notFound } from '../lib/http-error';

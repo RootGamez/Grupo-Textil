@@ -1,4 +1,4 @@
-import type { ProjectedDay, TimeseriesPoint } from '@sabor/shared';
+import type { ProjectedDay, TimeseriesPoint } from '@fa/shared';
 
 /** Fila del gráfico: un período real o un día proyectado (solo ingresos). */
 export interface ChartRow {

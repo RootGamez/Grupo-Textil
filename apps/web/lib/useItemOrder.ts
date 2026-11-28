@@ -7,13 +7,11 @@ import {
   type ResolvedPrice,
   type Size,
   type WhatsappConfig,
-} from "@sabor/shared";
+} from "@fa/shared";
 import { cartLineFromItem, useCartActions } from "@/lib/cart";
 import { CATALOG_UI } from "@/lib/catalogUi";
-import { useCustomerAuth } from "@/lib/customerAuth";
 import { optionKindOf, optionLabelFor, type OptionKind } from "@/lib/priceOptions";
 import { siteConfig } from "@/lib/siteConfig";
-import { useQuickOrder } from "@/lib/useQuickOrder";
 import { buildItemOrderLink } from "@/lib/whatsapp";
 
 interface UseItemOrderParams {
@@ -37,7 +35,7 @@ interface ItemOrder {
   canAddToCart: boolean;
   addToCart: () => void;
   orderHref: string | null;
-  /** Presente solo con sesión: crea el pedido real antes de abrir WhatsApp. */
+  /** Sin cuentas de cliente: siempre undefined (pedido rápido eliminado). */
   onQuickOrder: (() => void) | undefined;
   submitting: boolean;
   error: string | null;
@@ -45,8 +43,7 @@ interface ItemOrder {
 }
 
 /**
- * Estado derivado de pedir un ítem (carrito, deep link de WhatsApp y pedido
- * rápido), compartido por ItemCard e ItemModal para que ambos traten igual a
+ * Estado derivado de pedir un ítem (carrito y deep link de WhatsApp), compartido por ItemCard e ItemModal para que ambos traten igual a
  * los ítems sin opciones, con tamaños y con presentaciones.
  */
 export function useItemOrder({
@@ -57,8 +54,6 @@ export function useItemOrder({
   selectedSizeId,
 }: UseItemOrderParams): ItemOrder {
   const { addLine } = useCartActions();
-  const { customer } = useCustomerAuth();
-  const { confirm, submitting, error, manualLink } = useQuickOrder();
 
   const name = displayName(item, lang);
   const hasOptions = item.prices.length > 0;
@@ -76,7 +71,7 @@ export function useItemOrder({
 
   // Ruta de share con Open Graph reales (apps/web/worker.ts): WhatsApp nunca ve
   // el fragmento `#item-slug`, así que se comparte esta ruta intermedia que
-  // redirige a `/menu/#item-slug` para quien la abre.
+  // redirige a `/catalogo/#item-slug` para quien la abre.
   const unitPrice = hasOptions ? (selectedPrice?.price ?? null) : item.price;
   const orderHref =
     unitPrice == null
@@ -87,13 +82,8 @@ export function useItemOrder({
           itemName: name,
           price: unitPrice,
           sizeLabel,
-          itemUrl: `${siteConfig.url}/menu/item/${item.slug}`,
+          itemUrl: `${siteConfig.url}/catalogo/p/${item.slug}`,
         });
-
-  const onQuickOrder = (): void => {
-    if (!orderHref) return;
-    confirm({ itemId: item.id, sizeId: selectedPrice?.sizeId, whatsappHref: orderHref });
-  };
 
   const ui = CATALOG_UI[lang];
   return {
@@ -106,9 +96,9 @@ export function useItemOrder({
     canAddToCart,
     addToCart,
     orderHref,
-    onQuickOrder: customer ? onQuickOrder : undefined,
-    submitting,
-    error,
-    manualLink,
+    onQuickOrder: undefined,
+    submitting: false,
+    error: null,
+    manualLink: null,
   };
 }

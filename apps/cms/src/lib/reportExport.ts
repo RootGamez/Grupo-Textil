@@ -33,9 +33,9 @@ export async function renderNodePng(node: HTMLElement): Promise<Blob> {
   return blob;
 }
 
-/** Nombre de archivo: "reporte-sabor-llanero-ingresos-y-egresos-2026-11-01_2026-11-23.png". */
+/** Nombre de archivo: "reporte-fa-textil-ingresos-y-egresos-2026-11-01_2026-11-23.png". */
 export function exportFileName(title: string, range: { from: string; to: string }): string {
-  return `reporte-sabor-llanero-${slugify(title)}-${range.from}_${range.to}.png`;
+  return `reporte-fa-textil-${slugify(title)}-${range.from}_${range.to}.png`;
 }
 
 export async function downloadNodePng(node: HTMLElement, fileName: string): Promise<void> {

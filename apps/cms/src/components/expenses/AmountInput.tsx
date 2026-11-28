@@ -1,5 +1,5 @@
 import { forwardRef, type KeyboardEvent } from 'react';
-import { evaluateAmountExpression, formatPEN, hasOperator, MAX_EXPRESSION_LENGTH } from '@sabor/shared';
+import { evaluateAmountExpression, formatPEN, hasOperator, MAX_EXPRESSION_LENGTH } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import { fieldClassName } from '../ui/FormField';
 import { centsToAmountText } from './expenseUtils';

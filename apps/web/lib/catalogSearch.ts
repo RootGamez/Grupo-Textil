@@ -8,7 +8,7 @@
  * donde el CMS lista los ingredientes, así que "tocineta" o "bacon" encuentran
  * la misma pizza sin importar el toggle ES/EN activo.
  */
-import type { MenuItemWithPrices } from "@sabor/shared";
+import type { MenuItemWithPrices } from "@fa/shared";
 
 /** Minúsculas y sin tildes: "Jamón" y "jamon" deben ser la misma consulta. */
 export function normalizeText(value: string): string {

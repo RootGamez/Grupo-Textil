@@ -11,11 +11,10 @@ import {
   type MenuItemWithPrices,
   type Size,
   type WhatsappConfig,
-} from "@sabor/shared";
+} from "@fa/shared";
 import { CloseIcon, PizzaSliceIcon, StarIcon } from "@/components/ui/icons";
 import AddToCartButton from "@/components/menu/AddToCartButton";
 import OrderButton from "@/components/menu/OrderButton";
-import SizeSelector from "@/components/menu/SizeSelector";
 import { mediaUrl } from "@/lib/api";
 import { accentStyle } from "@/lib/catalogAccent";
 import { CATALOG_UI } from "@/lib/catalogUi";
@@ -336,18 +335,6 @@ export default function ItemModal({ item, sizes, lang, whatsapp, onClose }: Item
                 description && (
                   <p className="text-base leading-relaxed text-ink/70">{description}</p>
                 )
-              )}
-
-              {hasOptions && (
-                <SizeSelector
-                  prices={item.prices}
-                  sizes={sizes}
-                  lang={lang}
-                  selectedSizeId={selectedSizeId}
-                  onSelect={setSelectedSizeId}
-                  label={ui.optionLegend[order.optionKind]}
-                  variant="modal"
-                />
               )}
 
               {/* En escritorio el CTA vive al pie de esta columna; en móvil se

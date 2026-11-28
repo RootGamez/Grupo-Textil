@@ -8,7 +8,7 @@ import {
   type ReportGranularity,
   type ReportRange,
   type UtcRange,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import { badRequest } from './http-error';
 

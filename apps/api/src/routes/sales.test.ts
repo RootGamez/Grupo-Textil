@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CashSessionDetail, PaginatedResult, PendingWebOrder, Sale } from '@sabor/shared';
+import type { CashSessionDetail, PaginatedResult, PendingWebOrder, Sale } from '@fa/shared';
 import {
   api,
   createConfirmedOrder,

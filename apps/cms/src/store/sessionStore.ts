@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 import { usePosCartStore } from './posCartStore';
 
 export interface SessionUser {
@@ -33,6 +33,6 @@ export const useSessionStore = create<SessionState>()(
         set({ token: null, user: null });
       },
     }),
-    { name: 'sabor-cms-session' },
+    { name: 'fa-cms-session' },
   ),
 );

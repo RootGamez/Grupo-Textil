@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { comparisonRange } from '@sabor/shared';
+import { comparisonRange } from '@fa/shared';
 import type {
   ExpensesByCategoryReport,
   ReportSummary,
@@ -12,7 +12,7 @@ import type {
   TopCategoryRow,
   TopProductRow,
   TopProductsReport,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import { badRequest } from '../lib/http-error';

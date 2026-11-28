@@ -12,7 +12,7 @@ import path from 'node:path';
 import { hashPassword } from '../../../api/src/lib/password';
 import { API_PORT, E2E_DIR, STATE_DIR, USERS } from '../support/env';
 
-const D1_NAME = 'sabor-llanero-e2e';
+const D1_NAME = 'fa-textil-e2e';
 const CONFIG = 'wrangler.e2e.toml';
 const PERSIST = '.state';
 const USERS_SQL = path.join(PERSIST, 'users.sql');

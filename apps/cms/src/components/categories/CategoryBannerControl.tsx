@@ -1,7 +1,7 @@
 import { useConfirm } from '../ui/ConfirmDialog';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { ImageIcon, Trash2, Upload } from 'lucide-react';
-import type { Category } from '@sabor/shared';
+import type { Category } from '@fa/shared';
 import { useMutation } from '../../hooks/useMutation';
 import { api } from '../../lib/api';
 import { mediaUrl } from '../../lib/format';

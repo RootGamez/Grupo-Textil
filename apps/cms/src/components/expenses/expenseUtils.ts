@@ -1,4 +1,4 @@
-import { evaluateAmountExpression, todayLocal, type Expense, type ExpenseCategoryNode, type ExpenseDayTotal } from '@sabor/shared';
+import { evaluateAmountExpression, todayLocal, type Expense, type ExpenseCategoryNode, type ExpenseDayTotal } from '@fa/shared';
 
 const MS_PER_DAY = 86_400_000;
 const QUICK_CATEGORY_COUNT = 6;

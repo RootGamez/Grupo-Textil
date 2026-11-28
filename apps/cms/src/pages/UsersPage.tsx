@@ -14,7 +14,7 @@ import {
   passwordError,
   type Role,
   type User,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { useUsers } from '../hooks/useCmsData';
 import { useMutation } from '../hooks/useMutation';
 import { useFieldErrors } from '../hooks/useFieldErrors';

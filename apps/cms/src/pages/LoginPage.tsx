@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import type { LoginResponse, Role } from '@sabor/shared';
-import { BRAND } from '@sabor/shared';
+import type { LoginResponse, Role } from '@fa/shared';
+import { BRAND } from '@fa/shared';
 import { api, ApiError } from '../lib/api';
 import { API_BASE_URL } from '../lib/env';
 import { homePathForRole } from '../lib/homePath';

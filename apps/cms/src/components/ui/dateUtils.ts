@@ -1,4 +1,4 @@
-import { isValidLocalDate, todayLocal } from '@sabor/shared';
+import { isValidLocalDate, todayLocal } from '@fa/shared';
 
 /*
  * Utilidades de fecha para los pickers. Todo se maneja como 'YYYY-MM-DD'

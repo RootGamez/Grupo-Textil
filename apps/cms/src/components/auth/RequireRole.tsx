@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 import { homePathForRole } from '../../lib/homePath';
 import { useSessionStore } from '../../store/sessionStore';
 

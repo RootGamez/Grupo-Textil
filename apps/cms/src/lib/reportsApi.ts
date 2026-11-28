@@ -10,7 +10,7 @@ import type {
   TimeseriesReport,
   TopCategoriesReport,
   TopProductsReport,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { api } from './api';
 
 /** `from`/`to` son días locales de Lima (YYYY-MM-DD), inclusivos. */

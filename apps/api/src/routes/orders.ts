@@ -10,20 +10,17 @@ import {
   type OrderDto,
   type OrderItem,
   type OrderItemInput,
-  type MenuChannel,
   type OrderStatus,
   type PaginatedResult,
-} from '@sabor/shared';
+} from '@fa/shared';
 import type { AppEnv } from '../env';
 import type {
   CategoryPriceRow,
   CategoryRow,
   ItemPriceRow,
-  LoyaltyConfigRow,
   MenuItemRow,
   OrderItemRow,
   OrderRow,
-  RewardRedemptionRow,
   SizeRow,
 } from '../db/rows';
 import {
@@ -36,13 +33,10 @@ import {
   mapSize,
 } from '../db/rows';
 import { generateOrderCode } from '../lib/order-code';
-import { WEB_CHANNELS } from '../lib/menu-channel';
-import { currentPeriod } from '../lib/period';
 import { badRequest, conflict, notFound } from '../lib/http-error';
 import { parseBody } from '../lib/validate';
 import { parsePositiveInt, requireIdParam } from '../lib/params';
 import { requireAuth, requireRole } from '../middleware/auth';
-import { requireCustomerAuth } from '../middleware/customer-auth';
 
 export const ordersRoutes = new Hono<AppEnv>();
 
@@ -68,21 +62,18 @@ export interface PricingContext {
 
 /**
  * Carga en bulk (sin N+1) todo lo que hace falta para tasar un carrito. Solo
- * considera ítems activos cuyo `channel` esté en `channels` (web por defecto;
- * el POS pasa `['both', 'pos']`).
+ * considera ítems activos.
  */
 export async function loadPricingContext(
   db: D1Database,
   inputs: OrderItemInput[],
-  channels: readonly MenuChannel[] = WEB_CHANNELS,
 ): Promise<PricingContext> {
   const itemIds = [...new Set(inputs.map((i) => i.itemId))];
   const { results: itemRows } = await db
     .prepare(
-      `SELECT * FROM menu_items WHERE id IN (${itemIds.map(() => '?').join(',')}) AND is_active = 1
-         AND channel IN (${channels.map(() => '?').join(',')})`,
+      `SELECT * FROM menu_items WHERE id IN (${itemIds.map(() => '?').join(',')}) AND is_active = 1`,
     )
-    .bind(...itemIds, ...channels)
+    .bind(...itemIds)
     .all<MenuItemRow>();
 
   const categoryIds = [...new Set(itemRows.map((r) => r.category_id))];
@@ -208,126 +199,6 @@ async function currentOrderStatus(db: D1Database, id: number): Promise<OrderStat
   return row?.status;
 }
 
-/**
- * Acredita puntos + entrada al sorteo del mes por un pedido recién
- * confirmado. Todo en un solo `.batch()` (transacción real de D1): balance
- * del cliente, historial auditable, entrada al sorteo y el propio
- * `orders.points_awarded`. Se llama SOLO después de que el UPDATE atómico de
- * `orders` (WHERE status = 'pending') ya afectó una fila — por eso no puede
- * ejecutarse dos veces para el mismo pedido (ver comentario del handler).
- *
- * Se llama SOLO para pedidos `source = 'storefront'` (ver el handler PATCH
- * más abajo): un pedido generado por un canje de premio ya se pagó en puntos,
- * así que acreditar puntos/sorteo también sobre su subtotal sería un
- * double-dip (el cliente ganaría puntos por gastar puntos).
- */
-async function awardLoyaltyForOrder(db: D1Database, order: OrderRow): Promise<void> {
-  const config = await db
-    .prepare('SELECT * FROM loyalty_config ORDER BY id LIMIT 1')
-    .first<Pick<LoyaltyConfigRow, 'points_per_currency_unit' | 'min_order_amount_for_points'>>();
-  if (!config) {
-    // No debería pasar (seed.sql siembra la fila única), pero si el seed no
-    // corrió, confirmar el pedido no tiene por qué bloquearse — se acreditan
-    // 0 puntos en vez de reventar, dejando rastro en los logs del Worker.
-    console.error('loyalty_config sin sembrar: se confirma el pedido con 0 puntos otorgados');
-  }
-  const pointsPerUnit = config?.points_per_currency_unit ?? 0;
-  const minOrderAmount = config?.min_order_amount_for_points ?? 0;
-  // Redondeo a 6 decimales antes de Math.floor: subtotal/pointsPerUnit son
-  // floats y su producto puede caer justo debajo de un entero (ej. la clase
-  // de error de 1.005 * 100), lo que restaría 1 punto por redondeo binario.
-  const rawPoints = order.subtotal >= minOrderAmount ? order.subtotal * pointsPerUnit : 0;
-  const pointsAwarded = Math.floor(Math.round(rawPoints * 1e6) / 1e6);
-  const period = currentPeriod();
-
-  await db.batch([
-    db.prepare('UPDATE customers SET points_balance = points_balance + ? WHERE id = ?').bind(
-      pointsAwarded,
-      order.customer_id,
-    ),
-    db.prepare(
-      "INSERT INTO points_ledger (customer_id, order_id, delta, reason) VALUES (?, ?, ?, 'order_confirmed')",
-    ).bind(order.customer_id, order.id, pointsAwarded),
-    db.prepare('INSERT INTO raffle_entries (customer_id, order_id, period) VALUES (?, ?, ?)').bind(
-      order.customer_id,
-      order.id,
-      period,
-    ),
-    db.prepare('UPDATE orders SET points_awarded = ? WHERE id = ?').bind(pointsAwarded, order.id),
-  ]);
-}
-
-/**
- * Reembolsa los puntos gastados cuando se cancela un pedido-canje (decisión
- * de producto: cancelar = el cliente no recibió el premio, así que recupera
- * los puntos). Simétrica a `awardLoyaltyForOrder` pero en la dirección
- * contraria. Se llama SOLO tras el UPDATE atómico de `orders` (WHERE status =
- * 'pending') que cancela el pedido — mismo candado que arriba, no puede
- * ejecutarse dos veces para el mismo pedido.
- */
-async function refundRewardRedemption(db: D1Database, order: OrderRow): Promise<void> {
-  const redemption = await db
-    .prepare('SELECT * FROM reward_redemptions WHERE order_id = ?')
-    .bind(order.id)
-    .first<RewardRedemptionRow>();
-  if (!redemption) {
-    // No debería pasar (todo pedido source='reward_redemption' se crea junto
-    // con su reward_redemptions en el mismo batch, ver routes/rewards.ts) —
-    // pero si ocurriera, cancelar el pedido no tiene por qué bloquearse.
-    console.error(`orders.id=${order.id} source=reward_redemption sin reward_redemptions asociada`);
-    return;
-  }
-  await db.batch([
-    db.prepare('UPDATE customers SET points_balance = points_balance + ? WHERE id = ?').bind(
-      redemption.points_spent,
-      redemption.customer_id,
-    ),
-    db.prepare(
-      "INSERT INTO points_ledger (customer_id, order_id, delta, reason) VALUES (?, ?, ?, 'reward_redemption_refunded')",
-    ).bind(redemption.customer_id, order.id, redemption.points_spent),
-    db.prepare("UPDATE reward_redemptions SET status = 'cancelled' WHERE id = ?").bind(redemption.id),
-  ]);
-}
-
-/**
- * Alta de pedido (cliente logueado). subtotal SIEMPRE recalculado arriba —
- * nada del body del cliente sobre precio llega a la DB. El INSERT de `orders`
- * y los de `order_items` van en un solo `.batch()` (una sola transacción real
- * de D1): los ítems se insertan con `SELECT id ... FROM orders WHERE code = ?`
- * en vez de encadenar el id devuelto por el INSERT anterior (D1 no soporta
- * eso entre statements de un mismo batch) — así no puede quedar un pedido
- * "fantasma" sin ítems si el batch fallara a mitad de camino.
- */
-ordersRoutes.post('/', requireCustomerAuth, async (c) => {
-  const authCustomer = c.get('customer');
-  const body = await parseBody(c, createOrderSchema);
-
-  const { lines, subtotal } = await resolveOrderLines(c.env.DB, body.items);
-  const code = generateOrderCode();
-
-  await c.env.DB.batch([
-    c.env.DB.prepare('INSERT INTO orders (customer_id, code, subtotal) VALUES (?, ?, ?)').bind(
-      authCustomer.id,
-      code,
-      subtotal,
-    ),
-    ...lines.map((line) =>
-      c.env.DB.prepare(
-        `INSERT INTO order_items (order_id, item_id, name_es, name_en, size_label, unit_price, quantity)
-         SELECT id, ?, ?, ?, ?, ?, ? FROM orders WHERE code = ?`,
-      ).bind(line.itemId, line.nameEs, line.nameEn, line.sizeLabel, line.unitPrice, line.quantity, code),
-    ),
-  ]);
-
-  const order = await c.env.DB.prepare('SELECT * FROM orders WHERE code = ?').bind(code).first<OrderRow>();
-  const { results: itemRows } = await c.env.DB.prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC')
-    .bind(order!.id)
-    .all<OrderItemRow>();
-
-  const dto: OrderDto = { ...mapOrder(order!), items: itemRows.map(mapOrderItem) };
-  return c.json(dto, 201);
-});
-
 // Listado para el CMS (admin/owner), paginado y filtrable por status.
 ordersRoutes.get('/', requireAuth, requireRole('owner', 'admin'), async (c) => {
   const status = c.req.query('status');
@@ -366,18 +237,6 @@ ordersRoutes.get('/', requireAuth, requireRole('owner', 'admin'), async (c) => {
   return c.json(body);
 });
 
-// Historial propio del cliente logueado (volumen bajo por cliente, sin paginar).
-ordersRoutes.get('/me', requireCustomerAuth, async (c) => {
-  const authCustomer = c.get('customer');
-  const { results } = await c.env.DB.prepare('SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC')
-    .bind(authCustomer.id)
-    .all<OrderRow>();
-
-  const itemsByOrder = await orderItemsByOrder(c.env.DB, results.map((r) => r.id));
-  const body: OrderDto[] = results.map((r) => ({ ...mapOrder(r), items: itemsByOrder.get(r.id) ?? [] }));
-  return c.json(body);
-});
-
 /**
  * Confirmar/cancelar (admin/owner). La transición vive DENTRO del UPDATE
  * (WHERE status = 'pending'), no como un SELECT previo: mismo idiom atómico
@@ -404,19 +263,6 @@ ordersRoutes.patch('/:id', requireAuth, requireRole('owner', 'admin'), async (c)
       if (!status) throw notFound('Pedido no encontrado');
       throw conflict(`El pedido ya está en estado '${status}'`);
     }
-    if (updated.source === 'reward_redemption') {
-      try {
-        await refundRewardRedemption(c.env.DB, updated);
-      } catch (err) {
-        // El pedido ya quedó 'cancelled' (UPDATE aparte, arriba, ya
-        // confirmado). Un reintento del mismo PATCH no vuelve a entrar acá
-        // (guard WHERE status = 'pending' ya no matchea) — si el reembolso
-        // falla, este log es la única señal para detectarlo y corregirlo a
-        // mano (manual_adjustment en points_ledger). La cancelación en sí ya
-        // es real y no debe reportarse como error al staff que la pidió.
-        console.error(`Falló el reembolso de puntos del pedido-canje cancelado: orderId=${updated.id}`, err);
-      }
-    }
     return c.json(mapOrder(updated));
   }
 
@@ -430,20 +276,6 @@ ordersRoutes.patch('/:id', requireAuth, requireRole('owner', 'admin'), async (c)
     const status = await currentOrderStatus(c.env.DB, id);
     if (!status) throw notFound('Pedido no encontrado');
     throw conflict(`El pedido ya está en estado '${status}'`);
-  }
-
-  if (confirmed.source === 'storefront') {
-    await awardLoyaltyForOrder(c.env.DB, confirmed);
-  } else {
-    // Confirmar un pedido-canje = entregar el premio: la redención pasa a
-    // 'fulfilled' en el mismo momento. Sin acreditar puntos/sorteo (ver
-    // comentario de awardLoyaltyForOrder) — ese es justo el guard de arriba.
-    await c.env.DB.prepare(
-      `UPDATE reward_redemptions SET status = 'fulfilled', fulfilled_at = datetime('now'), fulfilled_by = ?
-       WHERE order_id = ? AND status = 'pending'`,
-    )
-      .bind(actingUser.id, confirmed.id)
-      .run();
   }
 
   const finalRow = await c.env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(id).first<OrderRow>();

@@ -10,7 +10,7 @@ import type {
   TimeseriesReport,
   TopCategoriesReport,
   TopProductsReport,
-} from '@sabor/shared';
+} from '@fa/shared';
 import { api, createUser, type TestUser } from '../../test/pos-fixtures';
 
 /**

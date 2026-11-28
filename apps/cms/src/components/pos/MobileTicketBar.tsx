@@ -1,5 +1,5 @@
 import { ReceiptText } from 'lucide-react';
-import { formatPEN } from '@sabor/shared';
+import { formatPEN } from '@fa/shared';
 import { cartCount, cartTotal } from '../../lib/posCart';
 import { useCart } from '../../store/posCartContext';
 import { Button } from '../ui/Button';

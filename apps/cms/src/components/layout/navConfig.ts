@@ -4,24 +4,18 @@ import {
   Calculator,
   CircleUser,
   ClipboardList,
-  Dices,
-  Gift,
   Globe,
   History,
   LayoutDashboard,
-  LayoutGrid,
   MessageCircle,
-  Pizza,
   Receipt,
+  Shirt,
   ShoppingCart,
-  Sparkles,
-  Star,
   Store,
   Tags,
-  Upload,
   Users,
 } from 'lucide-react';
-import type { Role } from '@sabor/shared';
+import type { Role } from '@fa/shared';
 
 type NavIcon = ComponentType<{ className?: string }>;
 
@@ -78,7 +72,6 @@ export const NAV_AREAS: readonly NavArea[] = [
           { to: '/ventas/pos', label: 'Punto de venta', icon: ShoppingCart },
           { to: '/ventas/cierres', label: 'Cierres de caja', icon: Calculator, roles: ALL_STAFF },
           { to: '/ventas/historial', label: 'Historial de ventas', icon: History, roles: BACKOFFICE },
-          { to: '/ventas/mesas', label: 'Plano de mesas', icon: LayoutGrid, roles: BACKOFFICE },
         ],
       },
       {
@@ -86,7 +79,6 @@ export const NAV_AREAS: readonly NavArea[] = [
         label: 'Ingresos y egresos',
         items: [
           { to: '/gastos', label: 'Registrar gastos', icon: Receipt, end: true, roles: BACKOFFICE },
-          { to: '/gastos/importar', label: 'Importar', icon: Upload, roles: BACKOFFICE },
           { to: '/gastos/categorias', label: 'Categorías de gastos', icon: Tags, roles: BACKOFFICE },
           { to: '/reportes', label: 'Reportes', icon: BarChart3, roles: BACKOFFICE },
         ],
@@ -95,16 +87,16 @@ export const NAV_AREAS: readonly NavArea[] = [
   },
   {
     id: 'carta',
-    label: 'Carta y negocio',
+    label: 'Catálogo y negocio',
     description: 'Productos, categorías y usuarios',
     icon: Store,
     groups: [
       {
         id: 'carta',
-        label: 'Carta',
+        label: 'Catálogo',
         items: [
-          { to: '/tienda/menu', label: 'Menú', icon: Pizza, roles: BACKOFFICE },
-          { to: '/tienda/categorias', label: 'Categorías del menú', icon: Tags, roles: BACKOFFICE },
+          { to: '/tienda/menu', label: 'Productos', icon: Shirt, roles: BACKOFFICE },
+          { to: '/tienda/categorias', label: 'Categorías', icon: Tags, roles: BACKOFFICE },
         ],
       },
       {
@@ -117,7 +109,7 @@ export const NAV_AREAS: readonly NavArea[] = [
   {
     id: 'web',
     label: 'Web',
-    description: 'Pedidos online, destacados y fidelización',
+    description: 'Pedidos y WhatsApp',
     icon: Globe,
     groups: [
       {
@@ -125,17 +117,7 @@ export const NAV_AREAS: readonly NavArea[] = [
         label: 'Tienda online',
         items: [
           { to: '/tienda/pedidos', label: 'Pedidos', icon: ClipboardList, roles: BACKOFFICE },
-          { to: '/tienda/destacados', label: 'Destacados', icon: Sparkles, roles: BACKOFFICE },
           { to: '/tienda/whatsapp', label: 'WhatsApp', icon: MessageCircle, roles: BACKOFFICE },
-        ],
-      },
-      {
-        id: 'fidelizacion',
-        label: 'Fidelización',
-        items: [
-          { to: '/tienda/premios', label: 'Premios', icon: Gift, roles: BACKOFFICE },
-          { to: '/tienda/sorteo', label: 'Sorteo', icon: Dices, roles: BACKOFFICE },
-          { to: '/tienda/puntos', label: 'Puntos', icon: Star, roles: BACKOFFICE },
         ],
       },
     ],

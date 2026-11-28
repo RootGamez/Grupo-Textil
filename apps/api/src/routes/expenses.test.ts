@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { CashSessionDetail, Expense, ExpenseListResult, ExpenseSummary } from '@sabor/shared';
+import type { CashSessionDetail, Expense, ExpenseListResult, ExpenseSummary } from '@fa/shared';
 import { api, createUser, openCash, resetPos, type TestUser } from '../../test/pos-fixtures';
 
 type ExpenseBody = Partial<{

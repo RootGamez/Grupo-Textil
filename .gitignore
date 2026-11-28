@@ -38,7 +38,7 @@ next-env.d.ts
 
 
 
-# Datos reales de negocio (Aronium/HomeBank) — nunca versionar
+# Datos reales de negocio — nunca versionar
 *.db
 *.xhb
 *.xhb~

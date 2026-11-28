@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { ResolvedPrice, Size } from "@sabor/shared";
+import type { ResolvedPrice, Size } from "@fa/shared";
 import {
   optionDetailFor,
   optionKindOf,
