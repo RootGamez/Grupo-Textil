@@ -1,0 +1,444 @@
+<title>Cinta métrica cosida</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: a la izquierda el teléfono con la landing completa; a la derecha el muestrario de componentes sobre una mesa de corte. Apilados en celular. */
+:root{
+  --bg:#eef2f6; --fg:#0f2337; --muted:#53687d; --line:#d3dee8; --surface:#ffffff; --accent:#1687cf; --tape:#f4c430;
+  --f-head:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Barlow",system-ui,sans-serif; --f-hand:"Caveat","Comic Sans MS",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1521;--fg:#e4edf5;--muted:#9db0c2;--line:#223649;--surface:#112131;--accent:#55b3f0;--tape:#f4c430;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1521;--fg:#e4edf5;--muted:#9db0c2;--line:#223649;--surface:#112131;--accent:#55b3f0;--tape:#f4c430;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:32px}
+.intro{display:grid;gap:12px;max-width:820px}
+.eyebrow{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--accent);font-size:14px}
+h1.title{font-family:var(--f-head);text-transform:uppercase;font-size:clamp(38px,6vw,64px);line-height:.92;margin:0;font-weight:800;text-wrap:balance}
+h1.title span{font-family:var(--f-hand);text-transform:none;font-weight:700;color:var(--accent);font-size:.8em;letter-spacing:0}
+.intro p{margin:0;color:var(--muted);max-width:65ch}
+.mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.mix{grid-template-columns:1fr}}
+.mix div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.mix h3{margin:0 0 6px;font-family:var(--f-head);text-transform:uppercase;letter-spacing:.08em;font-size:15px}
+.mix ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.main{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start}
+@media (max-width:960px){.main{grid-template-columns:1fr}}
+.sec-label{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:14px;color:var(--muted);margin:0 0 10px}
+.phone{width:100%;max-width:390px;margin:0 auto;border-radius:36px;padding:10px;background:#0d1b28;box-shadow:0 20px 44px rgba(4,34,63,.22)}
+.screen{border-radius:27px;overflow:hidden}
+.notes{display:grid;gap:12px;max-width:900px}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.notes li{max-width:75ch}
+.decide{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:8px;max-width:820px}
+.decide h2,.notes h2{margin:0;font-family:var(--f-head);text-transform:uppercase;font-size:28px;line-height:1}
+.decide p{margin:0;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* ============ MUNDO DE TELA (un solo aspecto a propósito: es la tela real, igual en tema claro y oscuro) ============ */
+.fab{
+  --navy:#06325f; --deep:#04223f; --blue:#1687cf; --blue-d:#0f6aa6; --tape:#f4c430; --red:#c13526; --ink:#0d2238; --linen:#eef3f8; --heather:#6c7c8c; --white-thread:rgba(255,255,255,.82); --navy-thread:rgba(6,50,95,.7);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .2 0 0 0 0 .37 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  font-family:"Barlow",sans-serif;color:var(--ink)
+}
+.fab .cond{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase}
+.fab .hand{font-family:"Caveat",cursive;font-weight:700}
+
+/* --- Telas (todo CSS, sin imágenes) --- */
+.tx-linen{background-color:var(--linen);background-image:var(--noise-soft),repeating-linear-gradient(0deg,rgba(6,50,95,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(6,50,95,.05) 0 1px,transparent 1px 3px)}
+.tx-drill{background-color:var(--navy);background-image:var(--noise),repeating-linear-gradient(55deg,rgba(255,255,255,.07) 0 2px,transparent 2px 5px)}
+.tx-deep{background-color:var(--deep);background-image:var(--noise),repeating-linear-gradient(55deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
+.tx-denim{background-color:#2b5f91;background-image:var(--noise),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px),repeating-linear-gradient(45deg,rgba(0,20,50,.2) 0 1px,transparent 1px 5px)}
+.tx-felt{background-color:var(--blue-d);background-image:var(--noise),var(--noise);background-size:140px,90px}
+.tx-poly{background-color:var(--red);background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 46%,transparent 62%),repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2px)}
+.tx-canvas{background-color:var(--tape);background-image:var(--noise-soft),repeating-linear-gradient(0deg,rgba(90,60,0,.13) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(90,60,0,.13) 0 1px,transparent 1px 3px)}
+.tx-jersey{background-color:var(--navy);background-image:linear-gradient(135deg,rgba(255,255,255,.1) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.1) 25%,transparent 25%);background-size:6px 7px}
+.tx-jersey-w{background-color:#fbfdff;background-image:linear-gradient(135deg,rgba(6,50,95,.09) 25%,transparent 25%),linear-gradient(225deg,rgba(6,50,95,.09) 25%,transparent 25%);background-size:5px 6px}
+.tx-jersey-l{background-color:#cfe5f5;background-image:linear-gradient(135deg,rgba(6,50,95,.12) 25%,transparent 25%),linear-gradient(225deg,rgba(6,50,95,.12) 25%,transparent 25%);background-size:6px 7px}
+.tx-jersey-b{background-color:var(--blue);background-image:linear-gradient(135deg,rgba(0,0,0,.14) 25%,transparent 25%),linear-gradient(225deg,rgba(0,0,0,.14) 25%,transparent 25%);background-size:7px 8px}
+.tx-rib{background:repeating-linear-gradient(90deg,#c13526 0 3px,#9f2a1d 3px 6px)}
+.tx-interlock{background-color:#e3eef7;background-image:radial-gradient(rgba(6,50,95,.16) .7px,transparent .9px);background-size:3px 3px}
+.tx-pique{background-color:var(--tape);background-image:radial-gradient(rgba(255,255,255,.55) 1.3px,transparent 1.6px),radial-gradient(rgba(90,60,0,.18) 1.3px,transparent 1.6px);background-size:7px 7px;background-position:0 0,3.5px 3.5px}
+.tx-franela{background-color:#b8372a;background-image:repeating-linear-gradient(90deg,rgba(4,34,63,.55) 0 7px,transparent 7px 21px),repeating-linear-gradient(0deg,rgba(4,34,63,.55) 0 7px,transparent 7px 21px),repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.35) 13px 14px,transparent 14px 21px),var(--noise)}
+.tx-terry{background-color:#8796a5;background-image:var(--noise),repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 1px,transparent 1px 3px)}
+.tx-felpa{background-color:var(--heather);background-image:var(--noise),var(--noise),repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 2px,transparent 2px 4px);background-size:140px,70px,auto}
+.tx-khaki{background-color:#3d5a3f;background-image:var(--noise),repeating-linear-gradient(55deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px)}
+.tx-taslan{background-color:var(--blue);background-image:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%),linear-gradient(rgba(0,0,0,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.16) 1px,transparent 1px);background-size:auto,8px 8px,8px 8px}
+.tx-gingham{background-color:#fff;background-image:linear-gradient(90deg,rgba(22,135,207,.5) 50%,transparent 0),linear-gradient(rgba(22,135,207,.5) 50%,transparent 0);background-size:14px 14px}
+
+/* --- Costura: una sola clase para todo componente --- */
+.cosido{position:relative;--si:6px;--sw:2px;--r:10px;--thread:var(--white-thread);border-radius:var(--r)}
+.cosido::after{content:"";position:absolute;inset:var(--si);border:var(--sw) dashed var(--thread);border-radius:max(2px,calc(var(--r) - var(--si)));pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.hilo-navy{--thread:var(--navy-thread)}
+.hilo-oro{--thread:rgba(244,196,48,.95)}
+.hilo-rojo{--thread:rgba(193,53,38,.85)}
+/* Costura de unión (una línea, como la de un ruedo) */
+.ruedo{position:relative}
+.ruedo::before{content:"";position:absolute;left:0;right:0;bottom:6px;border-top:2px dashed var(--seam,rgba(244,196,48,.9));filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.ruedo-top::before{bottom:auto;top:6px}
+/* Borde picado (tijera zigzag) */
+.picado-b{-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;padding-bottom:10px}
+.picado-tb{-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/10px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/10px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 51% repeat-x}
+.relieve{box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 2px 0 rgba(0,0,0,.12),0 6px 14px rgba(4,34,63,.16)}
+
+/* --- Botones de etiqueta tejida --- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.07em;font-weight:800;font-size:18px;border:0;cursor:pointer;touch-action:manipulation;transition:transform .15s ease-out,box-shadow .15s ease-out;--r:4px;--si:4px;--sw:1.5px}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-tejida{color:#231a00;background-color:var(--tape);background-image:repeating-linear-gradient(0deg,rgba(90,60,0,.11) 0 1px,transparent 1px 2px),linear-gradient(90deg,rgba(0,0,0,.12),transparent 8px,transparent calc(100% - 8px),rgba(0,0,0,.12));--thread:rgba(35,26,0,.55)}
+.btn-denim{color:#fff;--thread:var(--white-thread)}
+.btn-hilo{background:transparent;color:var(--navy);box-shadow:none;--thread:var(--navy-thread)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.fab :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* ============ LANDING EN EL TELÉFONO ============ */
+.ld .nav{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 18px;--seam:rgba(244,196,48,.9)}
+.parche-logo{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(#f4c430 0 3deg,#cf9f15 3deg 6deg);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.parche-logo span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:17px;color:#fff;letter-spacing:.02em}
+.parche-logo b{color:var(--tape)}
+.ld .brand{display:flex;align-items:center;gap:10px;color:#fff}
+.ld .brand small{display:block;font-family:"Barlow Condensed";letter-spacing:.16em;font-size:11px;color:#b9d3ea;text-transform:uppercase}
+.ld .brand strong{font-family:"Barlow Condensed";font-size:19px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.ld .btn-mini{min-height:44px;padding:8px 14px;font-size:15px}
+.ld .hero{color:#fff;padding:24px 18px 14px;position:relative}
+.ld .hero h2{font-family:"Barlow Condensed";font-weight:800;font-size:46px;line-height:.9;margin:0 0 10px;text-transform:uppercase;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ld .hero h2 span{color:var(--tape)}
+.ld .hero p{margin:0 0 12px;color:#d5e4f2;font-size:15px;max-width:30ch}
+.ld .tiza{position:absolute;right:16px;top:20px;transform:rotate(6deg);color:#fff;opacity:.85;font-size:22px;line-height:1;text-align:right}
+.ld .hero .btn{width:100%}
+.cinta{height:40px;margin:22px -24px 4px;transform:rotate(-2deg);background-color:var(--tape);background-image:repeating-linear-gradient(90deg,#1d1600 0 1.5px,transparent 1.5px 50px),repeating-linear-gradient(90deg,#1d1600 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#1d1600 0 1px,transparent 1px 5px),var(--noise-soft);background-size:100% 100%,100% 45%,100% 25%,auto;background-repeat:no-repeat,no-repeat,no-repeat,repeat;position:relative;font-family:"Barlow Condensed";font-weight:700;font-size:11px;color:#1d1600;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.cinta span{position:absolute;bottom:3px}
+.cinta::before,.cinta::after{content:"";position:absolute;top:8px;bottom:8px;width:12px;background:linear-gradient(45deg,transparent 45%,rgba(255,255,255,.95) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,rgba(255,255,255,.95) 45% 55%,transparent 55%)}
+.cinta::before{left:34px}.cinta::after{right:34px}
+.ld .sec{padding:22px 16px}
+.ld h3{font-family:"Barlow Condensed";font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:0 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--navy)}
+.ld h3 small{font-family:"Caveat";text-transform:none;font-size:20px;color:var(--red);font-weight:700}
+.parches{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.parche{min-height:104px;padding:14px 14px 12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:6px;--r:12px;--si:5px}
+.parche b{font-family:"Barlow Condensed";text-transform:uppercase;font-size:20px;line-height:1;letter-spacing:.02em}
+.parche small{font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.92);font-weight:500}
+.parche.claro{color:#231a00}.parche.claro small{color:#3d2f00}
+.parche:nth-child(1){transform:rotate(-1.2deg)}.parche:nth-child(2){transform:rotate(.8deg)}.parche:nth-child(3){transform:rotate(.6deg)}.parche:nth-child(4){transform:rotate(-.9deg)}
+.colgante-wrap{position:relative;padding-top:18px}
+.hilo-cuelga{position:absolute;left:-4px;top:0;width:70px;height:60px;pointer-events:none}
+.colgante{position:relative;background:#fffdf8;padding:16px 16px 14px 34px;clip-path:polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%);filter:drop-shadow(0 4px 8px rgba(4,34,63,.18))}
+.colgante::before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;border-radius:50%;background:var(--linen);box-shadow:0 0 0 2.5px #b9c6d2;transform:translateY(-50%)}
+.colgante .nm{font-family:"Barlow Condensed";font-weight:800;font-size:22px;text-transform:uppercase;line-height:1;color:var(--navy)}
+.colgante .sub{font-size:13px;color:#53687d}
+.imperdible{position:absolute;right:14px;top:6px;width:58px;height:22px;transform:rotate(-14deg)}
+.regla{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);position:relative;background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 8px);background-size:100% 6px;background-repeat:no-repeat}
+.regla div{padding:10px 4px 0 6px;border-left:2px solid var(--ink);font-size:12px;line-height:1.15;position:relative;color:#3a4e62}
+.regla div b{display:block;font-family:"Barlow Condensed";font-size:24px;color:var(--ink)}
+.regla div.on b{color:var(--red)}
+.regla div.on::after{content:"";position:absolute;inset:4px -2px -6px 0;border:2.5px solid var(--red);border-radius:48% 52% 45% 55%/55% 45% 55% 45%;transform:rotate(-3deg);opacity:.85}
+.nota{font-size:12.5px;color:#53687d;margin-top:12px}
+.trabajos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.trabajo{display:grid;gap:0}
+.trabajo .tela{display:block;aspect-ratio:4/5;max-width:100%}
+.trabajo .etq{margin:-14px 6px 0;position:relative;background:#fff;color:var(--navy);font-family:"Barlow Condensed";text-transform:uppercase;font-weight:700;font-size:13px;line-height:1.05;padding:7px 6px;text-align:center;--r:2px;--si:2px;--sw:1.5px;--thread:var(--navy-thread);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.trabajo .etq small{display:block;font-family:"Barlow";text-transform:none;font-weight:500;font-size:11px;color:#53687d}
+.puestos{display:grid;gap:10px}
+.puesto{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fff;padding:10px 14px;--r:4px;--si:4px;--sw:1.5px;--thread:var(--navy-thread);box-shadow:0 2px 0 rgba(4,34,63,.08)}
+.puesto .n{font-family:"Barlow Condensed";font-weight:800;font-size:24px;color:var(--blue-d);line-height:1}
+.puesto span{font-weight:600;font-size:14px}
+.puesto span small{display:block;font-weight:500;color:#53687d;font-size:12px}
+.puesto .k{font-family:"Barlow Condensed";letter-spacing:.1em;font-size:12.5px;text-transform:uppercase;color:#fff;font-weight:700;padding:4px 8px;border-radius:2px}
+.retazos{display:flex;gap:6px;overflow:hidden}
+.retazos i{flex:1;height:44px;min-width:0}
+.ld .foot{color:#cfe0f1;padding:22px 16px 18px;font-size:13px;--seam:rgba(244,196,48,.9)}
+.ld .foot b{display:block;font-family:"Barlow Condensed";font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:#fff}
+
+/* ============ MUESTRARIO ============ */
+.mesa{border-radius:18px;padding:22px;display:grid;gap:22px;box-shadow:0 1px 0 var(--line)}
+@media (max-width:520px){.mesa{padding:16px}}
+.grupo{display:grid;gap:12px;min-width:0}
+.grupo h4{margin:0;font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.12em;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.grupo h4::after{content:"";flex:1;border-top:2px dashed rgba(6,50,95,.3)}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:640px){.dos{grid-template-columns:1fr}}
+.campo{display:grid;gap:6px}
+.campo label{font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:13px;color:var(--navy)}
+.bolsillo{background:#fff;--r:8px;--si:4px;--sw:1.5px;--thread:rgba(6,50,95,.35);transition:box-shadow .15s}
+.bolsillo:focus-within{--thread:var(--blue);box-shadow:0 0 0 3px rgba(22,135,207,.25)}
+.bolsillo input,.bolsillo select{width:100%;border:0;background:transparent;padding:13px 14px;font:600 16px "Barlow",sans-serif;color:var(--ink);min-height:48px;border-radius:8px;position:relative;z-index:1;box-sizing:border-box}
+.bolsillo input:focus,.bolsillo select:focus{outline:none}
+.ayuda{font-size:12.5px;color:#53687d}
+.tallas{display:flex;gap:8px;flex-wrap:wrap}
+.talla{min-width:44px;min-height:44px;display:grid;place-items:center;background:#fff;font-family:"Barlow Condensed";font-weight:800;font-size:17px;color:var(--navy);--r:3px;--si:3px;--sw:1.5px;--thread:var(--navy-thread);border:0;cursor:pointer}
+.talla[aria-pressed="true"]{color:#fff;--thread:var(--white-thread)}
+.estados{display:flex;flex-wrap:wrap;gap:8px}
+.estado{font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:13.5px;padding:6px 14px;color:#fff;position:relative;border-radius:2px}
+.estado::after{content:"";position:absolute;top:3px;bottom:3px;left:4px;right:4px;border-left:2px dashed rgba(255,255,255,.8);border-right:2px dashed rgba(255,255,255,.8)}
+.estado.claro{color:#231a00}.estado.claro::after{border-color:rgba(35,26,0,.5)}
+/* Cotizador */
+.cotizador{background:#fff;padding:20px;--r:14px;--si:7px;--thread:rgba(6,50,95,.3);display:grid;gap:16px;box-shadow:0 6px 18px rgba(4,34,63,.1)}
+.cinta-range{-webkit-appearance:none;appearance:none;width:100%;height:42px;margin:0;border-radius:2px;cursor:pointer;background-color:var(--tape);background-image:repeating-linear-gradient(90deg,#1d1600 0 1.5px,transparent 1.5px 10%),repeating-linear-gradient(90deg,#1d1600 0 1px,transparent 1px 2%);background-size:100% 55%,100% 30%;background-repeat:no-repeat;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.cinta-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c13526 55%,#7d1a10);box-shadow:0 3px 5px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
+.cinta-range::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#c13526 55%,#7d1a10);box-shadow:0 3px 5px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
+.cinta-range::-moz-range-track{background:transparent}
+.cinta-num{display:flex;justify-content:space-between;font-family:"Barlow Condensed";font-weight:700;font-size:12px;color:#53687d;margin-top:4px}
+.resultado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.resultado div{display:grid;gap:2px;min-width:0}
+.resultado small{font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:12px;color:#53687d}
+.resultado b{font-family:"Barlow Condensed";font-size:30px;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}
+.resultado .ahorro b{color:#1f7a4d}
+.burbuja{background:#e7f7dc;border-radius:12px 12px 12px 2px;padding:12px 14px;font-size:14px;white-space:pre-wrap;color:#183018;position:relative;font-variant-numeric:tabular-nums;border:1px solid #cde8bd}
+.burbuja-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.burbuja-head span{font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:13px;color:var(--navy)}
+.copiado{font-size:13px;color:#1f7a4d;font-weight:600;min-height:1.2em}
+/* Telas */
+.telas{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px 12px}
+.tela-item{display:grid;gap:6px;min-width:0}
+.tela-item i{display:block;height:74px;box-shadow:0 3px 6px rgba(4,34,63,.14)}
+.tela-item b{font-family:"Barlow Condensed";text-transform:uppercase;font-size:16px;line-height:1;color:var(--navy)}
+.tela-item small{font-size:12px;color:#53687d;line-height:1.3}
+.peso{display:flex;justify-content:space-between;font-family:"Barlow Condensed";text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:700;color:#53687d;border-top:3px solid var(--ink);padding-top:6px;background-image:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 12px);background-size:100% 6px;background-repeat:no-repeat}
+@media (prefers-reduced-motion:reduce){.btn,.bolsillo{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <div class="eyebrow">F&amp;A Grupo Textil · Propuesta D</div>
+    <h1 class="title">Cinta métrica cosida <span>a mano</span></h1>
+    <p>La estructura de la B (letra de etiqueta, regla de precios por cantidad, etiquetas colgantes) hecha con las telas de la A. Cada componente es un pedazo de tela: tiene su textura, su costura y su borde cortado con tijera de zigzag. Las telas están dibujadas con código, así que no hacen falta fotos y la página carga rápido.</p>
+  </header>
+
+  <section class="mix" aria-label="Qué toma de cada propuesta">
+    <div><h3>De la B</h3><ul><li>Letra condensada de etiqueta</li><li>Regla de sastre para los precios por cantidad</li><li>Etiqueta colgante en cada producto</li><li>Cinta métrica en la portada</li></ul></div>
+    <div><h3>De la A</h3><ul><li>Telas reales como fondo de cada pieza</li><li>Costuras punteadas</li><li>Servicios como parches cosidos</li><li>Notas a mano, como tiza de sastre</li></ul></div>
+    <div><h3>Nuevo</h3><ul><li>Bordes cortados con tijera de zigzag</li><li>Botones como etiquetas tejidas</li><li>Logo como parche bordado</li><li>Selector de cantidad con forma de cinta métrica</li></ul></div>
+  </section>
+
+  <div class="main">
+    <!-- =========== TELÉFONO =========== -->
+    <section aria-labelledby="t-landing">
+      <p class="sec-label" id="t-landing">La landing en celular</p>
+      <div class="phone"><div class="screen fab ld tx-linen">
+        <div class="tx-denim">
+          <div class="nav ruedo">
+            <div class="brand"><div class="parche-logo" aria-hidden="true"><span class="tx-drill">F<b>&amp;</b>A</span></div><div><strong>F&amp;A Textil</strong><small>Grupo textil · Pisco</small></div></div>
+            <button class="btn btn-tejida cosido btn-mini relieve" type="button">Cotizar</button>
+          </div>
+        </div>
+        <div class="tx-drill picado-b">
+          <div class="hero">
+            <div class="tiza hand" aria-hidden="true">precio según<br>cantidad ↓</div>
+            <h2>A tu medida,<br><span>de 1 a 500</span><br>prendas</h2>
+            <p>Taller familiar que fabrica, borda y estampa en Pisco. Te cotizamos con el precio por cantidad que te toca.</p>
+            <button class="btn btn-tejida cosido relieve" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Cotiza por WhatsApp</button>
+            <div class="cinta" aria-hidden="true"><span style="left:30px">0</span><span style="left:80px">5</span><span style="left:130px">10</span><span style="left:180px">15</span><span style="left:230px">20</span><span style="left:280px">25</span><span style="left:330px">30</span></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>Servicios <small>taller propio</small></h3>
+          <div class="parches">
+            <div class="parche tx-felt cosido relieve"><b>Bordado</b><small>Computarizado, 3D, plano y parches</small></div>
+            <div class="parche tx-poly cosido relieve"><b>Sublimado</b><small>Total, localizado y deportivo</small></div>
+            <div class="parche tx-canvas cosido hilo-navy claro relieve"><b>Estampado</b><small>Serigrafía, DTF, vinil, plastisol</small></div>
+            <div class="parche tx-jersey cosido hilo-oro relieve"><b>Confección</b><small>Ropa deportiva y uniformes a medida</small></div>
+          </div>
+        </div>
+
+        <div class="sec" style="padding-top:0">
+          <h3>Destacado <small>más llevas, menos pagas</small></h3>
+          <div class="colgante-wrap">
+            <svg class="hilo-cuelga" viewBox="0 0 70 60" aria-hidden="true"><path d="M22 58 C 8 40, 30 22, 6 2" fill="none" stroke="#c13526" stroke-width="2" stroke-linecap="round"/></svg>
+            <div class="colgante">
+              <svg class="imperdible" viewBox="0 0 58 22" aria-hidden="true"><path d="M6 11 H50 a6 6 0 0 0 0 -8 a6 6 0 0 0 -8 4 L8 15" fill="none" stroke="#8a99a8" stroke-width="2" stroke-linecap="round"/><rect x="0" y="6" width="12" height="10" rx="3" fill="#b9c6d2"/></svg>
+              <div class="nm">Polo jersey 30/1</div>
+              <div class="sub">Tallas S a XXL · 8 colores</div>
+              <div class="regla"><div>desde 1 u.<b>S/25</b></div><div class="on">desde 12 u.<b>S/20</b></div><div>desde 50 u.<b>S/17</b></div></div>
+            </div>
+          </div>
+          <div class="nota">Precio aproximado por prenda. Te confirmamos el final por WhatsApp.</div>
+        </div>
+
+        <div class="sec" style="padding-top:0">
+          <h3>Trabajos <small>hechos aquí</small></h3>
+          <div class="trabajos">
+            <div class="trabajo"><i class="tela tx-drill picado-tb"></i><div class="etq cosido">Promo 2026<small>Polerones bordados</small></div></div>
+            <div class="trabajo"><i class="tela tx-gingham picado-tb"></i><div class="etq cosido">Equipo<small>Camisetas sublimadas</small></div></div>
+            <div class="trabajo"><i class="tela tx-rib picado-tb"></i><div class="etq cosido">Empresa<small>Polos con logo</small></div></div>
+          </div>
+        </div>
+
+        <div class="sec" style="padding-top:0">
+          <h3>Puestos <small>visítanos</small></h3>
+          <div class="puestos">
+            <div class="puesto cosido"><span class="n">1</span><span>Mercado de Pisco<small>Ropa lista para llevar</small></span><span class="k tx-denim">Ropa</span></div>
+            <div class="puesto cosido"><span class="n">2</span><span>Mercado de Pisco<small>Bordado, sublimado, estampado</small></span><span class="k tx-poly">Servicios</span></div>
+            <div class="puesto cosido"><span class="n">3</span><span>San Clemente<small>Ropa y pedidos</small></span><span class="k tx-felt">Mixto</span></div>
+          </div>
+        </div>
+
+        <div class="sec" style="padding-top:0">
+          <h3>Telas <small>12 tipos</small></h3>
+          <div class="retazos" aria-hidden="true"><i class="tx-jersey-w picado-tb"></i><i class="tx-rib picado-tb"></i><i class="tx-pique picado-tb"></i><i class="tx-franela picado-tb"></i><i class="tx-felpa picado-tb"></i><i class="tx-denim picado-tb"></i><i class="tx-taslan picado-tb"></i></div>
+        </div>
+
+        <div class="tx-deep">
+          <div class="foot ruedo ruedo-top"><b>F&amp;A Grupo Textil</b>Calidad, creatividad y compromiso en cada detalle</div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- =========== MUESTRARIO =========== -->
+    <section aria-labelledby="t-muestra" style="min-width:0">
+      <p class="sec-label" id="t-muestra">Muestrario de componentes</p>
+      <div class="mesa fab tx-linen">
+
+        <div class="grupo">
+          <h4>Botones</h4>
+          <div class="fila">
+            <button class="btn btn-tejida cosido relieve" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Enviar por WhatsApp</button>
+            <button class="btn btn-denim tx-denim cosido relieve" type="button">Ver catálogo</button>
+            <button class="btn btn-hilo cosido" type="button">Más detalles</button>
+            <button class="btn btn-tejida cosido" type="button" disabled>Agotado</button>
+          </div>
+          <div class="ayuda">Etiqueta tejida para la acción principal (una por pantalla), denim para la secundaria, solo costura para la terciaria.</div>
+        </div>
+
+        <div class="grupo">
+          <h4>Cotizador</h4>
+          <div class="cotizador cosido">
+            <div class="dos">
+              <div class="campo">
+                <label for="q-prod">Prenda</label>
+                <div class="bolsillo cosido"><select id="q-prod"></select></div>
+              </div>
+              <div class="campo">
+                <label for="q-num">Cantidad</label>
+                <div class="bolsillo cosido"><input id="q-num" type="number" inputmode="numeric" min="1" max="999" value="24"></div>
+              </div>
+            </div>
+            <div>
+              <label class="ayuda" for="q-cinta">Desliza la cinta para cambiar la cantidad</label>
+              <input id="q-cinta" class="cinta-range" type="range" min="1" max="100" value="24">
+              <div class="cinta-num" aria-hidden="true"><span>1</span><span>12</span><span>25</span><span>50</span><span>75</span><span>100+</span></div>
+            </div>
+            <div class="regla" id="q-regla"></div>
+            <div class="resultado" aria-live="polite">
+              <div><small>Por prenda</small><b id="q-unit">S/ 20</b></div>
+              <div><small>Total aprox.</small><b id="q-total">S/ 480</b></div>
+              <div class="ahorro"><small>Ahorras</small><b id="q-ahorro">S/ 120</b></div>
+            </div>
+            <div class="grupo" style="gap:8px">
+              <div class="burbuja-head"><span>Mensaje que llega al WhatsApp</span><button class="btn btn-hilo cosido" type="button" id="q-copiar" style="min-height:44px;font-size:15px;padding:8px 14px">Copiar mensaje</button></div>
+              <div class="burbuja" id="q-msg"></div>
+              <div class="copiado" id="q-copiado" role="status"></div>
+            </div>
+            <div class="ayuda">Precios de ejemplo. Los reales se cargan desde el panel, por tramo de cantidad.</div>
+          </div>
+        </div>
+
+        <div class="dos">
+          <div class="grupo">
+            <h4>Campo de formulario</h4>
+            <div class="campo">
+              <label for="m-nombre">Tu nombre</label>
+              <div class="bolsillo cosido"><input id="m-nombre" type="text" autocomplete="name" placeholder="Ej. Rosa Quispe"></div>
+              <div class="ayuda">La costura se vuelve azul al escribir.</div>
+            </div>
+          </div>
+          <div class="grupo">
+            <h4>Tallas</h4>
+            <div class="tallas" id="tallas">
+              <button class="talla cosido" type="button" aria-pressed="false">S</button>
+              <button class="talla cosido tx-drill" type="button" aria-pressed="true">M</button>
+              <button class="talla cosido" type="button" aria-pressed="false">L</button>
+              <button class="talla cosido" type="button" aria-pressed="false">XL</button>
+              <button class="talla cosido" type="button" aria-pressed="false">XXL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupo">
+          <h4>Estados de pedido (para el panel)</h4>
+          <div class="estados">
+            <span class="estado tx-canvas claro">Pendiente</span>
+            <span class="estado tx-felt">En producción</span>
+            <span class="estado tx-khaki">Listo</span>
+            <span class="estado tx-drill">Entregado</span>
+            <span class="estado tx-poly">Cancelado</span>
+          </div>
+          <div class="ayuda">En el panel y el POS las telas solo van en etiquetas y encabezados. El resto queda liso para que el vendedor lea rápido.</div>
+        </div>
+
+        <div class="grupo">
+          <h4>Telas que trabajan</h4>
+          <div class="telas">
+            <div class="tela-item"><i class="tx-jersey-w picado-tb"></i><b>Jersey 30/1</b><small>Ligero · polos y prendas frescas</small></div>
+            <div class="tela-item"><i class="tx-jersey-l picado-tb"></i><b>Jersey 24/1</b><small>Ligero a medio · polos</small></div>
+            <div class="tela-item"><i class="tx-jersey-b picado-tb"></i><b>Jersey 20/1</b><small>Medio · prendas casuales</small></div>
+            <div class="tela-item"><i class="tx-rib picado-tb"></i><b>Rib</b><small>Elástico · cuellos y puños</small></div>
+            <div class="tela-item"><i class="tx-interlock picado-tb"></i><b>Interlock</b><small>Doble tejido · prendas suaves</small></div>
+            <div class="tela-item"><i class="tx-pique picado-tb"></i><b>Piqué</b><small>Textura · polos tipo camisa</small></div>
+            <div class="tela-item"><i class="tx-franela picado-tb"></i><b>Franela</b><small>Suave · prendas abrigadoras</small></div>
+            <div class="tela-item"><i class="tx-terry picado-tb"></i><b>French terry</b><small>Medio a grueso · buzos</small></div>
+            <div class="tela-item"><i class="tx-felpa picado-tb"></i><b>Felpa</b><small>Gruesa · polerones</small></div>
+            <div class="tela-item"><i class="tx-khaki picado-tb"></i><b>Drill</b><small>Resistente · uniformes</small></div>
+            <div class="tela-item"><i class="tx-denim picado-tb"></i><b>Denim</b><small>Pesado · prendas casuales</small></div>
+            <div class="tela-item"><i class="tx-taslan picado-tb"></i><b>Taslan</b><small>Deportivas y exteriores</small></div>
+          </div>
+          <div class="peso"><span>Ligero</span><span>Medio</span><span>Pesado</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="notes" aria-labelledby="t-notas">
+    <h2 id="t-notas">Cómo se lleva a la web real</h2>
+    <ul>
+      <li>Las telas son CSS. No hay fotos de tela que descargar, así que en datos móviles la página pesa casi lo mismo que una lisa.</li>
+      <li>Una sola clase pone la costura a cualquier pieza. Cambiar el color del hilo es cambiar una variable.</li>
+      <li>El texto siempre va sobre un color sólido con buen contraste. La textura queda suave por debajo y no estorba al leer.</li>
+      <li>La web pública lleva toda la tela. El panel y el POS usan la versión calmada, con costuras y etiquetas, para que vender sea rápido.</li>
+      <li>Cuando llegue el logo, el parche bordado se arma con él y los azules se ajustan al tono exacto.</li>
+    </ul>
+  </section>
+
+  <section class="decide" aria-labelledby="t-decide">
+    <h2 id="t-decide">¿Seguimos con esta?</h2>
+    <p>Si te convence, la tomo como sistema de diseño para la web y el panel. Si quieres ajustar algo (más o menos tela, otra letra, otros colores de hilo), dímelo sobre esta misma página.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  const PRODUCTOS=[
+    {id:"polo",nombre:"Polo jersey 30/1",tramos:[[1,2500],[12,2000],[50,1700]]},
+    {id:"poleron",nombre:"Polerón de felpa",tramos:[[1,5500],[12,4800],[50,4200]]},
+    {id:"camiseta",nombre:"Camiseta sublimada",tramos:[[1,3500],[12,2800],[50,2400]]}
+  ];
+  const $=id=>document.getElementById(id);
+  const sel=$("q-prod"),num=$("q-num"),cinta=$("q-cinta"),regla=$("q-regla"),msg=$("q-msg");
+  if(!sel)return;
+  PRODUCTOS.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.nombre;sel.appendChild(o);});
+  const soles=c=>"S/ "+(c/100).toLocaleString("es-PE",{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+  function tramoDe(p,q){let i=0;p.tramos.forEach((t,k)=>{if(q>=t[0])i=k;});return i;}
+  function pinta(){
+    const p=PRODUCTOS.find(x=>x.id===sel.value)||PRODUCTOS[0];
+    let q=Math.max(1,Math.min(999,parseInt(num.value,10)||1));
+    const i=tramoDe(p,q),unit=p.tramos[i][1],total=unit*q,ahorro=(p.tramos[0][1]-unit)*q;
+    regla.innerHTML=p.tramos.map((t,k)=>{const hasta=p.tramos[k+1]?("–"+(p.tramos[k+1][0]-1)):"+";return '<div class="'+(k===i?"on":"")+'">'+t[0]+hasta+" u.<b>"+soles(t[1])+"</b></div>";}).join("");
+    $("q-unit").textContent=soles(unit);$("q-total").textContent=soles(total);$("q-ahorro").textContent=soles(ahorro);
+    msg.textContent="Hola F&A, quiero cotizar:\n• "+q+" × "+p.nombre+" a "+soles(unit)+" c/u\nTotal aproximado: "+soles(total)+"\n¿Me confirman precio final y tiempo de entrega?";
+  }
+  num.addEventListener("input",()=>{const v=parseInt(num.value,10);if(v>=1)cinta.value=Math.min(100,v);pinta();});
+  cinta.addEventListener("input",()=>{num.value=cinta.value;pinta();});
+  sel.addEventListener("change",pinta);
+  $("q-copiar").addEventListener("click",()=>{
+    const ok=()=>{$("q-copiado").textContent="Mensaje copiado";};
+    const fallo=()=>{const r=document.createRange();r.selectNodeContents(msg);const s=getSelection();s.removeAllRanges();s.addRange(r);$("q-copiado").textContent="Texto seleccionado: cópialo con tu teclado";};
+    try{navigator.clipboard.writeText(msg.textContent).then(ok,fallo);}catch(e){fallo();}
+  });
+  document.querySelectorAll("#tallas .talla").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll("#tallas .talla").forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.remove("tx-drill");});
+    b.setAttribute("aria-pressed","true");b.classList.add("tx-drill");
+  }));
+  pinta();
+})();
+</script>
