@@ -24,6 +24,12 @@ export default function PosPage() {
     return <EmptyState title="Sin puesto asignado" description="Pide a un administrador que te asigne un puesto." />;
   }
 
+  // Tras vender: recargar caja (efectivo esperado) y catálogo (stock) sin desmontar el ticket ni la nota.
+  const afterSale = () => {
+    session.refetch();
+    catalog.refetch();
+  };
+
   const retry = () => {
     active.retry();
     session.refetch();
@@ -32,21 +38,21 @@ export default function PosPage() {
   return (
     <div className="grid gap-4">
       <PageHeader title="Vender" actions={<StallPicker active={active} />} />
-      <QueryState loading={active.loading || session.loading} error={active.error ?? session.error} onRetry={retry}>
+      <QueryState loading={(active.loading && !location) || (session.loading && session.data === undefined)} error={active.error ?? session.error} onRetry={retry}>
         {location && session.data === null && (
           <OpenRegisterPanel stallName={location.name} locationId={active.isAdmin ? location.id : undefined} onOpened={session.refetch} />
         )}
         {location && session.data && (
           <>
             <SessionBar stallName={location.name} session={session.data} />
-            <QueryState loading={catalog.loading} error={catalog.error} onRetry={catalog.refetch} skeletonClass="h-64">
+            <QueryState loading={catalog.loading && !catalog.data} error={catalog.error} onRetry={catalog.refetch} skeletonClass="h-64">
               {catalog.data && (
                 <PosWorkspace
                   catalog={catalog.data}
                   location={location}
                   methods={methods}
                   adminLocationId={active.isAdmin ? location.id : undefined}
-                  onSold={session.refetch}
+                  onSold={afterSale}
                 />
               )}
             </QueryState>

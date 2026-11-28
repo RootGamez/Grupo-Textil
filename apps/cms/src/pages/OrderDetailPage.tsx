@@ -61,7 +61,11 @@ function Contact({ order }: { order: OrderDetail }) {
 /** /pedidos/:id: líneas, abonos, estado y entrega. El saldo siempre se calcula (total − abonos vigentes). */
 export default function OrderDetailPage() {
   const { id } = useParams();
-  const orderId = Number(id);
+  // key: al pasar de /pedidos/1 a /pedidos/2 se monta de cero (sin pedido ni formulario de abono anteriores).
+  return <OrderDetailView key={id} orderId={Number(id)} />;
+}
+
+function OrderDetailView({ orderId }: { orderId: number }) {
   const role = useSessionStore((state) => state.user?.role);
   const { methods } = usePaymentMethods();
   const result = useAsync(() => fetchOrder(orderId), [orderId]);

@@ -14,11 +14,20 @@ interface AddPaymentFormProps {
   onPaid: (order: OrderDetail) => void;
 }
 
-/** Registrar un abono. El `clientUuid` se renueva solo tras un abono exitoso (reintentos idempotentes). */
+/** Registrar un abono. El `clientUuid` se mantiene en reintentos del mismo abono y se renueva tras un éxito o si cambia el monto/método. */
 export function AddPaymentForm({ order, methods, onPaid }: AddPaymentFormProps) {
-  const [amount, setAmount] = useState<number | null>(null);
-  const [methodKey, setMethodKey] = useState(methods.find((m) => m.key === 'efectivo')?.key ?? methods[0]?.key ?? 'efectivo');
+  const [amount, setAmountState] = useState<number | null>(null);
+  const [methodKey, setMethodKeyState] = useState(methods.find((m) => m.key === 'efectivo')?.key ?? methods[0]?.key ?? 'efectivo');
   const [uuid, setUuid] = useState(() => crypto.randomUUID());
+  // Otro cuerpo = otro abono: nunca reutilizar el uuid de un intento con monto o método distinto.
+  const setAmount = (next: number | null) => {
+    if (next !== amount) setUuid(crypto.randomUUID());
+    setAmountState(next);
+  };
+  const setMethodKey = (next: string) => {
+    if (next !== methodKey) setUuid(crypto.randomUUID());
+    setMethodKeyState(next);
+  };
   const pay = useMutation(addOrderPayment);
   const error = amount === null ? null : paymentAmountError(order.totalCents, order.paidCents, amount);
 

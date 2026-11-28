@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { isAdminRole, todayLocal, type Location, type PaymentMethod, type Role } from '@fa/shared';
 import { useAsync } from '../../hooks/useAsync';
 import { useSessionStore } from '../../store/sessionStore';
+import { clearPosCart } from './cartStore';
 import { fetchCurrentSession, fetchLocations, fetchMe, fetchPaymentMethods } from '../opsApi';
 
 const STALL_KEY = 'fa-cms-stall';
@@ -55,6 +56,8 @@ export function useActiveLocation(): ActiveLocation {
   const location: StallInfo | null = isAdmin ? adminChoice : (me.data?.location ?? null);
 
   const setLocationId = useCallback((id: number) => {
+    // El ticket pertenece a un puesto (catálogo y stock): al cambiar de puesto se vacía.
+    if (id !== readStall()) clearPosCart();
     writeStall(id);
     setPicked(id);
   }, []);
