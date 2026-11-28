@@ -47,7 +47,7 @@ const plain = (text: string) => text.replace(/ /g, ' ');
 describe('buildExpenseSummaryText', () => {
   it('arma el resumen para WhatsApp con total, categorías y gastos', () => {
     const text = plain(buildExpenseSummaryText(SUMMARY, { periodLabel: 'Domingo 22 de noviembre de 2026', showDates: false }));
-    expect(text).toContain('*Egresos — Sabor Llanero*');
+    expect(text).toContain('*Egresos — F&A Grupo Textil*');
     expect(text).toContain('Domingo 22 de noviembre de 2026');
     expect(text).toContain('*Total de egresos: S/ 120.50*');
     expect(text).toContain('4 gastos');

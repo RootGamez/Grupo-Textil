@@ -1,52 +1,50 @@
 /**
- * Punto único de configuración de marca (BLUEPRINT §5), migrado de
- * `apps/web/lib/siteConfig.ts`. NO se borra `siteConfig.ts` todavía — la web
- * se integra con `packages/shared` recién en la fase 5 del refactor; hasta
- * entonces ambos archivos coexisten con los mismos datos.
+ * Punto único de configuración de marca. Web (landing, OG, JSON-LD), CMS
+ * (nota de venta) y API (mensajes) leen de acá. Los datos marcados TODO son
+ * placeholders hasta que el negocio confirme los reales.
  */
 export const BRAND = {
-  name: 'Sabor Llanero',
-  fullName: 'Pizzería Sabor Llanero',
-  slogan: 'Pizza artesanal con sabor de dos tierras',
+  name: 'F&A Grupo Textil',
+  fullName: 'F&A Grupo Textil',
+  slogan: 'Calidad, creatividad y compromiso en cada detalle',
   description:
-    'Pizzería artesanal familiar en Pisco, Ica. Fusión de sabores de Venezuela y Perú: masa artesanal, ingredientes frescos y delivery a todo Pisco y San Andrés. Promociones todos los días.',
+    'Fabricamos y confeccionamos ropa en Pisco, Ica. Bordados, sublimados, estampados y confección deportiva para personas, empresas, colegios y equipos.',
 
-  /** URL pública del sitio. */
-  url: 'https://saborllanero.online',
+  /** URL pública del sitio. TODO(negocio): URL definitiva (*.pages.dev al inicio). */
+  url: 'https://fa-grupo-textil.pages.dev',
 
-  phone: '+51 932 770 766',
-  phoneHref: 'tel:+51932770766',
+  /** TODO(negocio): teléfono real. */
+  phone: '+51 900 000 000',
+  phoneHref: 'tel:+51900000000',
 
   whatsapp: {
-    number: '51932770766',
-    defaultMessage: '¡Hola! Quisiera hacer un pedido en Pizzería Sabor Llanero.',
+    /** TODO(negocio): número real (solo dígitos, con 51). El número vigente vive en `whatsapp_config`. */
+    number: '51900000000',
+    defaultMessage: '¡Hola! Quisiera hacer una consulta a F&A Grupo Textil.',
+  },
+
+  /** Datos de la nota de venta. TODO(negocio): RUC y razón social reales. */
+  legal: {
+    ruc: '20000000000',
+    businessName: 'F&A GRUPO TEXTIL (RAZÓN SOCIAL PENDIENTE)',
   },
 
   address: {
-    street: 'Urb. La Alborada Mz. D Lt. 22',
+    /** TODO(negocio): dirección fiscal real. */
+    street: 'Mercado de Pisco',
     locality: 'Pisco',
     region: 'Ica',
     country: 'PE',
     display: 'Pisco, Ica, Perú',
   },
 
-  /** Coordenadas del local (pin de la ficha de Google). */
-  geo: {
-    latitude: -13.7064761,
-    longitude: -76.2135703,
+  colors: {
+    primary: '#1687cf',
+    navy: '#073b70',
   },
 
-  /** Zona de reparto y promociones. */
-  delivery: {
-    areas: 'Todo Pisco y San Andrés',
-    note: 'Promociones todos los días',
-  },
-
-  socials: [
-    { name: 'Instagram', url: 'https://www.instagram.com/saborllanero_pisco/' },
-    { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61551465756868' },
-    { name: 'WhatsApp', url: 'https://wa.me/51932770766' },
-  ],
+  /** TODO(negocio): redes reales. */
+  socials: [] as ReadonlyArray<{ name: string; url: string }>,
 } as const;
 
 export type Brand = typeof BRAND;

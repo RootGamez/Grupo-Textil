@@ -1,108 +1,34 @@
 /**
- * Contratos de request/response de la API. Web, CMS y API importan estos
- * tipos para no desincronizarse, igual que en Jaw.
+ * Contratos de RESPUESTA de la API (los de request son los `z.infer` de los
+ * esquemas). Web, CMS y API importan estos tipos para no desincronizarse.
  */
-import type { Category, EventType, MenuItem, Order, OrderItem, OrderStatus, RewardRedemption } from './types';
+import type { EstimatedQuote, EstimatedQuoteLine } from './pricing';
+import type {
+  CashSession,
+  Category,
+  Customer,
+  Expense,
+  ExpenseCategory,
+  Fabric,
+  InventoryMovement,
+  Location,
+  Order,
+  OrderItem,
+  OrderPayment,
+  PriceTier,
+  Product,
+  ProductMedia,
+  ProductVariant,
+  QuoteStatus,
+  Role,
+  Sale,
+  SaleItem,
+  Service,
+  ServiceMedia,
+  ServiceOptionGroup,
+} from './types';
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface LoginResponse {
-  token: string;
-}
-
-export interface UpdateProfileInput {
-  name: string;
-}
-
-export interface ChangePasswordRequest {
-  currentPassword: string;
-  newPassword: string;
-}
-
-/**
- * Cambiar la contraseña invalida todos los tokens anteriores (token_version);
- * se devuelve un token nuevo para que la sesión actual siga viva.
- */
-export interface ChangePasswordResponse {
-  token: string;
-}
-
-export interface ForgotPasswordRequest {
-  email: string;
-}
-
-export interface ResetPasswordRequest {
-  token: string;
-  newPassword: string;
-}
-
-/** Respuesta genérica de un solo mensaje (ej. forgot-password: mismo 200 exista o no la cuenta). */
-export interface MessageResponse {
-  message: string;
-}
-
-/** Precio de un tamaño dentro de un input de categoría o ítem. */
-export interface SizePriceInput {
-  sizeId: number;
-  price: number;
-}
-
-/**
- * Alta de categoría. Si `hasSizes` es true, `prices` debe traer un precio
- * para cada tamaño activo del negocio (lo valida `createCategorySchema` en
- * validation.ts; la lista exacta de tamaños activos la resuelve la API
- * contra la DB).
- */
-export interface CreateCategoryInput {
-  slug: string;
-  nameEs: string;
-  nameEn?: string;
-  hasSizes: boolean;
-  displayOrder?: number;
-  isActive?: boolean;
-  prices?: SizePriceInput[];
-}
-
-export type UpdateCategoryInput = Partial<CreateCategoryInput>;
-
-/**
- * Alta de ítem de menú. `price` es obligatorio si la categoría destino NO
- * tiene tamaños (y debe ser null si los tiene). `priceOverrides` lleva precios
- * por tamaño (`kind = 'size'`) en categorías con tamaños, o por presentación
- * (`kind = 'portion'`: Media docena, 1 docena…) en categorías sin tamaños,
- * donde viaja JUNTO a `price`. La validación cruzada contra `categoryId` (que
- * exige consultar la DB) la hace la API; `createMenuItemSchema` en
- * validation.ts solo valida la forma del input (sin sizeId duplicado).
- */
-export interface CreateMenuItemInput {
-  categoryId: number;
-  /** Si se omite, la API lo genera a partir de nameEs (igual que en Jaw). */
-  slug?: string;
-  nameEs: string;
-  nameEn?: string;
-  descriptionEs?: string;
-  descriptionEn?: string;
-  price?: number | null;
-  priceOverrides?: SizePriceInput[];
-  isFeatured?: boolean;
-  isActive?: boolean;
-  displayOrder?: number;
-}
-
-export type UpdateMenuItemInput = Partial<CreateMenuItemInput>;
-
-export interface PaginatedQuery {
-  page?: number;
-  pageSize?: number;
-}
-
-export interface MenuItemListQuery extends PaginatedQuery {
-  categoryId?: number;
-  search?: string;
-}
+// ── Genéricos y auth ────────────────────────────────────────────────────────
 
 export interface PaginatedResult<T> {
   items: T[];
@@ -111,148 +37,225 @@ export interface PaginatedResult<T> {
   total: number;
 }
 
-/**
- * Sección del catálogo agrupado: una categoría con sus ítems activos
- * (respuesta de GET /categories/sections). Categorías sin ítems activos no
- * se incluyen.
- */
-export interface MenuSection {
-  category: Category;
-  items: MenuItem[];
+export interface MessageResponse {
+  message: string;
 }
 
-export interface RegisterEventInput {
-  itemId: number;
-  type: EventType;
-}
-
-export interface WhatsappUpdateInput {
-  phoneNumber?: string;
-  messageTemplateEs?: string;
-  messageTemplateEn?: string;
-}
-
-export interface MediaOrderInput {
-  displayOrder: number;
-}
-
-export interface ReportDateRangeQuery {
-  from?: string; // ISO date
-  to?: string; // ISO date
-}
-
-/**
- * Edición de una colección de merchandising. La `key` es inmutable (no viene
- * acá): se elige por la URL (`PATCH /collections/:key`) y la API valida que
- * sea una de `COLLECTION_KEYS` antes de tocar la DB.
- */
-export interface UpdateCollectionInput {
-  titleEs?: string;
-  titleEn?: string;
-  isActive?: boolean;
-}
-
-/** Un ítem dentro del input de reemplazo de `PUT /collections/:key/items`. */
-export interface CollectionItemInput {
-  itemId: number;
-  displayOrder?: number;
-}
-
-/**
- * Reemplaza el set completo de ítems de una colección (curaduría manual del
- * dueño, no más de 20 por colección para que siga siendo "lo destacado").
- */
-export interface ReplaceCollectionItemsInput {
-  items: CollectionItemInput[];
-}
-
-export interface CustomerRegisterInput {
-  email: string;
-  password: string;
-  name: string;
-  phone: string;
-  acceptedTerms: true;
-  termsVersion: string;
-}
-
-export interface CustomerLoginInput {
-  email: string;
-  password: string;
-}
-
-/** Mismo shape que `LoginResponse` de staff, pero firmado con `CUSTOMER_JWT_SECRET` (ver P2.2). */
-export interface CustomerLoginResponse {
+export interface LoginResponse {
   token: string;
 }
 
-export interface UpdateCustomerProfileInput {
-  name?: string;
-  phone?: string;
+/** Cambiar la contraseña invalida tokens viejos; se devuelve uno nuevo. */
+export interface ChangePasswordResponse {
+  token: string;
 }
 
-/** Un ítem del carrito al crear un pedido. El precio SIEMPRE se recalcula server-side (P2.3). */
-export interface OrderItemInput {
-  itemId: number;
-  sizeId?: number;
+/** GET /auth/me: el usuario con su puesto resuelto (el POS lo usa para fijar el puesto). */
+export interface MeResponse {
+  id: number;
+  email: string;
+  name: string;
+  role: Role;
+  location: Pick<Location, 'id' | 'slug' | 'name' | 'kind'> | null;
+}
+
+// ── Catálogo ────────────────────────────────────────────────────────────────
+
+/** Producto completo (CMS y ficha pública). En la web, `tiers` = [] si `showPriceOnWeb` es false. */
+export interface ProductDetail extends Product {
+  category: Pick<Category, 'id' | 'slug' | 'name'>;
+  variants: ProductVariant[];
+  tiers: PriceTier[];
+  media: ProductMedia[];
+}
+
+/** Tarjeta de catálogo: precio "desde" = escala más barata; null = "A consultar". */
+export interface ProductCard extends Product {
+  coverImageKey: string | null;
+  retailPriceCents: number | null;
+  fromPriceCents: number | null;
+  tiers: PriceTier[];
+}
+
+export interface ServiceDetail extends Service {
+  category: Pick<Category, 'id' | 'slug' | 'name'>;
+  tiers: PriceTier[];
+  optionGroups: ServiceOptionGroup[];
+  media: ServiceMedia[];
+}
+
+export interface ServiceCard extends Service {
+  coverImageKey: string | null;
+  fromPriceCents: number | null;
+}
+
+export interface CatalogSection<T> {
+  category: Category;
+  items: T[];
+}
+
+/** GET /public/catalog: todo lo que la web necesita en una llamada. */
+export interface PublicCatalog {
+  products: CatalogSection<ProductCard>[];
+  services: CatalogSection<ServiceCard>[];
+  fabrics: Fabric[];
+}
+
+/** Variante con su stock en el puesto consultado (POS / inventario). */
+export interface VariantStock extends ProductVariant {
+  productName: string;
   quantity: number;
 }
 
-export interface CreateOrderInput {
-  items: OrderItemInput[];
+// ── Cotizaciones ────────────────────────────────────────────────────────────
+
+/** POST /public/quotes → la API recalcula, guarda y devuelve el mensaje listo. */
+export interface CreateQuoteResponse {
+  code: string;
+  quote: EstimatedQuote;
+  /** Mensaje de buildQuoteMessage. */
+  message: string;
+  whatsappUrl: string;
 }
 
-/**
- * Reemplazo completo de los ítems de un pedido `pending` desde el CMS (P2.9).
- * Mismo shape que `CreateOrderInput` — el precio SIEMPRE se recalcula
- * server-side. Solo pedidos `source === 'storefront'` aceptan este reemplazo.
- */
-export interface UpdateOrderItemsInput {
-  items: OrderItemInput[];
+export interface QuoteRecord {
+  id: number;
+  code: string;
+  customerName: string;
+  phone: string;
+  note: string;
+  lines: EstimatedQuoteLine[];
+  estimatedTotalCents: number;
+  hasUnpricedLines: boolean;
+  status: QuoteStatus;
+  createdAt: string;
 }
 
-/** `pending` no es un destino válido: solo lo asigna la API al crear el pedido. */
-export interface OrderStatusUpdateInput {
-  status: Extract<OrderStatus, 'confirmed' | 'cancelled'>;
+// ── Ventas, pedidos, inventario ─────────────────────────────────────────────
+
+export interface SaleDetail extends Sale {
+  items: SaleItem[];
+  location: Pick<Location, 'id' | 'name' | 'receiptSeries'>;
+  sellerName: string | null;
+  /** listTotal − total (regateo). */
+  discountCents: number;
+  /** cashReceived − total; null si no hubo efectivo recibido. */
+  changeCents: number | null;
 }
 
-/** Pedido con sus ítems, como lo devuelve la API (GET /orders, GET /orders/me). */
-export interface OrderDto extends Order {
+export interface OrderDetail extends Order {
   items: OrderItem[];
+  payments: OrderPayment[];
+  paidCents: number;
+  balanceCents: number;
+  customer: Customer | null;
 }
 
-export interface RewardInput {
-  nameEs: string;
-  nameEn?: string;
-  descriptionEs?: string;
-  descriptionEn?: string;
-  pointsCost: number;
-  price: number;
-  discountPrice?: number;
-  isActive?: boolean;
-  displayOrder?: number;
+/** Fila del dashboard de pedidos pendientes / saldos por cobrar. */
+export interface OrderSummaryRow
+  extends Pick<Order, 'id' | 'code' | 'locationId' | 'customerName' | 'customerPhone' | 'status' | 'totalCents' | 'dueDate' | 'createdAt'> {
+  paidCents: number;
+  balanceCents: number;
 }
 
-export interface LoyaltyConfigUpdateInput {
-  pointsPerCurrencyUnit?: number;
-  minOrderAmountForPoints?: number;
+export interface InventoryMovementRow extends InventoryMovement {
+  productName: string;
+  variantLabel: string;
+  locationName: string;
+  userName: string | null;
 }
 
-/** Saldo de puntos del cliente logueado (GET /rewards o similar en P2.4/P2.8). */
-export interface PointsBalanceDto {
-  pointsBalance: number;
+/** Matriz de stock: una fila por variante, una columna por puesto. */
+export interface StockRow {
+  variantId: number;
+  productId: number;
+  productName: string;
+  variantLabel: string;
+  sku: string | null;
+  /** locationId → cantidad (ausente = 0). */
+  byLocation: Record<number, number>;
+  total: number;
 }
 
-/**
- * Respuesta de POST /rewards/:id/redeem: la redención creada, el pedido real
- * que generó (pendiente de aceptación del local) y el saldo restante.
- */
-export interface RedeemRewardResponse {
-  redemption: RewardRedemption;
-  order: OrderDto;
-  pointsBalance: number;
+// ── Caja ────────────────────────────────────────────────────────────────────
+
+export interface CashMethodTotal {
+  paymentMethod: string;
+  label: string;
+  /** Ventas + abonos con ese método. */
+  count: number;
+  totalCents: number;
 }
 
-/** Si se omite `period`, la API sortea/lista el mes calendario actual ('YYYY-MM'). */
-export interface DrawRaffleInput {
-  period?: string;
+export interface CashTopProduct {
+  description: string;
+  quantity: number;
+  totalCents: number;
+}
+
+export interface CashSessionTotals {
+  sessionId: number;
+  locationId: number;
+  openedAt: string;
+  openingCashCents: number;
+  salesCount: number;
+  voidedSalesCount: number;
+  salesTotalCents: number;
+  /** Descuento por regateo de las ventas no anuladas. */
+  salesDiscountCents: number;
+  orderPaymentsCount: number;
+  orderPaymentsCents: number;
+  /** salesTotal + orderPayments: ingresos de la sesión. */
+  incomeCents: number;
+  byMethod: CashMethodTotal[];
+  cashExpensesCents: number;
+  topProducts: CashTopProduct[];
+}
+
+/** En vivo (caja abierta) o base del snapshot. */
+export interface CashSessionSummary extends CashSessionTotals {
+  /** apertura + efectivo (ventas + abonos) − gastos de caja; nunca negativo. */
+  expectedCashCents: number;
+}
+
+export interface ReconciledCloseSnapshot extends CashSessionSummary {
+  reconciled: true;
+  closedAt: string;
+  countedCashCents: number;
+  /** contado − esperado: negativo = faltante. */
+  differenceCents: number;
+}
+
+export interface UnreconciledCloseSnapshot extends CashSessionTotals {
+  reconciled: false;
+  closedAt: string;
+}
+
+/** Foto inmutable guardada en `cash_sessions.close_snapshot_json`. */
+export type CashCloseSnapshot = ReconciledCloseSnapshot | UnreconciledCloseSnapshot;
+
+export function isReconciledSnapshot(snapshot: CashCloseSnapshot): snapshot is ReconciledCloseSnapshot {
+  return snapshot.reconciled;
+}
+
+export interface CashSessionDetail extends CashSession {
+  summary: CashSessionSummary | UnreconciledCloseSnapshot;
+  closeSnapshot: CashCloseSnapshot | null;
+}
+
+// ── Gastos ──────────────────────────────────────────────────────────────────
+
+export interface ExpenseCategoryNode extends ExpenseCategory {
+  expenseCount: number;
+  children: ExpenseCategoryNode[];
+}
+
+export interface ExpenseDayTotal {
+  date: string;
+  totalCents: number;
+}
+
+export interface ExpenseListResult extends PaginatedResult<Expense> {
+  totalCents: number;
+  dayTotals: ExpenseDayTotal[];
 }
