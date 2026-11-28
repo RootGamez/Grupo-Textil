@@ -1,0 +1,112 @@
+name = "sabor-llanero-api-dev"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Base D1 real de la cuenta (creada 2026-07-07). En dev (`wrangler dev`) la DB
+# es local (Miniflare); este id solo se usa para comandos --remote.
+[[d1_databases]]
+binding = "DB"
+database_name = "sabor-llanero"
+database_id = "REPLACE_WITH_FA_TEXTIL_D1_ID"
+migrations_dir = "migrations"
+
+# bucket_name es el nombre EXACTO del bucket real en Cloudflare.
+# remote = true -> en `wrangler dev` local, este binding usa el bucket REAL de
+# Cloudflare (no el R2 local), así las subidas quedan disponibles de una.
+# Requiere estar logueado: `pnpm wrangler login`. La base D1 sigue siendo local.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "sabor-llanero"
+remote = true
+
+# Emails transaccionales: NO hay binding. El Worker le pide el envío a una Lambda
+# de AWS (apps/mailer) vía HTTPS firmado; ver `src/lib/mailer.ts`. Se configura con
+# dos secrets (en dev local, sin ellos, simplemente no se envía nada):
+#   pnpm wrangler secret put MAIL_LAMBDA_URL --env production
+#   pnpm wrangler secret put MAIL_LAMBDA_SECRET --env production
+
+[vars]
+# JWT_SECRET real va como secret, NO acá:
+#   pnpm wrangler secret put JWT_SECRET
+# CUSTOMER_JWT_SECRET (P2.2): secret separado del de staff, misma mecánica:
+#   pnpm wrangler secret put CUSTOMER_JWT_SECRET
+ENVIRONMENT = "development"
+# CORS: en producción, descomentar y poner los dominios reales de web y (a futuro) cms.
+# En development (ENVIRONMENT="development") se permiten localhost:3000/5173/5174 automáticamente.
+# WEB_ORIGIN = "https://saborllanero.online"
+# CMS_ORIGIN = "https://cms.saborllanero.online" # el CMS aún no existe (fase 4)
+
+# Rate limiting nativo de Cloudflare (period solo admite 10 o 60 segundos).
+# namespace_id debe ser único por limitador dentro de la cuenta. Esta cuenta ya usa
+# 1001/1002 en Jaw-Project, por eso acá se usan 2001/2002.
+# LOGIN_LIMITER: frena fuerza bruta en /api/auth/login (10 intentos/min por IP).
+[[unsafe.bindings]]
+name = "LOGIN_LIMITER"
+type = "ratelimit"
+namespace_id = "2001"
+simple = { limit = 10, period = 60 }
+
+# EVENTS_LIMITER: frena flood de /api/events (público) — 60 eventos/min por IP.
+[[unsafe.bindings]]
+name = "EVENTS_LIMITER"
+type = "ratelimit"
+namespace_id = "2002"
+simple = { limit = 60, period = 60 }
+
+# CUSTOMER_AUTH_LIMITER (P2.2): frena fuerza bruta/spam en /customers/register,
+# /customers/login y /customers/change-password. Namespace 2003 (2001/2002 ya
+# ocupados acá; 1001/1002 en Jaw-Project).
+[[unsafe.bindings]]
+name = "CUSTOMER_AUTH_LIMITER"
+type = "ratelimit"
+namespace_id = "2003"
+simple = { limit = 10, period = 60 }
+
+# ============================================================================
+# PRODUCCIÓN — desplegar con:  pnpm wrangler deploy --env production
+# Los entornos de wrangler NO heredan vars ni bindings del nivel superior: todo
+# se redeclara acá.
+# Secret de producción (una sola vez):
+#   pnpm wrangler secret put JWT_SECRET --env production
+#   (idem CUSTOMER_JWT_SECRET, MAIL_LAMBDA_URL y MAIL_LAMBDA_SECRET: `make secrets`)
+# ============================================================================
+[env.production]
+name = "sabor-llanero-api"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+# CORS: orígenes permitidos (se aceptan varios separados por coma).
+# OJO: el PRIMER origen de WEB_ORIGIN (links de recuperación de clientes) y el de CMS_ORIGIN
+# (staff) deben estar también en ALLOWED_LINK_ORIGINS de la Lambda (apps/mailer). Si cambias
+# el orden o el dominio, actualiza esa variable o los emails se rechazarán (400).
+WEB_ORIGIN = "https://saborllanero.online,https://www.saborllanero.online"
+CMS_ORIGIN = "https://cms.saborllanero.online"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "sabor-llanero"
+database_id = "REPLACE_WITH_FA_TEXTIL_D1_ID"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "sabor-llanero"
+
+[[env.production.unsafe.bindings]]
+name = "LOGIN_LIMITER"
+type = "ratelimit"
+namespace_id = "2001"
+simple = { limit = 10, period = 60 }
+
+[[env.production.unsafe.bindings]]
+name = "EVENTS_LIMITER"
+type = "ratelimit"
+namespace_id = "2002"
+simple = { limit = 60, period = 60 }
+
+[[env.production.unsafe.bindings]]
+name = "CUSTOMER_AUTH_LIMITER"
+type = "ratelimit"
+namespace_id = "2003"
+simple = { limit = 10, period = 60 }

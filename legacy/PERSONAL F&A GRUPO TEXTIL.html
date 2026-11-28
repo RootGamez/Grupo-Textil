@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F&A GRUPO TEXTIL | Catálogo y cotizador</title>
+<style>
+:root{--blue:#1687cf;--navy:#073b70;--pale:#eaf6ff;--bg:#f4f9fd;--ink:#183650;--muted:#61788b;--line:#d8e9f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#fff,#dff2ff);padding:26px max(20px,calc((100% - 1160px)/2));border-bottom:4px solid var(--blue)}
+.brand{font-weight:900;font-size:clamp(30px,5vw,48px);color:var(--navy);letter-spacing:-1.5px}.brand small{display:block;font-size:15px;letter-spacing:5px;color:var(--blue)}
+header p{color:var(--muted);margin:14px 0 0}
+nav{position:sticky;top:0;background:white;z-index:3;display:flex;gap:8px;padding:11px max(14px,calc((100% - 1160px)/2));overflow:auto;border-bottom:1px solid var(--line)}
+nav a{white-space:nowrap;text-decoration:none;background:var(--pale);color:var(--navy);padding:10px 14px;border-radius:25px;font-weight:700;font-size:14px}
+main{max-width:1160px;margin:28px auto;padding:0 18px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:22px}.hero h1{margin:0;color:var(--navy)}.hero p{color:var(--muted);margin:6px 0}
+.pill{background:var(--navy);color:white;border-radius:30px;padding:10px 16px;font-weight:700}
+h2{color:var(--navy)}.section{margin:28px 0;scroll-margin-top:70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px #0a47720c}
+.art{height:130px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#e6f6ff,#8bcdf5)}
+.card:nth-child(2) .art{background:linear-gradient(135deg,#e2f0ff,#7bb8e9)}.card:nth-child(3) .art{background:linear-gradient(135deg,#edf2f7,#b4c9da)}
+.card:nth-child(4) .art{background:linear-gradient(135deg,#dff4ff,#83c5ed)}.card:nth-child(5) .art{background:linear-gradient(135deg,#e1f2ff,#5aa5dc)}
+.cardbody{padding:17px}.card h3{margin:0 0 8px;color:var(--navy)}.card p{font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 9px}.card ul{padding-left:19px;line-height:1.7;font-size:14px;margin:8px 0 0}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 18px #0a47720c}
+.fabricgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.fabric{background:#f0f8fe;border-left:4px solid var(--blue);border-radius:10px;padding:12px}.fabric b{display:block;color:var(--navy);margin-bottom:4px}.fabric span{font-size:13px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #c8ddea;border-radius:10px;background:white;color:var(--ink);font:inherit}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--pale);color:var(--navy)}button.remove{background:#fff0f0;color:#a32929;padding:8px 10px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;margin-top:15px;min-width:620px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--navy);background:#f2f9fe}td input{min-width:75px;padding:8px}
+.total{display:flex;justify-content:flex-end;align-items:center;gap:20px;padding:18px 0;font-size:18px;font-weight:800;color:var(--navy)}.total strong{font-size:26px}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:9px;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+@media(max-width:600px){main{padding:0 12px}.panel{padding:14px}.hero{align-items:flex-start}.total{justify-content:space-between}}
+@media print{nav,.no-print,button{display:none!important}body{background:white}.panel,.card{box-shadow:none;break-inside:avoid}main{max-width:none}}
+</style></head>
+<body>
+<header><div class="brand">F&A <small>GRUPO TEXTIL</small></div><p>Catálogo textil y cotizador · Calidad, creatividad y compromiso en cada detalle.</p></header>
+<nav><a href="#catalogo">Catálogo</a><a href="#bordados">Bordados</a><a href="#sublimados">Sublimados</a><a href="#estampados">Estampados</a><a href="#telas">Telas</a><a href="#deportiva">Confección deportiva</a><a href="#cotizador">Cotizador</a></nav>
+<main>
+<div class="hero"><div><h1>Bienvenido a nuestro catálogo</h1><p>Consulta nuestros servicios y prepara cotizaciones en soles peruanos.</p></div><span class="pill">Moneda: S/ PEN</span></div>
+<section class="section" id="catalogo"><h2>Catálogo de servicios</h2><div class="grid">
+<article class="card" id="bordados"><div class="art">🧵</div><div class="cardbody"><h3>1. Bordados</h3><p>Acabados para prendas, uniformes, gorras y accesorios.</p><ul><li>Computarizado</li><li>3D / alto relieve</li><li>Plano y satinado</li><li>Parches bordados</li><li>Personalizado</li></ul></div></article>
+<article class="card" id="sublimados"><div class="art">🎨</div><div class="cardbody"><h3>2. Sublimados</h3><p>Diseños a color para prendas y artículos compatibles.</p><ul><li>Sublimado total</li><li>Localizado</li><li>Deportivo</li><li>Diseños personalizados</li><li>En poliéster</li></ul></div></article>
+<article class="card" id="estampados"><div class="art">👕</div><div class="cardbody"><h3>3. Estampados</h3><p>Aplicación de logotipos, nombres e ilustraciones.</p><ul><li>Serigrafía</li><li>DTF textil</li><li>Vinil textil</li><li>Plastisol</li><li>Alto relieve</li><li>Personalizado</li></ul></div></article>
+<article class="card" id="deportiva"><div class="art">🏃</div><div class="cardbody"><h3>5. Confección de ropa deportiva</h3><p>Prendas funcionales para equipos, empresas y grupos.</p><ul><li>Polos deportivos</li><li>Shorts y bermudas</li><li>Pantalones y buzos</li><li>Conjuntos y casacas</li><li>Uniformes deportivos</li><li>Confección a medida</li></ul></div></article>
+</div></section>
+<section class="section panel" id="telas"><h2>4. Catálogo de telas</h2><p class="hint">Orden orientativo desde tejidos ligeros hasta opciones más pesadas. El grosor real depende del gramaje, composición y construcción de cada proveedor.</p><div class="fabricgrid">
+<div class="fabric"><b>Jersey 30/1</b><span>Ligero · polos y prendas frescas</span></div><div class="fabric"><b>Jersey 24/1</b><span>Ligero a medio · polos</span></div><div class="fabric"><b>Jersey 20/1</b><span>Medio · prendas casuales</span></div><div class="fabric"><b>Rib</b><span>Elástico · cuellos y puños</span></div><div class="fabric"><b>Interlock</b><span>Doble tejido · prendas suaves</span></div><div class="fabric"><b>Piqué</b><span>Textura · polos tipo camisa</span></div><div class="fabric"><b>Franela</b><span>Suave · prendas abrigadoras</span></div><div class="fabric"><b>French Terry</b><span>Medio a grueso · buzos</span></div><div class="fabric"><b>Felpa</b><span>Gruesa · polerones</span></div><div class="fabric"><b>Drill</b><span>Resistente · uniformes</span></div><div class="fabric"><b>Denim</b><span>Pesado · prendas casuales</span></div><div class="fabric"><b>Taslan y telas técnicas</b><span>Deportivas y exteriores; varían según acabado</span></div>
+</div></section>
+<section class="section panel" id="cotizador"><h2>Cotizador F&A</h2><p class="hint">Registra cada servicio o producto. Puedes cotizar por unidad y ver automáticamente el total según la cantidad. Ingresa tus propios precios; no hay tarifas predeterminadas.</p>
+<div class="formgrid"><div><label for="cliente">Cliente</label><input id="cliente" placeholder="Nombre del cliente"></div><div><label for="fecha">Fecha</label><input id="fecha" type="date"></div><div><label for="nota">Detalle general</label><input id="nota" placeholder="Ej. logo en pecho, talla..."></div></div>
+<div class="formgrid"><div><label for="categoria">Categoría</label><select id="categoria"><option>Bordados</option><option>Sublimados</option><option>Estampados</option><option>Telas</option><option>Confección deportiva</option><option>Otro</option></select></div><div><label for="producto">Descripción</label><input id="producto" placeholder="Ej. polo deportivo sublimado"></div><div><label for="cantidad">Cantidad</label><input id="cantidad" type="number" min="1" step="1" value="1"></div><div><label for="precio">Precio unitario (S/)</label><input id="precio" type="number" min="0" step="0.01" placeholder="0.00"></div></div>
+<div class="actions no-print"><button id="agregar">+ Agregar al cotizador</button><button class="secondary" id="limpiar">Limpiar cotización</button></div>
+<div class="tablewrap"><table><thead><tr><th>Categoría</th><th>Descripción</th><th>Cantidad</th><th>Precio unit. (S/)</th><th>Subtotal (S/)</th><th class="no-print">Acción</th></tr></thead><tbody id="items"><tr><td colspan="6" class="hint">Todavía no hay productos agregados.</td></tr></tbody></table></div>
+<div class="total"><span>Total de cotización</span><strong id="total">S/ 0.00</strong></div>
+<div class="actions no-print"><button id="imprimir">Imprimir / Guardar PDF</button><button class="secondary" id="copiar">Copiar resumen</button></div>
+<p class="hint">Nota: esta primera versión permite elaborar e imprimir cotizaciones desde el navegador. Los datos no se envían a un servidor ni se sincronizan entre dispositivos.</p>
+</section>
+</main><footer>© F&A GRUPO TEXTIL · Catálogo y cotizador referencial · Precios sujetos a confirmación.</footer>
+<script>
+const $=id=>document.getElementById(id);let items=[];
+const money=n=>'S/ '+Number(n).toFixed(2);
+function render(){const body=$('items');if(!items.length){body.innerHTML='<tr><td colspan="6" class="hint">Todavía no hay productos agregados.</td></tr>';}else{body.innerHTML=items.map((x,i)=>`<tr><td>${esc(x.cat)}</td><td>${esc(x.desc)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.qty*x.price)}</td><td class="no-print"><button class="remove" onclick="removeItem(${i})">Quitar</button></td></tr>`).join('');}$('total').textContent=money(items.reduce((s,x)=>s+x.qty*x.price,0));}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+window.removeItem=i=>{items.splice(i,1);render();};
+$('agregar').onclick=()=>{const desc=$('producto').value.trim(),qty=Number($('cantidad').value),price=Number($('precio').value);if(!desc||!Number.isFinite(qty)||qty<1||!Number.isFinite(price)||price<0){alert('Completa la descripción, una cantidad válida y el precio unitario.');return;}items.push({cat:$('categoria').value,desc,qty,price});$('producto').value='';$('cantidad').value=1;$('precio').value='';render();};
+$('limpiar').onclick=()=>{if(confirm('¿Deseas borrar todos los artículos de esta cotización?')){items=[];render();}};
+$('imprimir').onclick=()=>window.print();
+$('copiar').onclick=async()=>{const lines=['F&A GRUPO TEXTIL','Cliente: '+$('cliente').value,'Fecha: '+$('fecha').value,'Detalle: '+$('nota').value,'',...items.map(x=>`${x.cat} | ${x.desc} | ${x.qty} x ${money(x.price)} = ${money(x.qty*x.price)}`),'','TOTAL: '+$('total').textContent].join('\n');try{await navigator.clipboard.writeText(lines);alert('Resumen copiado.');}catch(e){alert(lines);}};
+$('fecha').value=new Date().toISOString().slice(0,10);render();
+</script></body></html>
