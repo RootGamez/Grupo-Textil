@@ -76,10 +76,35 @@ export interface StepItem {
 }
 
 export const STEPS: readonly StepItem[] = [
-  { n: 1, title: "Cuéntanos tu idea", text: "Escríbenos por WhatsApp o visítanos en el puesto. Mientras más detalles, mejor." },
-  { n: 2, title: "Te cotizamos", text: "Te damos un precio claro según la prenda, el acabado y la cantidad." },
-  { n: 3, title: "Confeccionamos y entregamos", text: "Trabajamos cada detalle con dedicación y te avisamos cuando esté listo." },
+  {
+    n: 1,
+    title: "Consulta y cotización",
+    text: "Escríbenos por WhatsApp y envíanos imágenes de referencia, fotos o diseños de lo que quieres estampar, bordar o confeccionar. Evaluamos tu solicitud y te enviamos la cotización.",
+  },
+  {
+    n: 2,
+    title: "Entrega del material",
+    text: "Aprobada la cotización, nos haces llegar el material a trabajar: tela, polos, camisas, prendas u otro, según el servicio.",
+  },
+  {
+    n: 3,
+    title: "Pago del adelanto",
+    text: "Para programar tu pedido se requiere un adelanto del 50% del monto total. Con este pago se confirma tu pedido.",
+  },
+  {
+    n: 4,
+    title: "Realización del trabajo",
+    text: "Con el material recibido y el adelanto confirmado, hacemos el trabajo según las indicaciones, medidas y diseño que coordinamos.",
+  },
+  {
+    n: 5,
+    title: "Cancelación y entrega",
+    text: "Al terminar te avisamos que tu pedido está listo. Para entregártelo se cancela el 50% restante del monto acordado.",
+  },
 ];
+
+export const STEPS_NOTE =
+  "Para evitar confusiones y garantizar una buena organización, todos los pedidos siguen este proceso.";
 
 export interface ValueItem {
   icon: IconName;
