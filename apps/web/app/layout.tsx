@@ -1,27 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed, Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { QuoteProvider } from "@/lib/quote";
 import { siteConfig } from "@/lib/siteConfig";
 import "./globals.css";
 
-const barlowCondensed = Barlow_Condensed({
-  weight: ["500", "600", "700", "800"],
-  subsets: ["latin"],
+// Fuentes autoalojadas (app/fonts, subset latin de @fontsource, licencia OFL).
+// No se usa next/font/google: descarga de Google en cada build y en Cloudflare
+// Workers Builds Google devolvió para Caveat una URL sin extensión que rompe
+// el loader de Next. Así el build no depende de la red.
+const barlowCondensed = localFont({
+  src: [
+    { path: "./fonts/barlow-condensed-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/barlow-condensed-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
   variable: "--font-barlow-condensed",
   display: "swap",
 });
 
-const barlow = Barlow({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
+const barlow = localFont({
+  src: [
+    { path: "./fonts/barlow-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/barlow-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/barlow-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-barlow",
   display: "swap",
 });
 
-const caveat = Caveat({
-  weight: ["600", "700"],
-  subsets: ["latin"],
+const caveat = localFont({
+  src: [
+    { path: "./fonts/caveat-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/caveat-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-caveat",
   display: "swap",
 });
