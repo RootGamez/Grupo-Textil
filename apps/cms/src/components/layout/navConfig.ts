@@ -42,6 +42,8 @@ export interface NavItem {
 export interface NavGroup {
   id: string;
   label: string;
+  /** Icono de la fila del grupo en el menú lateral. */
+  icon?: NavIcon;
   items: readonly NavItem[];
 }
 
@@ -53,11 +55,13 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     id: 'inicio',
+    icon: LayoutDashboard,
     label: 'Inicio',
     items: [{ to: '/', label: 'Inicio', icon: LayoutDashboard, end: true, roles: ADMIN_ONLY }],
   },
   {
     id: 'vender',
+    icon: ShoppingCart,
     label: 'Vender',
     items: [
       { to: '/pos', label: 'Punto de venta', shortLabel: 'Vender', icon: ShoppingCart, roles: ALL_ROLES },
@@ -69,11 +73,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     id: 'stock',
+    icon: Boxes,
     label: 'Stock',
     items: [{ to: '/inventario', label: 'Inventario', shortLabel: 'Stock', icon: Boxes, roles: ALL_ROLES }],
   },
   {
     id: 'catalogo',
+    icon: Shirt,
     label: 'Catálogo',
     items: [
       { to: '/catalogo/productos', label: 'Productos', icon: Shirt, roles: ADMIN_ONLY },
@@ -84,6 +90,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     id: 'clientes',
+    icon: Users,
     label: 'Clientes',
     items: [
       { to: '/clientes', label: 'Clientes', icon: Users, roles: ADMIN_ONLY },
@@ -92,6 +99,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     id: 'finanzas',
+    icon: Wallet,
     label: 'Finanzas',
     items: [
       { to: '/gastos', label: 'Gastos', icon: Receipt, end: true, roles: ADMIN_ONLY },
@@ -101,6 +109,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   },
   {
     id: 'ajustes',
+    icon: UserCog,
     label: 'Ajustes',
     items: [
       { to: '/web/whatsapp', label: 'WhatsApp', icon: MessageCircle, roles: ADMIN_ONLY },
