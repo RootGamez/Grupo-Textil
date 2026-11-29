@@ -61,9 +61,9 @@ export const PRODUCTS: readonly ProductItem[] = [
   { id: "escolares", icon: "cap", title: "Uniformes escolares", fabric: "tx-jersey-l", light: true },
   { id: "deportivos", icon: "shirt", title: "Conjuntos deportivos", fabric: "tx-taslan" },
   { id: "polos-shorts", icon: "shirt", title: "Polos y shorts", fabric: "tx-pique", light: true },
-  { id: "medias", icon: "sock", title: "Medias y medias de fútbol", fabric: "tx-rib" },
+  { id: "medias", icon: "sock", title: "Medias y medias de fútbol", fabric: "tx-gingham", light: true },
   { id: "interior", icon: "layers", title: "Ropa interior", fabric: "tx-interlock", light: true },
-  { id: "accesorios", icon: "shield", title: "Accesorios deportivos", fabric: "tx-terry", light: true },
+  { id: "accesorios", icon: "shield", title: "Accesorios deportivos", fabric: "tx-jersey-w", light: true },
 ];
 
 /** Detalle bajo la grilla de productos. */

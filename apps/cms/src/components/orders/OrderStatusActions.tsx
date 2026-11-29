@@ -44,7 +44,7 @@ function ConfirmBody({ order, action, onChanged, onClose }: { order: OrderDetail
             : `${order.code} · ${order.customerName}`}
       </DialogDescription>
       {cancelling && activePayments.length > 0 && (
-        <p className="rounded-lg bg-[#cfeafb] px-3 py-2 text-sm font-semibold text-[#08507f]">
+        <p className="rounded-lg border-2 border-dashed border-[#0a6aa8]/45 bg-white px-3 py-2 text-sm font-semibold text-[#08507f]">
           Hay {activePayments.length} abono(s) por {formatPEN(order.paidCents)}. Anúlalos si los devuelves.
         </p>
       )}

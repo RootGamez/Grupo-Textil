@@ -6,10 +6,10 @@ const HIGHLIGHTS = ["Uniformes escolares y deportivos", "Bordado, estampado y su
 
 export function Hero() {
   return (
-    <section id="inicio" aria-labelledby="hero-title" className="tx-drill picado-b overflow-hidden text-white">
+    <section id="inicio" aria-labelledby="hero-title" className="tx-blanca overflow-hidden border-b-2 border-dashed border-[#3aaee8]/45 text-[var(--ink)]">
       <div className="container-fa grid items-center gap-8 pb-10 pt-8 md:grid-cols-[1.1fr_.9fr] md:gap-10 md:pb-16 md:pt-20">
         <div>
-          <p className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-head text-[14px] font-bold uppercase tracking-[.14em] text-[#cfeafb]">
+          <p className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-head text-[14px] font-bold uppercase tracking-[.14em] text-[var(--blue-d)]">
             <span>Empresa familiar</span>
             <span aria-hidden="true">·</span>
             <span>Más de 20 años</span>
@@ -18,30 +18,29 @@ export function Hero() {
           </p>
           <h1
             id="hero-title"
-            className="m-0 mb-4 font-head text-[44px] font-extrabold uppercase leading-[.95] min-[400px]:text-[52px] md:text-[76px]"
-            style={{ textShadow: "0 2px 0 rgba(0,0,0,.22)" }}
+            className="m-0 mb-4 font-head text-[44px] font-extrabold uppercase leading-[.95] text-[var(--navy)] min-[400px]:text-[52px] md:text-[76px]"
           >
             Tú imaginas,
             <br />
-            nosotros lo <span className="text-[#cfeafb]">hacemos realidad</span>
+            nosotros lo <span className="text-[var(--blue-d)]">hacemos realidad</span>
           </h1>
-          <p className="mb-5 max-w-[46ch] text-[17px] leading-relaxed text-[#eaf5fd] md:text-lg">
+          <p className="mb-5 max-w-[46ch] text-[17px] leading-relaxed text-[var(--ink)] md:text-lg">
             Diseñamos, confeccionamos y personalizamos prendas con dedicación y cariño por cada detalle. Una historia
             familiar que sigue vistiendo nuevas generaciones.
           </p>
 
           <div className="flex flex-col gap-3 min-[480px]:flex-row">
-            <WovenButton href={siteConfig.whatsapp.url} external variant="blanca" className="min-[480px]:min-w-[230px]">
+            <WovenButton href={siteConfig.whatsapp.url} external className="min-[480px]:min-w-[230px]">
               <WhatsAppIcon /> Cotizar por WhatsApp
             </WovenButton>
-            <WovenButton href="/catalogo/" variant="denim">
+            <WovenButton href="/catalogo/" variant="hilo">
               Ver catálogo
             </WovenButton>
           </div>
 
           <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0">
             {HIGHLIGHTS.map((item) => (
-              <li key={item} className="rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-[14px] font-semibold text-white">
+              <li key={item} className="rounded-full border-2 border-dashed border-[var(--navy)]/60 bg-white px-3 py-1.5 text-[14px] font-semibold text-[var(--navy)]">
                 {item}
               </li>
             ))}
@@ -50,7 +49,7 @@ export function Hero() {
 
         <div className="relative mx-auto w-full max-w-[460px] pb-6">
           <figure
-            className="cosido relieve m-0 rotate-[1.5deg] overflow-hidden bg-white p-2"
+            className="cosido relieve m-0 rotate-[1.5deg] overflow-hidden border border-[var(--line)] bg-white p-2"
             style={{ ["--r" as string]: "14px", ["--si" as string]: "6px", ["--thread" as string]: "rgba(10,106,168,.5)" }}
           >
             <img

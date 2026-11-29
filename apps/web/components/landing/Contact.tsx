@@ -40,7 +40,7 @@ export function Contact() {
 
         <div className="grid gap-3">
           <ul
-            className="cosido relieve m-0 grid list-none gap-3 bg-white p-4 md:p-5"
+            className="cosido relieve m-0 grid list-none gap-3 border border-[var(--line)] bg-white p-4 md:p-5"
             style={{ ["--r" as string]: "12px", ["--thread" as string]: "rgba(10,106,168,.35)" }}
           >
             {ROWS.map((row) => (
@@ -64,7 +64,7 @@ export function Contact() {
 
           <ul className="m-0 grid list-none gap-2 p-0">
             {siteConfig.stalls.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg bg-[#eef8fe] px-4 py-3">
+              <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg border-2 border-dashed border-[var(--navy)]/45 bg-white px-4 py-3">
                 <span>
                   <b className="block text-[16px] text-[var(--navy)]">{s.place}</b>
                   <small className="text-[14px] text-[var(--ink)]">{s.note}</small>

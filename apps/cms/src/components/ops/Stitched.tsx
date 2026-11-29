@@ -8,16 +8,16 @@ export const FABRIC = {
   sky: '#3aaee8',
   mid: '#1279bb',
   light: '#cfeafb',
-  bg: '#f2f9fe',
+  bg: '#ffffff',
   ink: '#0b3550',
 } as const;
 
 const STITCH =
-  "relative rounded-xl bg-card text-card-foreground after:pointer-events-none after:absolute after:inset-[5px] after:rounded-[8px] after:border-2 after:border-dashed after:border-[#0a6aa8]/25 after:content-['']";
+  "relative rounded-xl bg-card text-card-foreground after:pointer-events-none after:absolute after:inset-[5px] after:rounded-[8px] after:border-2 after:border-dashed after:border-[#0a6aa8]/40 after:content-['']";
 
 /** Tarjeta con costura punteada (borde discontinuo interior), el sello del CMS. */
 export function Stitched({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn(STITCH, 'shadow-[0_2px_0_rgba(4,34,63,0.08)]', className)} {...props} />;
+  return <div className={cn(STITCH, 'border border-border shadow-[var(--sombra)]', className)} {...props} />;
 }
 
 /** Título de sección con línea de ruedo: texto condensado en mayúsculas + hilo punteado. */

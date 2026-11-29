@@ -21,7 +21,7 @@ export function BottomNav({ onOpenMenu }: BottomNavProps) {
   return (
     <nav
       aria-label="Accesos rápidos"
-      className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-navy bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex border-t-2 border-dashed border-navy/40 bg-white shadow-[0_-1px_2px_rgba(15,23,32,0.06)] pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -31,7 +31,7 @@ export function BottomNav({ onOpenMenu }: BottomNavProps) {
             to={item.to}
             end={item.end}
             className={({ isActive }) =>
-              cn(ITEM_CLASS, isActive ? 'bg-tape text-deep' : 'text-navy hover:bg-muted')
+              cn(ITEM_CLASS, isActive ? 'bg-navy text-white' : 'text-navy hover:bg-muted')
             }
           >
             <Icon className="size-6" aria-hidden="true" />

@@ -76,7 +76,7 @@ export function PosWorkspace({ catalog, location, methods, adminLocationId, onSo
         </Button>
       </div>
       <Sheet open={cartOpen} onOpenChange={setCartOpen}>
-        <SheetContent className="w-full max-w-md overflow-y-auto bg-bg p-3">
+        <SheetContent className="w-full max-w-md overflow-y-auto tx-blanca p-3">
           <SheetTitle className="sr-only">Ticket</SheetTitle>
           {cart}
         </SheetContent>

@@ -24,7 +24,7 @@ export function RankedBars({ rows, empty = 'Sin datos en este período.' }: { ro
             <span className="min-w-0 truncate font-semibold">{row.label}</span>
             <span className="shrink-0 font-display text-base font-extrabold tabular-nums text-[#0a6aa8]">{row.display ?? formatPEN(row.value)}</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-[#cfeafb]" aria-hidden="true">
+          <div className="h-2.5 overflow-hidden rounded-full bg-[#e6ebef]" aria-hidden="true">
             <div className="h-full rounded-full bg-[#1279bb]" style={{ width: `${barPercent(row.value, max)}%` }} />
           </div>
           {row.hint && <p className="text-xs text-text-muted">{row.hint}</p>}

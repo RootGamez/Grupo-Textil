@@ -11,7 +11,7 @@ import { Steps } from "@/components/landing/Steps";
 
 export default function HomePage() {
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="tx-blanca min-h-dvh">
       <Nav />
       <main>
         <Hero />

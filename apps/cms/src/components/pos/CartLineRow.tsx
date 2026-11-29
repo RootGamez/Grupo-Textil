@@ -70,7 +70,7 @@ export function CartLineRow({ row, maxDiscountBp, onQuantity, onPrice, onRemove 
         <span className="font-display text-xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(row.lineTotalCents)}</span>
       </div>
       {row.upsell && (
-        <p className="rounded-md bg-[#cfeafb] px-2.5 py-1.5 text-xs font-semibold text-[#08507f]">
+        <p className="rounded-md border-2 border-dashed border-[#0a6aa8]/45 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#08507f]">
           Lleva {row.upsell.minQty} en total y baja a {formatPEN(row.upsell.unitPriceCents)} c/u.
         </p>
       )}

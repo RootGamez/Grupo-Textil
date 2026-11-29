@@ -14,7 +14,7 @@ interface SessionBarProps {
 export function SessionBar({ stallName, session }: SessionBarProps) {
   const summary = liveSummary(session);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#cfeafb] px-4 py-2.5 text-[#08507f]">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-dashed border-[#0a6aa8]/45 bg-white px-4 py-2.5 text-[#08507f]">
       <p className="font-display text-base font-extrabold uppercase tracking-wide">{stallName}</p>
       <p className="text-sm">
         Caja abierta {formatLimaDateTime(session.openedAt)}

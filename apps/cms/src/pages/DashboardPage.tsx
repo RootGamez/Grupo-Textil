@@ -80,7 +80,7 @@ export default function DashboardPage() {
       </QueryState>
 
       {(negative.data?.length ?? 0) > 0 && (
-        <Link to="/reportes" className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-[#0a6aa8]/30 bg-[#cfeafb] px-4 py-3 font-semibold text-[#08507f]">
+        <Link to="/reportes" className="flex min-h-14 items-center gap-3 rounded-xl border-2 border-[#0a6aa8]/30 bg-white px-4 py-3 font-semibold text-[#08507f]">
           <PackageX className="size-6 shrink-0" aria-hidden="true" />
           Hay {negative.data?.length} variantes con stock negativo. Corrígelas con un ajuste de inventario.
         </Link>

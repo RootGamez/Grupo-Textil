@@ -48,7 +48,7 @@ export function CloseRegisterForm({ sessionId, expectedCashCents, onClosed }: Cl
         <>
           <SolesField label="Efectivo contado" valueCents={counted} onChange={setCounted} size="lg" hint={expectedCashCents === null ? undefined : `Esperado: ${formatPEN(expectedCashCents)}`} />
           {info && (
-            <p role="status" className="rounded-lg bg-[#cfeafb] px-4 py-3 text-center font-display text-xl font-extrabold uppercase text-[#08507f]">
+            <p role="status" className="rounded-lg border-2 border-dashed border-[#0a6aa8]/45 bg-white px-4 py-3 text-center font-display text-xl font-extrabold uppercase text-[#08507f]">
               {info.tone === 'ok' ? '✔ ' : info.tone === 'short' ? '▼ ' : '▲ '}
               {info.text}
             </p>

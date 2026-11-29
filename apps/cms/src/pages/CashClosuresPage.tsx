@@ -20,7 +20,7 @@ function ClosedNotice({ view }: { view: CashSessionView }) {
   const snapshot = view.closeSnapshot;
   const diff = snapshot?.reconciled ? differenceInfo(snapshot.differenceCents) : null;
   return (
-    <div role="status" className="rounded-xl bg-[#cfeafb] px-4 py-3 text-[#08507f]">
+    <div role="status" className="rounded-xl border-2 border-dashed border-[#0a6aa8]/45 bg-white px-4 py-3 text-[#08507f]">
       <p className="font-display text-lg font-extrabold uppercase">Caja cerrada</p>
       <p className="text-sm">{diff ? diff.text : 'Se cerró sin cuadrar el efectivo.'}</p>
     </div>

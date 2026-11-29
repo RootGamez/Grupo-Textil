@@ -7,7 +7,7 @@ export function Products() {
     <section
       id="productos"
       aria-labelledby="productos-title"
-      className="tx-linen border-y-2 border-dashed border-[#3aaee8]/40 py-12 md:py-16"
+      className="tx-blanca border-y-2 border-dashed border-[#3aaee8]/40 py-12 md:py-16"
     >
       <div className="container-fa">
         <header className="mb-6 max-w-2xl">

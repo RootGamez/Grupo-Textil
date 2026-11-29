@@ -74,7 +74,7 @@ function Body({ totalCents, lines, methods, locationId, onClose, onSold }: Omit<
           </div>
           <SolesField label="Me dieron" valueCents={received} onChange={setReceived} size="lg" error={cashShort ? 'No alcanza para el total' : undefined} />
           {change !== null && (
-            <p className="rounded-lg bg-[#1279bb]/15 px-4 py-3 text-center font-display text-2xl font-extrabold uppercase text-[#1279bb]">
+            <p className="rounded-lg border-2 border-dashed border-[#0a6aa8]/45 bg-white px-4 py-3 text-center font-display text-2xl font-extrabold uppercase text-[#1279bb]">
               Vuelto {formatPEN(change)}
             </p>
           )}

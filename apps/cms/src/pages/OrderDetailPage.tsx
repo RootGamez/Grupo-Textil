@@ -96,7 +96,7 @@ function OrderDetailView({ orderId }: { orderId: number }) {
                 Creado {formatLimaDateTime(order.createdAt)} ·{' '}
                 <b>{closed ? (order.dueDate ? `Fecha de entrega ${formatLocalDay(order.dueDate)}` : 'Sin fecha de entrega') : dueLabel(order.dueDate, today)}</b>
               </p>
-              {order.notes && <p className="rounded-lg bg-[#cfeafb] px-3 py-2 text-sm text-[#08507f]">{order.notes}</p>}
+              {order.notes && <p className="rounded-lg border-2 border-dashed border-[#0a6aa8]/45 bg-white px-3 py-2 text-sm text-[#08507f]">{order.notes}</p>}
               {order.status === 'cancelled' && <p className="text-sm font-semibold text-[#08507f]">Cancelado: {order.cancelReason}</p>}
               {order.status === 'delivered' && order.deliveredAt && <p className="text-sm font-semibold text-[#08507f]">Entregado {formatLimaDateTime(order.deliveredAt)}</p>}
             </Stitched>

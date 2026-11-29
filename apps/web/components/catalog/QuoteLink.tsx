@@ -8,7 +8,7 @@ export function QuoteLink() {
   const { count, hydrated } = useQuote();
   const showCount = hydrated && count > 0;
   return (
-    <WovenButton href="/cotizacion/" mini variant="blanca">
+    <WovenButton href="/cotizacion/" mini variant="tejida">
       Mi cotización
       {showCount && (
         <span className="cat-badge" aria-label={`${count} ${count === 1 ? "unidad" : "unidades"}`}>

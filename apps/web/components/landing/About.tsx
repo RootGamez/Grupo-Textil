@@ -8,7 +8,7 @@ export function About() {
     <section id="nosotros" aria-labelledby="nosotros-title" className="container-fa py-12 md:py-16">
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
         <div className="grid gap-2.5">
-          <figure className="cosido relieve m-0 bg-white p-1.5" style={FRAME_STYLE}>
+          <figure className="cosido relieve m-0 border border-[var(--line)] bg-white p-1.5" style={FRAME_STYLE}>
             <img
               src="/img/taller-maquina.jpg"
               alt="Costurero trabajando en una máquina industrial junto a una ventana"
@@ -19,7 +19,7 @@ export function About() {
               className="aspect-[16/10] w-full rounded-lg object-cover"
             />
           </figure>
-          <figure className="cosido relieve m-0 bg-white p-1.5" style={FRAME_STYLE}>
+          <figure className="cosido relieve m-0 border border-[var(--line)] bg-white p-1.5" style={FRAME_STYLE}>
             <img
               src="/img/manos-costura.jpg"
               alt="Primer plano de manos guiando una tela en una máquina de coser"
@@ -48,7 +48,7 @@ export function About() {
 
           <ul className="m-0 grid list-none gap-2.5 p-0 min-[480px]:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
             {VALUES.map((v) => (
-              <li key={v.title} className="flex items-center gap-3 rounded-lg bg-[#eef8fe] px-3 py-3 text-[15px] font-semibold text-[var(--ink)]">
+              <li key={v.title} className="flex items-center gap-3 rounded-lg border-2 border-dashed border-[var(--navy)]/45 bg-white px-3 py-3 text-[15px] font-semibold text-[var(--ink)]">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--navy)] text-white">
                   <Icon name={v.icon} className="size-5" />
                 </span>

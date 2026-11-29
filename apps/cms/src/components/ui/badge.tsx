@@ -15,7 +15,7 @@ const badgeVariants = cva('tag-sew', {
       sky: 'bg-thread text-white [--thread:rgba(255,255,255,.55)]',
       danger: 'bg-thread text-white [--thread:rgba(255,255,255,.55)]',
       success: 'bg-success text-success-foreground [--thread:rgba(255,255,255,.55)]',
-      info: 'bg-info-bg text-info-fg [--thread:rgba(8,80,127,.45)]',
+      info: 'bg-info-bg text-info-fg border border-navy/30 [--thread:rgba(8,80,127,.45)]',
       warning: 'bg-warning-bg text-warning-fg [--thread:rgba(255,255,255,.55)]',
       muted: 'bg-muted text-muted-foreground [--thread:rgba(77,107,128,.45)]',
       outline: 'bg-white text-ink [--thread:rgba(11,53,80,.4)] border border-input',

@@ -6,7 +6,7 @@ const LINK_CLASS =
 
 export function Nav() {
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-dashed border-[#3aaee8]/45 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b-2 border-dashed border-[#3aaee8]/45 bg-white/95 shadow-[0_1px_2px_rgba(15,23,32,.06)] backdrop-blur">
       <div className="container-fa flex items-center justify-between gap-3 py-2">
         <a href="#inicio" className="flex min-h-11 items-center gap-2.5 text-[var(--navy)] no-underline" aria-label="F&A Grupo Textil, inicio">
           <img src={siteConfig.media.logoSmallWebp} alt="" width={44} height={44} className="size-11 rounded-full" />

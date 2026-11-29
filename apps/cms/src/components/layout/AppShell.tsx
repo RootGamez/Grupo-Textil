@@ -21,13 +21,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = activeItem(NAV_GROUPS, pathname)?.label ?? BRAND.name;
 
   return (
-    <div className="flex min-h-dvh bg-bg">
-      <aside className="on-dark sticky top-0 hidden h-dvh w-64 shrink-0 bg-navy p-4 lg:block">
+    <div className="flex min-h-dvh tx-blanca">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r-2 border-dashed border-navy/30 bg-white p-4 shadow-[var(--sombra)] lg:block">
         <SidebarBody />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b-2 border-navy bg-white px-3 pt-[env(safe-area-inset-top)] lg:hidden">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b-2 border-dashed border-navy/40 bg-white px-3 shadow-[var(--sombra)] pt-[env(safe-area-inset-top)] lg:hidden">
           {role !== 'seller' && (
             <button
               type="button"
@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <BottomNav onOpenMenu={() => setMenuOpen(true)} />
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="on-dark border-navy bg-navy p-4 text-white">
+        <SheetContent side="left" className="border-navy/30 bg-white p-4 text-ink">
           <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
           <SidebarBody onNavigate={() => setMenuOpen(false)} />
         </SheetContent>

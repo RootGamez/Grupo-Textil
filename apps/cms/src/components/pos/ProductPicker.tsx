@@ -89,7 +89,7 @@ function PickerBody({ product, unitsInCart, onAdd, onClose }: Omit<ProductPicker
         </div>
       </div>
       {upsell && (
-        <p className="rounded-lg bg-[#cfeafb] px-3 py-2 text-sm font-semibold text-[#08507f]">
+        <p className="rounded-lg border-2 border-dashed border-[#0a6aa8]/45 bg-white px-3 py-2 text-sm font-semibold text-[#08507f]">
           Con {upsell.minQty} unidades cada una baja a {formatPEN(upsell.unitPriceCents)}.
         </p>
       )}

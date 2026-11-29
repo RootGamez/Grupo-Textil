@@ -10,7 +10,7 @@ interface AuthCardProps {
 /** Marco de las pantallas públicas (login, recuperar contraseña): lino liso y tarjeta cosida. */
 export function AuthCard({ titleId, children }: AuthCardProps) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-8">
+    <div className="flex min-h-dvh items-center justify-center tx-blanca px-4 py-8">
       <div className="cosido w-full max-w-sm rounded-lg border border-border bg-white p-6 shadow-sticker">
         <img src="/logo.svg" alt="" width="240" height="110" className="mx-auto h-16 w-auto" />
         <h1 id={titleId} className="title-cond mt-4 text-center text-3xl">

@@ -21,7 +21,7 @@ export function Services() {
         {SERVICES.map((s) => (
           <li
             key={s.id}
-            className="cosido relieve flex gap-4 bg-white p-4 md:p-5"
+            className="cosido relieve flex gap-4 border border-[var(--line)] bg-white p-4 md:p-5"
             style={{ ["--r" as string]: "12px", ["--thread" as string]: "rgba(10,106,168,.35)" }}
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#cfeafb] text-[var(--navy)]">

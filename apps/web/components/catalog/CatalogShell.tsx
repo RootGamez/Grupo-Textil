@@ -11,19 +11,19 @@ interface CatalogShellProps {
 /** Marco común del catálogo: barra denim con costura, contenido y pie. */
 export function CatalogShell({ children }: CatalogShellProps) {
   return (
-    <div className="tx-linen min-h-dvh">
-      <header className="tx-denim on-dark">
+    <div className="tx-blanca min-h-dvh">
+      <header className="border-b-2 border-dashed border-[#3aaee8]/45 bg-white shadow-[0_1px_2px_rgba(15,23,32,.06)]">
         <div
-          className="container-fa ruedo flex items-center justify-between gap-3 py-3 pb-[18px]"
-          style={{ ["--seam" as string]: "rgba(255,255,255,.85)" }}
+          className="container-fa flex items-center justify-between gap-3 py-3 pb-[18px]"
+          
         >
-          <Link href="/" className="flex items-center gap-2.5 text-white no-underline" aria-label={`${siteConfig.fullName}, inicio`}>
+          <Link href="/" className="flex items-center gap-2.5 text-[var(--navy)] no-underline" aria-label={`${siteConfig.fullName}, inicio`}>
             <LogoPatch />
             <span>
               <strong className="block font-head text-[19px] font-extrabold uppercase leading-none tracking-[.06em]">
                 F&amp;A Textil
               </strong>
-              <small className="block font-head text-[12px] uppercase tracking-[.16em] text-[#d3e4f4]">Catálogo</small>
+              <small className="block font-head text-[12px] uppercase tracking-[.16em] text-[var(--muted)]">Catálogo</small>
             </span>
           </Link>
           <QuoteLink />
