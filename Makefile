@@ -10,9 +10,10 @@
 #   make api / web / cms -> levanta cada app por separado
 #   make dev             -> levanta las 3 apps juntas
 #
-# Despliegue a producción (una sola vez, en orden):
-#   make secrets -> db-migrate-remote -> db-seed-remote
-#   -> create-owner-remote EMAIL=.. PASSWORD=.. NAME=.. -> deploy-api
+# Despliegue a producción: automático en cada push a main (GitHub Actions,
+# .github/workflows/deploy.yml). A mano solo hace falta, una vez:
+#   make secrets -> create-owner-remote EMAIL=.. PASSWORD=.. NAME=..
+# Los targets deploy-*/db-*-remote quedan como respaldo manual.
 
 # En Windows, make usa cmd.exe por defecto sin importar desde qué terminal se
 # invoque (PowerShell, cmd o Git Bash). Forzamos el bash real de Git for Windows

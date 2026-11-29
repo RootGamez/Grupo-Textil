@@ -8,7 +8,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "fa-textil"
-database_id = "REPLACE_WITH_FA_TEXTIL_D1_ID"
+database_id = "15928363-6104-40ea-b0a2-9766ba83580d"
 migrations_dir = "migrations"
 
 # bucket_name es el nombre EXACTO del bucket real en Cloudflare.
@@ -64,15 +64,15 @@ name = "fa-textil-api"
 
 [env.production.vars]
 ENVIRONMENT = "production"
-# CORS: orígenes permitidos (se aceptan varios separados por coma).
-# Placeholders: descomentar y completar con las URLs *.workers.dev / *.pages.dev reales.
-# WEB_ORIGIN = "https://fa-textil-web.<subdominio>.workers.dev"
-# CMS_ORIGIN = "https://fa-textil-cms.<subdominio>.pages.dev"
+# CORS: WEB_ORIGIN y CMS_ORIGIN NO se escriben acá. Los inyecta GitHub Actions
+# con `wrangler deploy --var` desde las variables WEB_URL / CMS_URL del repo
+# (ver .github/workflows/deploy.yml). Así cambiar a un dominio propio es solo
+# editar esas variables. Se aceptan varios orígenes separados por coma.
 
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "fa-textil"
-database_id = "REPLACE_WITH_FA_TEXTIL_D1_ID"
+database_id = "15928363-6104-40ea-b0a2-9766ba83580d"
 migrations_dir = "migrations"
 
 [[env.production.r2_buckets]]

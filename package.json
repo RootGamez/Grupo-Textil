@@ -12,7 +12,8 @@
     "dev:cms": "pnpm --filter @fa/cms dev",
     "typecheck": "pnpm -r --if-present run typecheck",
     "build": "pnpm -r --if-present run build",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "pnpm -r --if-present run test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",

@@ -1,0 +1,116 @@
+# CI/CD a Cloudflare.
+#
+#   push a main        → verificar → desplegar api (+ migraciones D1) → web → cms
+#   pull request       → solo verificar
+#   manual (Actions)   → verificar → desplegar
+#
+# Configuración en GitHub (Settings → Secrets and variables → Actions):
+#   Secret   CLOUDFLARE_API_TOKEN   token con permisos de Workers, D1 y R2
+#   Variable CLOUDFLARE_ACCOUNT_ID  id de la cuenta de Cloudflare
+#   Variable API_URL                https://fa-textil-api.<subdominio>.workers.dev
+#   Variable WEB_URL                https://fa-textil-web.<subdominio>.workers.dev
+#   Variable CMS_URL                https://fa-textil-cms.<subdominio>.workers.dev
+#
+# Las URLs viven en variables (no en el código) para poder pasar a un dominio
+# propio cambiando solo esas tres variables. Sin el secret, el deploy se salta
+# con un aviso en vez de fallar.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('verify-{0}', github.ref) || 'deploy-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verificar (typecheck, lint, tests)
+    runs-on: ubuntu-latest
+    outputs:
+      can_deploy: ${{ steps.gate.outputs.can_deploy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+
+      - name: ¿Hay credenciales de Cloudflare?
+        id: gate
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_VARS: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.API_URL != '' && vars.WEB_URL != '' && vars.CMS_URL != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ] && [ "$HAS_VARS" = "true" ]; then
+            echo "can_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "can_deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Deploy omitido: falta el secret CLOUDFLARE_API_TOKEN o alguna variable (CLOUDFLARE_ACCOUNT_ID, API_URL, WEB_URL, CMS_URL)."
+          fi
+
+  deploy:
+    name: Desplegar a Cloudflare
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.verify.outputs.can_deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.WEB_URL }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      API_URL: ${{ vars.API_URL }}
+      WEB_URL: ${{ vars.WEB_URL }}
+      CMS_URL: ${{ vars.CMS_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      # La API va primero: web y cms dependen de su contrato y del esquema D1.
+      - name: API — migraciones D1 pendientes
+        working-directory: apps/api
+        run: pnpm wrangler d1 migrations apply fa-textil --env production --remote
+
+      - name: API — deploy del Worker
+        working-directory: apps/api
+        run: >-
+          pnpm wrangler deploy --env production
+          --var "WEB_ORIGIN:$WEB_URL"
+          --var "CMS_ORIGIN:$CMS_URL"
+
+      - name: Web — build (export estático)
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_API_URL: ${{ vars.API_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.WEB_URL }}
+        run: pnpm build
+
+      - name: Web — deploy del Worker + assets
+        working-directory: apps/web
+        run: pnpm wrangler deploy --var "API_BASE_URL:$API_URL"
+
+      - name: CMS — build
+        working-directory: apps/cms
+        env:
+          VITE_API_BASE_URL: ${{ vars.API_URL }}
+        run: pnpm build
+
+      - name: CMS — deploy de assets
+        working-directory: apps/cms
+        run: pnpm wrangler deploy
+
+      - name: Smoke test de la API
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/api/public/catalog" || true)
+          echo "GET /api/public/catalog → $code"
+          [ "$code" = "200" ] || { echo "::error::La API no respondió 200 tras el deploy"; exit 1; }

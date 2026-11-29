@@ -38,8 +38,27 @@ make clean        # borra node_modules, dist, out, .next, .wrangler
 
 ## Despliegue (Cloudflare)
 
-Recursos: D1 `fa-textil`, R2 `fa-textil`, Workers `fa-textil-api` y
-`fa-textil-web`. Completar el `database_id` en `apps/api/wrangler.toml` y los
-orígenes CORS (`WEB_ORIGIN`/`CMS_ORIGIN`) con las URLs `*.workers.dev` /
-`*.pages.dev`. Luego: `make secrets`, `make db-migrate-remote`,
-`make db-seed-remote`, `make create-owner-remote ...` y `make deploy-api`.
+Recursos: D1 `fa-textil`, R2 `fa-textil` y tres Workers: `fa-textil-api`,
+`fa-textil-web` y `fa-textil-cms`.
+
+**Cada push a `main` despliega solo** vía GitHub Actions
+([.github/workflows/deploy.yml](.github/workflows/deploy.yml)): typecheck +
+lint + tests → migraciones D1 pendientes → API → web → CMS → smoke test. Los
+pull requests solo verifican.
+
+Configuración del repo en GitHub (Settings → Secrets and variables → Actions):
+
+| Tipo     | Nombre                  | Valor                                        |
+|----------|-------------------------|----------------------------------------------|
+| Secret   | `CLOUDFLARE_API_TOKEN`  | token con Workers Scripts, D1 y R2 en Edit   |
+| Variable | `CLOUDFLARE_ACCOUNT_ID` | id de la cuenta de Cloudflare                |
+| Variable | `API_URL`               | URL pública del Worker `fa-textil-api`       |
+| Variable | `WEB_URL`               | URL pública del Worker `fa-textil-web`       |
+| Variable | `CMS_URL`               | URL pública del Worker `fa-textil-cms`       |
+
+Las URLs no están en el código: para pasar a un dominio propio basta con
+cambiar esas variables y relanzar el workflow.
+
+Una sola vez, a mano: `make secrets` (JWT_SECRET) y
+`make create-owner-remote EMAIL=.. PASSWORD=.. NAME=..` (primer usuario del CMS).
+`make db-seed-remote` carga datos de **ejemplo**; no usarlo en producción real.

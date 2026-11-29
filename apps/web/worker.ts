@@ -32,8 +32,9 @@ interface Env {
   API_BASE_URL?: string;
 }
 
-// TODO: reemplazar por la URL real (*.workers.dev) al desplegar.
-const DEFAULT_API_BASE_URL = "https://fa-textil-api.<subdominio>.workers.dev";
+// En producción API_BASE_URL llega por `wrangler deploy --var` desde GitHub
+// Actions (variable API_URL del repo). Este fallback solo sirve en local.
+const DEFAULT_API_BASE_URL = "http://localhost:8787";
 
 const SHARE_ROUTE = /^\/catalogo\/([ps])\/([^/]+)\/?$/;
 const SHELL_SLUG = "_";
