@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LogoPatch } from "@/components/fabric/LogoPatch";
 import { QuoteLink } from "@/components/catalog/QuoteLink";
 import { siteConfig } from "@/lib/siteConfig";
 
@@ -18,7 +17,13 @@ export function CatalogShell({ children }: CatalogShellProps) {
           
         >
           <Link href="/" className="flex items-center gap-2.5 text-[var(--navy)] no-underline" aria-label={`${siteConfig.fullName}, inicio`}>
-            <LogoPatch />
+            <img
+              src={siteConfig.media.logoSmallWebp}
+              alt=""
+              width={52}
+              height={52}
+              className="size-13 shrink-0 rounded-full shadow-[0_3px_6px_rgba(0,0,0,.25)]"
+            />
             <span>
               <strong className="block font-head text-[19px] font-extrabold uppercase leading-none tracking-[.06em]">
                 F&amp;A Textil

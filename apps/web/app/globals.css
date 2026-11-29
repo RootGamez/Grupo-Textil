@@ -130,11 +130,6 @@ body {
 .btn-mini{min-height:44px;padding:8px 14px;font-size:15px}
 .btn-block{width:100%}
 
-/* ---------- Logo parche bordado ---------- */
-.parche-logo{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;background:repeating-conic-gradient(#ffffff 0 3deg,#cfeafb 3deg 6deg);box-shadow:0 3px 6px rgba(0,0,0,.35)}
-.parche-logo span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-head);font-weight:800;font-size:17px;color:#fff;letter-spacing:.02em}
-.parche-logo b{color:#cfeafb}
-
 /* ---------- Cinta métrica decorativa ---------- */
 .cinta{height:40px;margin:22px -24px 4px;transform:rotate(-2deg);background-color:var(--tape);background-image:repeating-linear-gradient(90deg,#0a6aa8 0 1.5px,transparent 1.5px 50px),repeating-linear-gradient(90deg,#0a6aa8 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#0a6aa8 0 1px,transparent 1px 5px),var(--noise-soft);background-size:100% 100%,100% 45%,100% 25%,auto;background-repeat:no-repeat,no-repeat,no-repeat,repeat;position:relative;font-family:var(--font-head);font-weight:700;font-size:11px;color:#0a6aa8;box-shadow:0 4px 8px rgba(0,0,0,.3)}
 .cinta span{position:absolute;bottom:3px}
