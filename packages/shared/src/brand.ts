@@ -13,19 +13,18 @@ export const BRAND = {
   /** URL pública del sitio. TODO(negocio): URL definitiva (*.pages.dev al inicio). */
   url: 'https://fa-grupo-textil.pages.dev',
 
-  /** TODO(negocio): teléfono real. */
-  phone: '+51 900 000 000',
-  phoneHref: 'tel:+51900000000',
+  phone: '+51 907 855 615',
+  phoneHref: 'tel:+51907855615',
 
   whatsapp: {
-    /** TODO(negocio): número real (solo dígitos, con 51). El número vigente vive en `whatsapp_config`. */
-    number: '51900000000',
+    /** Solo dígitos, con 51. El número vigente de las cotizaciones vive en `whatsapp_config`. */
+    number: '51907855615',
     defaultMessage: '¡Hola! Quisiera hacer una consulta a F&A Grupo Textil.',
   },
 
-  /** Datos de la nota de venta. TODO(negocio): RUC y razón social reales. */
+  /** Datos de la nota de venta. TODO(negocio): razón social exacta (el RUC 10… es de persona natural). */
   legal: {
-    ruc: '20000000000',
+    ruc: '10222590359',
     businessName: 'F&A GRUPO TEXTIL (RAZÓN SOCIAL PENDIENTE)',
   },
 

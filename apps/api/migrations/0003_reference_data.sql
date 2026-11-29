@@ -21,7 +21,7 @@ INSERT INTO locations (slug, name, kind, address, receipt_series, display_order)
 -- La plantilla es el encabezado; nombre y código se agregan solos debajo
 -- (admite también los marcadores [cliente] y [codigo]).
 INSERT INTO whatsapp_config (id, phone_number, message_template) VALUES
-  (1, '51900000000', '¡Hola F&A Grupo Textil! Quiero cotizar lo siguiente:');
+  (1, '51907855615', '¡Hola F&A Grupo Textil! Quiero cotizar lo siguiente:');
 
 INSERT INTO expense_categories (name) VALUES
   ('Telas'), ('Insumos (hilos, vinil, tintas)'), ('Personal'), ('Alquiler de puestos'),

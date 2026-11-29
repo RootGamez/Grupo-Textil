@@ -8,21 +8,20 @@ import type { NavLink, SocialLink } from "@/types";
 export const siteConfig = {
   name: "F&A Grupo Textil",
   fullName: "F&A Grupo Textil",
-  tagline: "Calidad, creatividad y compromiso en cada detalle",
-  slogan: "Calidad, creatividad y compromiso en cada detalle",
+  tagline: "Diseñamos, confeccionamos y vestimos tus ideas",
+  slogan: "Tú imaginas, nosotros lo hacemos realidad",
   description:
-    "F&A Grupo Textil en Pisco, Ica: ropa, bordado y sublimado personalizados. Calidad, creatividad y compromiso en cada detalle. Cotiza por WhatsApp.",
+    "Empresa familiar con más de 20 años en el rubro textil, en Pisco, Ica. Confección de uniformes deportivos y escolares, prendas a medida, bordados, estampados y sublimados. Cotiza por WhatsApp.",
 
   /** URL pública del sitio (TODO: reemplazar por la URL *.workers.dev real o el dominio definitivo) */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://fa-textil-web.workers.dev",
 
-  // TODO: teléfono real del negocio
-  phone: "+51 000 000 000",
-  phoneHref: "tel:+51000000000",
+  phone: "+51 907 855 615",
+  phoneHref: "tel:+51907855615",
 
   whatsapp: {
-    // TODO: número real (formato internacional, sin "+")
-    number: "51000000000", // TODO_WHATSAPP: reemplazar por el número real
+    /** Formato internacional, sin "+". */
+    number: "51907855615",
     message: "¡Hola! Quisiera cotizar un pedido en F&A Grupo Textil.",
     get url(): string {
       return `https://wa.me/${this.number}?text=${encodeURIComponent(this.message)}`;
@@ -30,8 +29,8 @@ export const siteConfig = {
   },
 
   address: {
-    // TODO: dirección real
-    street: "TODO: dirección",
+    // TODO: dirección exacta de los puestos (calle / número de puesto)
+    street: "Pisco",
     locality: "Pisco",
     region: "Ica",
     country: "PE",
@@ -46,11 +45,10 @@ export const siteConfig = {
 
   socials: [
     // TODO: redes reales
-    { name: "WhatsApp", url: "https://wa.me/51000000000" },
+    { name: "WhatsApp", url: "https://wa.me/51907855615" },
   ] satisfies SocialLink[],
 
-  /** TODO_RUC: RUC real del negocio (no inventar). */
-  ruc: "TODO_RUC",
+  ruc: "10222590359",
 
   stalls: [
     { id: "pisco-ropa", place: "Mercado de Pisco", note: "Ropa lista para llevar", kind: "Ropa", fabric: "denim" },
@@ -58,36 +56,17 @@ export const siteConfig = {
     { id: "san-clemente", place: "San Clemente", note: "Ropa y pedidos", kind: "Mixto", fabric: "felt" },
   ],
 
-  services: [
-    { id: "bordado", title: "Bordado", fabric: "felt", thread: "", light: false, blurb: "Acabados para prendas, uniformes, gorras y accesorios.", items: ["Computarizado", "3D / alto relieve", "Plano y satinado", "Parches bordados", "Personalizado"] },
-    { id: "sublimado", title: "Sublimado", fabric: "poly", thread: "", light: false, blurb: "Diseños a color para prendas y artículos compatibles.", items: ["Sublimado total", "Localizado", "Deportivo", "Diseños personalizados", "En poliéster"] },
-    { id: "estampado", title: "Estampado", fabric: "canvas", thread: "hilo-navy", light: true, blurb: "Logotipos, nombres e ilustraciones aplicados a tu prenda.", items: ["Serigrafía", "DTF textil", "Vinil textil", "Plastisol", "Alto relieve", "Personalizado"] },
-    { id: "confeccion", title: "Confección deportiva", fabric: "jersey-l", thread: "hilo-navy", light: true, blurb: "Prendas funcionales para equipos, empresas y grupos.", items: ["Polos deportivos", "Shorts y bermudas", "Pantalones y buzos", "Conjuntos y casacas", "Uniformes deportivos", "Confección a medida"] },
-  ],
-
-  /** Orden orientativo de ligero a pesado (legacy). */
-  fabrics: [
-    { name: "Jersey 30/1", note: "Ligero · polos y prendas frescas", fabric: "jersey-w" },
-    { name: "Jersey 24/1", note: "Ligero a medio · polos", fabric: "jersey-l" },
-    { name: "Jersey 20/1", note: "Medio · prendas casuales", fabric: "jersey-b" },
-    { name: "Rib", note: "Elástico · cuellos y puños", fabric: "rib" },
-    { name: "Interlock", note: "Doble tejido · prendas suaves", fabric: "interlock" },
-    { name: "Piqué", note: "Textura · polos tipo camisa", fabric: "pique" },
-    { name: "Franela", note: "Suave · prendas abrigadoras", fabric: "franela" },
-    { name: "French terry", note: "Medio a grueso · buzos", fabric: "terry" },
-    { name: "Felpa", note: "Gruesa · polerones", fabric: "felpa" },
-    { name: "Drill", note: "Resistente · uniformes", fabric: "khaki" },
-    { name: "Denim", note: "Pesado · prendas casuales", fabric: "denim" },
-    { name: "Taslan y telas técnicas", note: "Deportivas y exteriores", fabric: "taslan" },
-  ],
-
   navLinks: [
-    { label: "Inicio", href: "/" },
-    { label: "Catálogo", href: "/catalogo/" },
+    { label: "Servicios", href: "/#servicios" },
+    { label: "Productos", href: "/#productos" },
+    { label: "Nosotros", href: "/#nosotros" },
+    { label: "Contacto", href: "/#contacto" },
   ] satisfies NavLink[],
 
-  /** Rutas de medios de marca (TODO: agregar los assets reales en public/) */
+  /** Rutas de medios de marca (public/brand, public/img). */
   media: {
-    logo: "/icons/icon-512.png",
+    logo: "/brand/logo-720.png",
+    logoWebp: "/brand/logo-720.webp",
+    logoSmallWebp: "/brand/logo-256.webp",
   },
 } as const;

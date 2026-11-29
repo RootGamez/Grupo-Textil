@@ -1,25 +1,27 @@
-import { Fabrics } from "@/components/landing/Fabrics";
-import { FeaturedProducts } from "@/components/landing/FeaturedProducts";
+import { About } from "@/components/landing/About";
+import { Contact } from "@/components/landing/Contact";
+import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
 import { Nav } from "@/components/landing/Nav";
-import { QuoteTeaser } from "@/components/landing/QuoteTeaser";
+import { Products } from "@/components/landing/Products";
 import { Services } from "@/components/landing/Services";
-import { Stalls } from "@/components/landing/Stalls";
-import { Works } from "@/components/landing/Works";
+import { Stats } from "@/components/landing/Stats";
+import { Steps } from "@/components/landing/Steps";
 
 export default function HomePage() {
   return (
-    <div className="tx-linen min-h-dvh">
+    <div className="min-h-dvh bg-white">
       <Nav />
       <main>
         <Hero />
+        <Stats />
         <Services />
-        <FeaturedProducts />
-        <QuoteTeaser />
-        <Works />
-        <Stalls />
-        <Fabrics />
+        <Products />
+        <About />
+        <Steps />
+        <Contact />
+        <FinalCta />
       </main>
       <Footer />
     </div>

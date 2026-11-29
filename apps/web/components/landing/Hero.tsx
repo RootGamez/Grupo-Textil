@@ -1,44 +1,74 @@
+import { WhatsAppIcon } from "@/components/fabric/icons";
 import { WovenButton } from "@/components/fabric/WovenButton";
+import { siteConfig } from "@/lib/siteConfig";
 
-const TAPE_MARKS = [0, 5, 10, 15, 20, 25, 30] as const;
+const HIGHLIGHTS = ["Uniformes escolares y deportivos", "Bordado, estampado y sublimado", "Prendas a medida"] as const;
 
 export function Hero() {
   return (
-    <section id="inicio" aria-labelledby="hero-title" className="tx-drill picado-b on-dark overflow-hidden text-white">
-      <div className="container-fa relative pb-3.5 pt-6 md:pb-8 md:pt-12">
-        <p
-          className="hand absolute right-4 top-5 rotate-6 text-[22px] leading-none text-white/90 md:right-8 md:top-12 md:text-[30px]"
-          aria-hidden="true"
-        >
-          precio según
-          <br />
-          cantidad ↓
-        </p>
-        <h1
-          id="hero-title"
-          className="m-0 mb-2.5 font-head text-[46px] font-extrabold uppercase leading-[.9] md:text-[84px]"
-          style={{ textShadow: "0 2px 0 rgba(0,0,0,.25)" }}
-        >
-          A tu medida,
-          <br />
-          <span className="text-tape">de 1 a 500</span>
-          <br />
-          prendas
-        </h1>
-        <p className="mb-3 max-w-[32ch] text-base text-[#eaf5fd] md:max-w-[44ch] md:text-lg">
-          Taller familiar que fabrica, borda y estampa en Pisco. Te cotizamos con el precio por cantidad que te toca.
-        </p>
-        <div className="md:max-w-[360px]">
-          <WovenButton href="/catalogo/" variant="blanca" block>
-            Arma tu cotización
-          </WovenButton>
+    <section id="inicio" aria-labelledby="hero-title" className="tx-drill picado-b overflow-hidden text-white">
+      <div className="container-fa grid items-center gap-8 pb-10 pt-8 md:grid-cols-[1.1fr_.9fr] md:gap-10 md:pb-16 md:pt-20">
+        <div>
+          <p className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 font-head text-[14px] font-bold uppercase tracking-[.14em] text-[#cfeafb]">
+            <span>Empresa familiar</span>
+            <span aria-hidden="true">·</span>
+            <span>Más de 20 años</span>
+            <span aria-hidden="true">·</span>
+            <span>Pisco, Ica</span>
+          </p>
+          <h1
+            id="hero-title"
+            className="m-0 mb-4 font-head text-[44px] font-extrabold uppercase leading-[.95] min-[400px]:text-[52px] md:text-[76px]"
+            style={{ textShadow: "0 2px 0 rgba(0,0,0,.22)" }}
+          >
+            Tú imaginas,
+            <br />
+            nosotros lo <span className="text-[#cfeafb]">hacemos realidad</span>
+          </h1>
+          <p className="mb-5 max-w-[46ch] text-[17px] leading-relaxed text-[#eaf5fd] md:text-lg">
+            Diseñamos, confeccionamos y personalizamos prendas con dedicación y cariño por cada detalle. Una historia
+            familiar que sigue vistiendo nuevas generaciones.
+          </p>
+
+          <div className="flex flex-col gap-3 min-[480px]:flex-row">
+            <WovenButton href={siteConfig.whatsapp.url} external variant="blanca" className="min-[480px]:min-w-[230px]">
+              <WhatsAppIcon /> Cotizar por WhatsApp
+            </WovenButton>
+            <WovenButton href="/catalogo/" variant="denim">
+              Ver catálogo
+            </WovenButton>
+          </div>
+
+          <ul className="m-0 mt-6 flex list-none flex-wrap gap-2 p-0">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item} className="rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-[14px] font-semibold text-white">
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="cinta" aria-hidden="true">
-          {TAPE_MARKS.map((n, i) => (
-            <span key={n} style={{ left: `${30 + i * 50}px` }}>
-              {n}
-            </span>
-          ))}
+
+        <div className="relative mx-auto w-full max-w-[460px] pb-6">
+          <figure
+            className="cosido relieve m-0 rotate-[1.5deg] overflow-hidden bg-white p-2"
+            style={{ ["--r" as string]: "14px", ["--si" as string]: "6px", ["--thread" as string]: "rgba(10,106,168,.5)" }}
+          >
+            <img
+              src="/img/taller-uniforme.jpg"
+              alt="Costurera trabajando con uniforme azul en una máquina de coser"
+              width={1400}
+              height={933}
+              className="aspect-[4/3] w-full rounded-lg object-cover"
+              fetchPriority="high"
+            />
+          </figure>
+          <img
+            src={siteConfig.media.logoWebp}
+            alt="Logo de F&A Grupo Textil: diseñamos, confeccionamos y vestimos tus ideas"
+            width={720}
+            height={720}
+            className="absolute bottom-0 left-0 size-[128px] rounded-full bg-white shadow-[0_8px_22px_rgba(4,34,63,.35)] ring-4 ring-white min-[480px]:size-[150px] md:-left-8 md:size-[180px]"
+          />
         </div>
       </div>
     </section>
