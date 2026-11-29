@@ -35,7 +35,14 @@ describe("ogMeta", () => {
   it("la imagen es la portada, transformada y con la clave codificada", () => {
     const url = shareImageUrl(item, "https://web.pe", "https://api.pe");
     assert.equal(url, "https://web.pe/cdn-cgi/image/width=800,quality=75,fit=scale-down,format=jpeg/https://api.pe/api/media/products/1/portada.jpg");
-    assert.equal(shareImageUrl({ ...item, media: [] }, "https://web.pe", "https://api.pe"), null);
+  });
+
+  it("sin foto usa la imagen OG del sitio (URL absoluta) y card grande", () => {
+    const bare = { ...item, media: [] };
+    assert.equal(shareImageUrl(bare, "https://web.pe", "https://api.pe"), "https://web.pe/og/og-web.jpg");
+    const head = renderHeadMeta("product", bare, "https://web.pe", "https://api.pe");
+    assert.ok(head.includes('<meta property="og:image" content="https://web.pe/og/og-web.jpg">'));
+    assert.ok(head.includes('content="summary_large_image"'));
   });
 
   it("el bloque de head escapa el nombre y no deja HTML inyectable", () => {

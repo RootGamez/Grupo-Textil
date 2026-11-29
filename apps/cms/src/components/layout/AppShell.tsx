@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Menu className="size-6" aria-hidden="true" />
             </button>
           )}
-          <img src="/logo.svg" alt="" width="240" height="110" className="h-8 w-auto" />
+          <img src="/logo.svg" alt="" width="240" height="240" className="size-9" />
           <span className="title-cond truncate text-xl">{section}</span>
         </header>
 

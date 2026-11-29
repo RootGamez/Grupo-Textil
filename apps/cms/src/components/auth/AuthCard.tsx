@@ -12,7 +12,7 @@ export function AuthCard({ titleId, children }: AuthCardProps) {
   return (
     <div className="flex min-h-dvh items-center justify-center tx-blanca px-4 py-8">
       <div className="cosido w-full max-w-sm rounded-lg border border-border bg-white p-6 shadow-sticker">
-        <img src="/logo.svg" alt="" width="240" height="110" className="mx-auto h-16 w-auto" />
+        <img src="/logo.svg" alt="" width="240" height="240" className="mx-auto size-20" />
         <h1 id={titleId} className="title-cond mt-4 text-center text-3xl">
           {BRAND.name}
         </h1>

@@ -68,7 +68,7 @@ export function SidebarBody({ onNavigate }: SidebarBodyProps) {
   return (
     <div className="flex h-full flex-col">
       <div className="mb-4 flex items-center gap-3">
-        <img src="/logo.svg" alt="" width="240" height="110" className="h-11 w-auto shrink-0" />
+        <img src="/logo.svg" alt="" width="240" height="240" className="size-12 shrink-0" />
         <span className="sr-only">{BRAND.name}</span>
       </div>
 

@@ -75,8 +75,14 @@ export const metadata: Metadata = {
     siteName: siteConfig.fullName,
     title: TITLE,
     description: siteConfig.description,
+    images: [OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: siteConfig.description },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: siteConfig.description,
+    images: [OG_IMAGE.url],
+  },
   robots: { index: true, follow: true },
 };
 

@@ -22,6 +22,9 @@ const DESCRIPTION_MAX = 140;
  */
 export const OG_IMAGE_TRANSFORM = "width=800,quality=75,fit=scale-down,format=jpeg";
 
+/** Imagen de la web (1200x630) que se usa cuando el ítem no tiene foto. */
+export const SITE_OG_IMAGE_PATH = "/og/og-web.jpg";
+
 export type ShareKind = "product" | "service";
 
 /** Lo mínimo que necesita la vista previa de ProductDetail / ServiceDetail. */
@@ -59,12 +62,12 @@ export function shareDescription(item: ShareItem): string {
   return parts.filter((part): part is string => part !== null).join(" · ");
 }
 
-/** URL de la portada (menor `displayOrder`) vía /cdn-cgi/image, o null si no hay foto. */
-export function shareImageUrl(item: ShareItem, origin: string, apiBaseUrl: string): string | null {
+/** URL de la portada (menor `displayOrder`) vía /cdn-cgi/image; sin foto, la imagen OG del sitio. */
+export function shareImageUrl(item: ShareItem, origin: string, apiBaseUrl: string): string {
   const cover = [...item.media]
     .filter((media) => media.type === "image")
     .sort((a, b) => a.displayOrder - b.displayOrder)[0];
-  if (!cover) return null;
+  if (!cover) return `${origin}${SITE_OG_IMAGE_PATH}`;
   const key = cover.r2Key.split("/").map(encodeURIComponent).join("/");
   return `${origin}/cdn-cgi/image/${OG_IMAGE_TRANSFORM}/${apiBaseUrl}/api/media/${key}`;
 }
@@ -90,18 +93,16 @@ export function renderHeadMeta(kind: ShareKind, item: ShareItem, origin: string,
     `<meta property="og:title" content="${ogTitle}">`,
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${url}">`,
-    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${ogTitle}">`,
     `<meta name="twitter:description" content="${description}">`,
   ];
-  if (image) {
-    const safeImage = escapeHtml(image);
-    lines.push(
-      `<meta property="og:image" content="${safeImage}">`,
-      `<meta property="og:image:type" content="image/jpeg">`,
-      `<meta name="twitter:image" content="${safeImage}">`,
-    );
-  }
+  const safeImage = escapeHtml(image);
+  lines.push(
+    `<meta property="og:image" content="${safeImage}">`,
+    `<meta property="og:image:type" content="image/jpeg">`,
+    `<meta name="twitter:image" content="${safeImage}">`,
+  );
   return lines.join("\n");
 }
 

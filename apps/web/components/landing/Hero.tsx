@@ -63,7 +63,7 @@ export function Hero() {
           </figure>
           <img
             src={siteConfig.media.logoWebp}
-            alt="Logo de F&A Grupo Textil: diseñamos, confeccionamos y vestimos tus ideas"
+            alt="Logo de F&A Grupo Textil"
             width={720}
             height={720}
             className="absolute bottom-0 left-0 size-[128px] rounded-full bg-white shadow-[0_8px_22px_rgba(4,34,63,.35)] ring-4 ring-white min-[480px]:size-[150px] md:-left-8 md:size-[180px]"

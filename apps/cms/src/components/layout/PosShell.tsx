@@ -27,7 +27,7 @@ export function PosShell({ children }: { children: ReactNode }) {
         >
           <Menu className="size-6" aria-hidden="true" />
         </button>
-        <img src="/logo.svg" alt="" width="240" height="110" className="h-8 w-auto shrink-0" />
+        <img src="/logo.svg" alt="" width="240" height="240" className="size-9 shrink-0" />
         <span className="sr-only">{BRAND.name}</span>
         <span className="font-display text-lg font-extrabold uppercase tracking-wider text-navy">Punto de venta</span>
         <span className="flex-1" />
