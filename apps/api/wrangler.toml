@@ -12,13 +12,11 @@ database_id = "REPLACE_WITH_FA_TEXTIL_D1_ID"
 migrations_dir = "migrations"
 
 # bucket_name es el nombre EXACTO del bucket real en Cloudflare.
-# remote = true -> en `wrangler dev` local, este binding usa el bucket REAL de
-# Cloudflare (no el R2 local), así las subidas quedan disponibles de una.
-# Requiere estar logueado: `pnpm wrangler login`. La base D1 sigue siendo local.
+# En `wrangler dev` se usa el R2 LOCAL (Miniflare): las fotos subidas en desarrollo
+# no tocan la cuenta real. Producción usa el bucket real (ver [env.production]).
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "fa-textil"
-remote = true
 
 [vars]
 # JWT_SECRET real va como secret, NO acá:
