@@ -48,6 +48,13 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const OG_IMAGE = {
+  url: "/og/og-web.jpg",
+  width: 1200,
+  height: 630,
+  alt: "F&A Grupo Textil: bordado, sublimado y confección en Pisco, Ica",
+};
+
 const TITLE = `${siteConfig.fullName} | Bordado, sublimado y confección en Pisco, Ica`;
 
 export const metadata: Metadata = {
