@@ -42,6 +42,7 @@ import type {
   TopProductsReport,
 } from '@fa/shared';
 import { api } from './api';
+import { cached } from './cache';
 import { asArray } from './ops/list';
 import type { CashSessionView, PosCatalog, RawPosCatalog, SaleListRow, TodayReport } from './ops/types';
 import { normalizeCatalog } from './posCatalog';
@@ -57,9 +58,13 @@ const qs = (params: Record<string, string | number | null | undefined>): string 
 
 // ── Sesión y puestos ────────────────────────────────────────────────────────
 
-export const fetchMe = () => api.get<MeResponse>('/auth/me');
-export const fetchLocations = async () => asArray<Location>(await api.get<unknown>('/locations'));
-export const fetchPaymentMethods = async () => asArray<PaymentMethod>(await api.get<unknown>('/payment-methods'));
+// Datos de referencia: se reutilizan entre vistas (caché corta, se vacía al escribir).
+const REFERENCE_TTL_MS = 60_000;
+export const fetchMe = () => cached('me', REFERENCE_TTL_MS, () => api.get<MeResponse>('/auth/me'));
+export const fetchLocations = () =>
+  cached('locations', REFERENCE_TTL_MS, async () => asArray<Location>(await api.get<unknown>('/locations')));
+export const fetchPaymentMethods = () =>
+  cached('payment-methods', REFERENCE_TTL_MS, async () => asArray<PaymentMethod>(await api.get<unknown>('/payment-methods')));
 
 // ── Clientes ────────────────────────────────────────────────────────────────
 

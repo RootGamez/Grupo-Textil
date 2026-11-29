@@ -20,6 +20,7 @@
 import { WRONG_CURRENT_PASSWORD_MESSAGE, type PaginatedResult } from '@fa/shared';
 import { API_BASE_URL } from './env';
 import { useSessionStore } from '../store/sessionStore';
+import { clearCache } from './cache';
 
 /** DELETE de algo con historial: la API lo desactiva y responde 200 con esto (si lo borra de verdad responde 204). */
 export interface DeactivatedResponse {
@@ -38,6 +39,9 @@ export class ApiError extends Error {
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = useSessionStore.getState().token;
+  // Cualquier escritura invalida los datos de referencia en caché (lib/cache.ts).
+  const method = (init?.method ?? 'GET').toUpperCase();
+  if (method !== 'GET') clearCache();
 
   let res: Response;
   try {

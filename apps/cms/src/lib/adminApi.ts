@@ -19,6 +19,7 @@ import type {
   WhatsappUpdateInput,
 } from '@fa/shared';
 import { api, fetchAllPages } from './api';
+import { cached } from './cache';
 
 export const usersApi = {
   list: () => api.get<User[]>('/users'),
@@ -38,7 +39,7 @@ export const whatsappApi = {
 };
 
 export const settingsApi = {
-  get: () => api.get<BusinessSettings>('/settings'),
+  get: () => cached('settings', 60_000, () => api.get<BusinessSettings>('/settings')),
   update: (input: SettingsUpdateInput) => api.patch<BusinessSettings>('/settings', input),
 };
 

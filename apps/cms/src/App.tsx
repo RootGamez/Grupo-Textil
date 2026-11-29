@@ -1,8 +1,9 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { PosLayout, RoleLayout, ShellLayout } from './components/layout/RouteLayouts';
 import { ToastContainer } from './components/ui/ToastContainer';
-import { Skeleton } from './components/ui/Skeleton';
+import { PageFallback } from './components/layout/PageFallback';
+import { useSessionStore } from './store/sessionStore';
 import { ADMIN_ONLY, ALL_ROLES, OWNER_ONLY } from './lib/roles';
 import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -10,48 +11,86 @@ import NotFoundPage from './pages/NotFoundPage';
 /*
  * Rutas del CMS. Las páginas de operación (POS, pedidos, caja, gastos, reportes…)
  * viven en archivos de otro módulo con export por defecto; aquí solo se montan.
- * Cada página se carga bajo demanda para que el POS no arrastre el catálogo.
+ * Cada página se carga bajo demanda (el POS no arrastra el catálogo) y, ya con
+ * sesión, se precargan todas en segundo plano.
  */
-const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const UsersPage = lazy(() => import('./pages/UsersPage'));
-const LocationsPage = lazy(() => import('./pages/LocationsPage'));
-const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
-const ProductsPage = lazy(() => import('./pages/ProductsPage'));
-const ProductFormPage = lazy(() => import('./pages/ProductFormPage'));
-const ServicesPage = lazy(() => import('./pages/ServicesPage'));
-const ServiceFormPage = lazy(() => import('./pages/ServiceFormPage'));
-const FabricsPage = lazy(() => import('./pages/FabricsPage'));
-const BusinessSettingsPage = lazy(() => import('./pages/BusinessSettingsPage'));
-const WhatsappConfigPage = lazy(() => import('./pages/WhatsappConfigPage'));
-const QuotesPage = lazy(() => import('./pages/QuotesPage'));
-const CustomersPage = lazy(() => import('./pages/CustomersPage'));
-const CustomerDetailPage = lazy(() => import('./pages/CustomerDetailPage'));
-const InventoryPage = lazy(() => import('./pages/InventoryPage'));
+const pageLoaders = {
+  ForgotPasswordPage: () => import('./pages/ForgotPasswordPage'),
+  ResetPasswordPage: () => import('./pages/ResetPasswordPage'),
+  ProfilePage: () => import('./pages/ProfilePage'),
+  UsersPage: () => import('./pages/UsersPage'),
+  LocationsPage: () => import('./pages/LocationsPage'),
+  CategoriesPage: () => import('./pages/CategoriesPage'),
+  ProductsPage: () => import('./pages/ProductsPage'),
+  ProductFormPage: () => import('./pages/ProductFormPage'),
+  ServicesPage: () => import('./pages/ServicesPage'),
+  ServiceFormPage: () => import('./pages/ServiceFormPage'),
+  FabricsPage: () => import('./pages/FabricsPage'),
+  BusinessSettingsPage: () => import('./pages/BusinessSettingsPage'),
+  WhatsappConfigPage: () => import('./pages/WhatsappConfigPage'),
+  QuotesPage: () => import('./pages/QuotesPage'),
+  CustomersPage: () => import('./pages/CustomersPage'),
+  CustomerDetailPage: () => import('./pages/CustomerDetailPage'),
+  InventoryPage: () => import('./pages/InventoryPage'),
+  PosPage: () => import('./pages/PosPage'),
+  SalesHistoryPage: () => import('./pages/SalesHistoryPage'),
+  CashClosuresPage: () => import('./pages/CashClosuresPage'),
+  PedidosPage: () => import('./pages/PedidosPage'),
+  OrderDetailPage: () => import('./pages/OrderDetailPage'),
+  ExpensesPage: () => import('./pages/ExpensesPage'),
+  ExpenseCategoriesPage: () => import('./pages/ExpenseCategoriesPage'),
+  ReportsPage: () => import('./pages/ReportsPage'),
+  DashboardPage: () => import('./pages/DashboardPage'),
+  TodayIncomePage: () => import('./pages/TodayIncomePage'),
+};
 
-// Operación (otro módulo): default export.
-const PosPage = lazy(() => import('./pages/PosPage'));
-const SalesHistoryPage = lazy(() => import('./pages/SalesHistoryPage'));
-const CashClosuresPage = lazy(() => import('./pages/CashClosuresPage'));
-const PedidosPage = lazy(() => import('./pages/PedidosPage'));
-const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage'));
-const ExpensesPage = lazy(() => import('./pages/ExpensesPage'));
-const ExpenseCategoriesPage = lazy(() => import('./pages/ExpenseCategoriesPage'));
-const ReportsPage = lazy(() => import('./pages/ReportsPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const TodayIncomePage = lazy(() => import('./pages/TodayIncomePage'));
+const ForgotPasswordPage = lazy(pageLoaders.ForgotPasswordPage);
+const ResetPasswordPage = lazy(pageLoaders.ResetPasswordPage);
+const ProfilePage = lazy(pageLoaders.ProfilePage);
+const UsersPage = lazy(pageLoaders.UsersPage);
+const LocationsPage = lazy(pageLoaders.LocationsPage);
+const CategoriesPage = lazy(pageLoaders.CategoriesPage);
+const ProductsPage = lazy(pageLoaders.ProductsPage);
+const ProductFormPage = lazy(pageLoaders.ProductFormPage);
+const ServicesPage = lazy(pageLoaders.ServicesPage);
+const ServiceFormPage = lazy(pageLoaders.ServiceFormPage);
+const FabricsPage = lazy(pageLoaders.FabricsPage);
+const BusinessSettingsPage = lazy(pageLoaders.BusinessSettingsPage);
+const WhatsappConfigPage = lazy(pageLoaders.WhatsappConfigPage);
+const QuotesPage = lazy(pageLoaders.QuotesPage);
+const CustomersPage = lazy(pageLoaders.CustomersPage);
+const CustomerDetailPage = lazy(pageLoaders.CustomerDetailPage);
+const InventoryPage = lazy(pageLoaders.InventoryPage);
+const PosPage = lazy(pageLoaders.PosPage);
+const SalesHistoryPage = lazy(pageLoaders.SalesHistoryPage);
+const CashClosuresPage = lazy(pageLoaders.CashClosuresPage);
+const PedidosPage = lazy(pageLoaders.PedidosPage);
+const OrderDetailPage = lazy(pageLoaders.OrderDetailPage);
+const ExpensesPage = lazy(pageLoaders.ExpensesPage);
+const ExpenseCategoriesPage = lazy(pageLoaders.ExpenseCategoriesPage);
+const ReportsPage = lazy(pageLoaders.ReportsPage);
+const DashboardPage = lazy(pageLoaders.DashboardPage);
+const TodayIncomePage = lazy(pageLoaders.TodayIncomePage);
 
-function PageFallback() {
-  return (
-    <div role="status" aria-label="Cargando" className="flex flex-col gap-3">
-      <Skeleton className="h-20 w-full" />
-      <Skeleton className="h-48 w-full" />
-    </div>
-  );
+/** Tras iniciar sesión, descarga en segundo plano el código de todas las páginas
+ * para que el primer cambio de vista no espere la red. */
+function usePrefetchPages(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    const run = () => Object.values(pageLoaders).forEach((load) => void load().catch(() => undefined));
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(run, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 1500);
+    return () => window.clearTimeout(id);
+  }, [enabled]);
 }
 
 export default function App() {
+  const isLoggedIn = useSessionStore((state) => Boolean(state.token));
+  usePrefetchPages(isLoggedIn);
+
   return (
     <>
       <Suspense fallback={<PageFallback />}>
