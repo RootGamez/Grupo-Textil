@@ -1,13 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeftRight, ClipboardCheck, MoreVertical, PackagePlus, Plus, Search, Undo2 } from 'lucide-react';
-import { useLocations, useStock } from '../hooks/useCmsData';
-import { useSessionStore } from '../store/sessionStore';
-import { AddStockDialog } from '../components/inventory/AddStockDialog';
+import { useStockScope } from '../hooks/useStockScope';
 import { MovementsList } from '../components/inventory/MovementsList';
 import { ProductStockCard } from '../components/inventory/ProductStockCard';
 import { StockOperationDialog, type StockOperation } from '../components/inventory/StockOperationDialogs';
-import { filterProducts, groupStockByProduct, qtyIn, type ProductStock } from '../components/inventory/stockCards';
+import { filterProducts, groupStockByProduct } from '../components/inventory/stockCards';
 import { variantOptionLabel } from '../components/inventory/VariantQtyRows';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/Button';
@@ -34,36 +32,19 @@ const OPERATIONS: Array<{ value: StockOperation; label: string; icon: typeof Pac
   { value: 'return', label: 'Devolución de cliente', icon: Undo2 },
 ];
 
-interface ActiveOperation {
-  operation: StockOperation;
-  /** Producto desde cuya tarjeta se abrió (precarga sus tallas). */
-  product?: ProductStock;
-}
-
 /**
- * Inventario en tarjetas: una por producto con la cantidad de cada talla, y las acciones a la vista
- * (Editar, Existencias). Traslado, conteo y devolución quedan en el menú; los movimientos, en su pestaña.
- * Vendedor: solo ve el stock de SU puesto (sin acciones). El stock negativo está permitido y se resalta.
+ * Inventario: una tarjeta por producto con su total; al pulsarla se abre su detalle (/inventario/:id) con
+ * las tallas, las existencias y el historial. Las operaciones genéricas (ingreso de varios productos,
+ * traslado, conteo, devolución) quedan en el menú. Vendedor: solo ve el stock de SU puesto, sin acciones.
  */
 export default function InventoryPage() {
-  const user = useSessionStore((s) => s.user);
-  const isSeller = user?.role === 'seller';
-  const ownLocationId = user?.location?.id;
-  const { data: locations = [] } = useLocations();
-  const { data: stock, loading, error, refetch } = useStock(isSeller ? ownLocationId : undefined);
-
-  const [tab, setTab] = useState('stock');
   const [locationFilter, setLocationFilter] = useState('');
+  const { user, isSeller, locations, activeLocations, selectedId, visibleIds, data: stock, loading, error, refetch } = useStockScope(locationFilter);
+  const [tab, setTab] = useState('stock');
   const [search, setSearch] = useState('');
   const [onlyNegative, setOnlyNegative] = useState(false);
   const [variantFilter, setVariantFilter] = useState('');
-  const [operation, setOperation] = useState<ActiveOperation | null>(null);
-  const [addingTo, setAddingTo] = useState<ProductStock | null>(null);
-
-  const activeLocations = locations.filter((l) => l.isActive || (isSeller && l.id === ownLocationId));
-  const selectedId = isSeller ? ownLocationId : locationFilter ? Number(locationFilter) : undefined;
-  const visible = selectedId === undefined ? activeLocations : activeLocations.filter((l) => l.id === selectedId);
-  const visibleIds = useMemo(() => visible.map((l) => l.id), [visible]);
+  const [operation, setOperation] = useState<StockOperation | null>(null);
 
   const products = useMemo(() => groupStockByProduct(stock ?? [], visibleIds), [stock, visibleIds]);
   const cards = useMemo(() => filterProducts(products, stock ?? [], { search, onlyNegative }), [products, stock, search, onlyNegative]);
@@ -91,7 +72,7 @@ export default function InventoryPage() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   {OPERATIONS.map(({ value, label, icon: Icon }) => (
-                    <DropdownMenuItem key={value} className="min-h-11" onSelect={() => setOperation({ operation: value })}>
+                    <DropdownMenuItem key={value} className="min-h-11" onSelect={() => setOperation(value)}>
                       <Icon aria-hidden="true" />
                       {label}
                     </DropdownMenuItem>
@@ -139,15 +120,10 @@ export default function InventoryPage() {
             />
           )}
           {cards.length > 0 && (
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {cards.map((product) => (
                 <li key={product.productId} className="min-w-0">
-                  <ProductStockCard
-                    product={product}
-                    canManage={!isSeller}
-                    onAddStock={setAddingTo}
-                    onOperation={(op, p) => setOperation({ operation: op, product: p })}
-                  />
+                  <ProductStockCard product={product} />
                 </li>
               ))}
             </ul>
@@ -177,29 +153,13 @@ export default function InventoryPage() {
         </>
       )}
 
-      {addingTo && stock && (
-        <AddStockDialog
-          key={addingTo.productId}
-          product={addingTo}
-          locations={locations}
-          defaultLocationId={selectedId ?? null}
-          currentQty={(variantId, locationId) => {
-            const row = stock.find((s) => s.variantId === variantId);
-            return row ? qtyIn(row, [locationId]) : 0;
-          }}
-          onClose={() => setAddingTo(null)}
-          onDone={refetch}
-        />
-      )}
-
       {operation && stock && (
         <StockOperationDialog
-          key={`${operation.operation}-${operation.product?.productId ?? 'all'}`}
-          operation={operation.operation}
+          key={operation}
+          operation={operation}
           stock={stock}
           locations={locations}
           defaultLocationId={selectedId ?? null}
-          initialVariantIds={operation.operation === 'return' ? undefined : operation.product?.variants.map((v) => v.variantId)}
           onClose={() => setOperation(null)}
           onDone={refetch}
         />
