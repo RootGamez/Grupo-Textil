@@ -70,6 +70,7 @@ interface SummaryRow {
   due_date: string | null;
   created_at: string;
   paid_cents: number;
+  items_summary: string;
 }
 
 export const mapSummary = (r: SummaryRow): OrderSummaryRow => ({
@@ -84,10 +85,16 @@ export const mapSummary = (r: SummaryRow): OrderSummaryRow => ({
   createdAt: r.created_at,
   paidCents: r.paid_cents,
   balanceCents: r.total_cents - r.paid_cents,
+  itemsSummary: r.items_summary,
 });
+
+/** Subconsulta con el resumen de líneas ('2× Camisa polo, Arreglo'); alias de pedidos: `o`. */
+export const ITEMS_SUMMARY_SQL = `COALESCE((SELECT group_concat(CASE WHEN i.quantity > 1 THEN i.quantity || '× ' ELSE '' END || i.description, ', ')
+                 FROM order_items i WHERE i.order_id = o.id), '')`;
 
 /** SELECT de resumen con abonado derivado (columna `paid_cents`). */
 export const ORDER_SUMMARY_SELECT = `SELECT o.id, o.code, o.location_id, o.customer_name, o.customer_phone, o.status,
-       o.total_cents, o.due_date, o.created_at, ${paidCentsSql('o')} AS paid_cents FROM orders o`;
+       o.total_cents, o.due_date, o.created_at, ${paidCentsSql('o')} AS paid_cents,
+       ${ITEMS_SUMMARY_SQL} AS items_summary FROM orders o`;
 
 export { OPEN_STATUSES_SQL };

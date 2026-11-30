@@ -1,33 +1,67 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { formatPEN } from '@fa/shared';
-import { OrderCard } from '../components/orders/OrderCard';
+import { formatPEN, type OrderStatus, type OrderSummaryRow } from '@fa/shared';
+import { OrdersBoard } from '../components/orders/OrdersBoard';
 import { PageHeader } from '../components/ops/PageHeader';
-import { QueryState, StallPicker, StatTile } from '../components/ops/shared';
+import { QueryState, StallPicker } from '../components/ops/shared';
+import { Stitched } from '../components/ops/Stitched';
 import { Button } from '../components/ui/Button';
-import { EmptyState } from '../components/ui/EmptyState';
 import { Input } from '../components/ui/Input';
-import { Select } from '../components/ui/Select';
 import { useAsync } from '../hooks/useAsync';
 import { useActiveLocation, useToday } from '../lib/ops/hooks';
-import { ORDER_FILTER_OPTIONS, ordersQuery, sortByUrgency, summarizeOrders, type OrderFilter } from '../lib/ops/orderView';
+import { boardSummary, groupByStatus, ordersQuery, withStatus } from '../lib/ops/orderView';
 import { fetchOrders } from '../lib/opsApi';
+import { cn } from '../lib/utils';
+import { useSessionStore } from '../store/sessionStore';
 
-/** /pedidos: pendientes con total, abonado, saldo y fecha de entrega; filtros por estado, puesto y búsqueda. */
+/** Abiertos (pendiente, producción, listo) + los últimos entregados y cancelados, en una sola carga. */
+async function fetchBoard(locationId: number | null, search: string): Promise<OrderSummaryRow[]> {
+  const [open, delivered, cancelled] = await Promise.all([
+    fetchOrders(ordersQuery('open', locationId, search)),
+    fetchOrders(ordersQuery('delivered', locationId, search)),
+    fetchOrders(ordersQuery('cancelled', locationId, search)),
+  ]);
+  return [...open, ...delivered, ...cancelled];
+}
+
+function SummaryCell({ label, value, tone, className }: { label: string; value: string; tone?: 'bad' | 'warn'; className?: string }) {
+  return (
+    <div className={cn('min-w-0 px-3 py-2.5', className)}>
+      <p className="font-display text-xs font-bold uppercase tracking-[0.1em] text-text-muted">{label}</p>
+      <p
+        className={cn(
+          'font-display text-2xl font-extrabold leading-tight tabular-nums text-[#0a6aa8]',
+          tone === 'bad' && 'text-red-700',
+          tone === 'warn' && 'text-amber-800',
+        )}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+/** /pedidos: tablero por estado (pestañas en celular, columnas en escritorio) con resumen de atrasos y saldo. */
 export default function PedidosPage() {
   const active = useActiveLocation();
   const today = useToday();
-  const [filter, setFilter] = useState<OrderFilter>('open');
+  const role = useSessionStore((state) => state.user?.role);
   const [search, setSearch] = useState('');
   const [allStalls, setAllStalls] = useState(true);
   const locationId = active.isAdmin && allStalls ? null : active.locationId;
-  const query = ordersQuery(filter, locationId, search);
-  const result = useAsync(() => fetchOrders(query), [query]);
+  const result = useAsync(() => fetchBoard(locationId, search), [locationId, search]);
 
-  const rows = useMemo(() => (filter === 'open' ? sortByUrgency(result.data ?? []) : (result.data ?? [])), [result.data, filter]);
-  const summary = useMemo(() => summarizeOrders(rows, today), [rows, today]);
+  // Copia local para mover tarjetas de columna al instante tras cambiar de estado.
+  const [orders, setOrders] = useState<OrderSummaryRow[]>([]);
+  useEffect(() => {
+    if (result.data) setOrders(result.data);
+  }, [result.data]);
+
+  const groups = useMemo(() => groupByStatus(orders), [orders]);
+  const summary = useMemo(() => boardSummary(orders, today), [orders, today]);
   const stallNames = useMemo(() => new Map(active.locations.map((location) => [location.id, location.name])), [active.locations]);
+  const onStatusChanged = (id: number, status: OrderStatus) => setOrders((current) => withStatus(current, id, status));
 
   return (
     <div className="grid gap-4">
@@ -42,34 +76,35 @@ export default function PedidosPage() {
           </Button>
         }
       />
-      {filter === 'open' && (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <StatTile label="Pedidos abiertos" value={String(summary.count)} hint={summary.overdueCount > 0 ? `${summary.overdueCount} atrasados` : 'Ninguno atrasado'} />
-          <StatTile label="Total" value={formatPEN(summary.totalCents)} />
-          <StatTile label="Abonado" value={formatPEN(summary.paidCents)} />
-          <StatTile label="Por cobrar" value={formatPEN(summary.balanceCents)} tone={summary.balanceCents > 0 ? 'warn' : 'default'} />
-        </div>
-      )}
-      <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
-        <Select aria-label="Estado" value={filter} onValueChange={(value) => setFilter(value as OrderFilter)} options={ORDER_FILTER_OPTIONS.map((option) => ({ value: option.value, label: option.label }))} />
-        <Input type="search" aria-label="Buscar pedido" placeholder="Código, cliente o teléfono" value={search} maxLength={20} onChange={(event) => setSearch(event.target.value)} className="min-h-12 md:w-72" />
+      <Stitched className="grid grid-cols-[1fr_1fr_1.7fr] divide-x-2 divide-dashed divide-[#0a6aa8]/25" aria-label="Resumen de pedidos abiertos">
+        <SummaryCell label="Abiertos" value={String(summary.openCount)} />
+        <SummaryCell label="Atrasados" value={String(summary.overdueCount)} tone={summary.overdueCount > 0 ? 'bad' : undefined} />
+        <SummaryCell label="Por cobrar" value={formatPEN(summary.balanceCents)} tone={summary.balanceCents > 0 ? 'warn' : undefined} />
+      </Stitched>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 md:gap-3">
+        <Input type="search" aria-label="Buscar pedido" placeholder="Código o cliente" value={search} maxLength={20} onChange={(event) => setSearch(event.target.value)} className="min-h-12" />
         {active.isAdmin && (
-          <Button variant="outline" size="lg" onClick={() => setAllStalls((current) => !current)} aria-pressed={allStalls}>
-            {allStalls ? 'Todos los puestos' : (active.location?.name ?? 'Puesto')}
+          <Button variant="outline" size="md" onClick={() => setAllStalls((current) => !current)} aria-pressed={allStalls}>
+            {allStalls ? (
+              <>
+                Todos<span className="hidden sm:inline"> los puestos</span>
+              </>
+            ) : (
+              (active.location?.name ?? 'Puesto')
+            )}
           </Button>
         )}
       </div>
       {active.isAdmin && !allStalls && <StallPicker active={active} />}
-      <QueryState loading={result.loading} error={result.error} onRetry={result.refetch} skeletonClass="h-64">
-        {rows.length === 0 ? (
-          <EmptyState title="No hay pedidos con este filtro" description="Crea uno desde Vender: arma el ticket y toca «Convertir en pedido»." />
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {rows.map((order) => (
-              <OrderCard key={order.id} order={order} today={today} stallName={active.isAdmin ? stallNames.get(order.locationId) : undefined} />
-            ))}
-          </div>
-        )}
+      <QueryState loading={result.loading && !result.data} error={result.error} onRetry={result.refetch} skeletonClass="h-64">
+        <OrdersBoard
+          groups={groups}
+          today={today}
+          role={role}
+          stallNames={stallNames}
+          showStall={active.isAdmin}
+          onStatusChanged={onStatusChanged}
+        />
       </QueryState>
     </div>
   );

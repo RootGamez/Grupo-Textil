@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="title-cond truncate text-xl">{section}</span>
         </header>
 
-        <main id="contenido" className="flex-1 overflow-x-hidden px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
+        <main id="contenido" className="flex-1 overflow-x-clip px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

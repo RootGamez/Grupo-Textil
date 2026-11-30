@@ -14,6 +14,7 @@ import { requireAuth } from '../middleware/auth';
 import { forbidden, notFound } from '../lib/http-error';
 import { likePattern, parsePagination, requireIdParam } from '../lib/params';
 import { buildPatch } from '../lib/sql-update';
+import { ITEMS_SUMMARY_SQL } from '../lib/sale-order-queries';
 import { parseBody } from '../lib/validate';
 
 /** Venta resumida para la ficha del cliente. */
@@ -126,6 +127,7 @@ interface OrderRowDb {
   due_date: string | null;
   created_at: string;
   paid_cents: number;
+  items_summary: string;
 }
 
 /** Ventas y pedidos del cliente; un vendedor solo ve los de su puesto. */
@@ -147,7 +149,8 @@ customerRoutes.get('/:id', async (c) => {
       `SELECT o.id, o.code, o.location_id, o.customer_name, o.customer_phone, o.status, o.total_cents,
               o.due_date, o.created_at,
               COALESCE((SELECT SUM(p.amount_cents) FROM order_payments p
-                         WHERE p.order_id = o.id AND p.voided_at IS NULL), 0) AS paid_cents
+                         WHERE p.order_id = o.id AND p.voided_at IS NULL), 0) AS paid_cents,
+              ${ITEMS_SUMMARY_SQL} AS items_summary
          FROM orders o WHERE o.customer_id = ? ${scope.replace('location_id', 'o.location_id')}
         ORDER BY o.created_at DESC, o.id DESC LIMIT ${HISTORY_LIMIT}`,
     )
@@ -167,6 +170,7 @@ customerRoutes.get('/:id', async (c) => {
     createdAt: row.created_at,
     paidCents: row.paid_cents,
     balanceCents: row.total_cents - row.paid_cents,
+    itemsSummary: row.items_summary,
   }));
   const balanceCents = orderRows
     .filter((order) => OPEN_STATUSES.includes(order.status) && order.balanceCents > 0)
