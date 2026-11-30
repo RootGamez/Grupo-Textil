@@ -16,6 +16,8 @@ import { FormDialog } from '../ui/FormDialog';
 import { TextAreaField } from '../ui/FormField';
 import { NumberField } from '../ui/NumberField';
 import { Select } from '../ui/Select';
+import { FixedCountRows } from './FixedCountRows';
+import { buildCountItems, groupCountRows } from './countRows';
 import { VariantQtyRows, completeRows, newQtyRow, variantOptionLabel, type QtyRow } from './VariantQtyRows';
 
 export type StockOperation = 'production' | 'transfer' | 'adjustment' | 'return';
@@ -63,6 +65,8 @@ export function StockOperationDialog({
   const [rows, setRows] = useState<QtyRow[]>(() =>
     initialVariantIds?.length ? initialVariantIds.map((id) => ({ ...newQtyRow(), variantId: id })) : [newQtyRow()],
   );
+  const fixedCount = operation === 'adjustment' && !!initialVariantIds?.length;
+  const [counts, setCounts] = useState<Record<number, number | null>>({});
   const [variantId, setVariantId] = useState(() => (operation === 'return' && initialVariantIds?.length === 1 ? String(initialVariantIds[0]) : ''));
   const [quantity, setQuantity] = useState<number | null>(null);
   const [note, setNote] = useState('');
@@ -84,6 +88,7 @@ export function StockOperationDialog({
       return parseWith(transferSchema, { fromLocationId: location, toLocationId: Number(toLocationId), items: completeRows(rows), note });
     }
     if (operation === 'adjustment') {
+      if (fixedCount) return parseWith(adjustmentSchema, { locationId: location, items: buildCountItems(counts), note });
       const items = completeRows(rows).map(({ variantId: id, quantity: counted }) => ({ variantId: id, countedQty: counted }));
       return parseWith(adjustmentSchema, { locationId: location, items, note });
     }
@@ -105,9 +110,12 @@ export function StockOperationDialog({
     }
   }
 
+  const fixedGroups = fixedCount ? groupCountRows(stock, initialVariantIds ?? [], Number(locationId)) : [];
+  const productName = stock.find((s) => s.variantId === initialVariantIds?.[0])?.productName;
+  const title = fixedCount && productName ? `${config.title} · ${productName}` : config.title;
   const noteRequired = operation === 'adjustment' || operation === 'return';
   return (
-    <FormDialog open title={config.title} submitLabel={config.submit} saving={loading} error={error} onSubmit={handleSubmit} onClose={onClose}>
+    <FormDialog open title={title} submitLabel={config.submit} saving={loading} error={error} onSubmit={handleSubmit} onClose={onClose}>
       <Select label={operation === 'transfer' ? 'Sale de' : 'Puesto'} required value={locationId} onValueChange={setLocationId} options={locationOptions} />
       {operation === 'transfer' && <Select label="Llega a" required value={toLocationId} onValueChange={setToLocationId} options={locationOptions} />}
 
@@ -126,6 +134,8 @@ export function StockOperationDialog({
           />
           <NumberField label="Cantidad devuelta" inputMode="numeric" min={1} value={quantity} onValueChange={setQuantity} />
         </>
+      ) : fixedCount ? (
+        <FixedCountRows groups={fixedGroups} counts={counts} onCountChange={(id, value) => setCounts((prev) => ({ ...prev, [id]: value }))} />
       ) : (
         <VariantQtyRows
           rows={rows}
@@ -139,7 +149,7 @@ export function StockOperationDialog({
 
       {operation === 'adjustment' && (
         <p className="rounded-md bg-info-bg p-3 text-sm text-info-fg">
-          Escribe lo que contaste en físico. El sistema calcula la diferencia y la registra como ajuste.
+          Escribe lo que contaste en físico; las tallas que dejes vacías no se tocan. El sistema calcula la diferencia y la registra como ajuste.
         </p>
       )}
       <TextAreaField
