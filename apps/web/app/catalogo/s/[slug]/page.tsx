@@ -3,8 +3,6 @@ import { CatalogShell } from "@/components/catalog/CatalogShell";
 import { ServiceDetailView } from "@/components/catalog/ServiceDetailView";
 
 /** Igual que /catalogo/p/_/: página molde que el Worker sirve para cualquier slug. */
-export const dynamicParams = false;
-
 export function generateStaticParams(): { slug: string }[] {
   return [{ slug: "_" }];
 }

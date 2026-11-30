@@ -7,8 +7,6 @@ import { ProductDetailView } from "@/components/catalog/ProductDetailView";
  * (worker.ts) la sirve para cualquier slug, le inyecta el Open Graph real del
  * producto y el cliente lee el slug de la URL (useRouteSlug) para cargar el detalle.
  */
-export const dynamicParams = false;
-
 export function generateStaticParams(): { slug: string }[] {
   return [{ slug: "_" }];
 }
