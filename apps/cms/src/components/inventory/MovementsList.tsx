@@ -47,15 +47,17 @@ function MovementItem({ movement }: { movement: InventoryMovementRow }) {
 
 interface MovementsListProps {
   locationId: number | undefined;
-  variantId: number | undefined;
+  variantId?: number | undefined;
+  /** Si se indica sin `variantId`, lista los movimientos de todas las tallas del producto. */
+  productId?: number | undefined;
 }
 
 /** Libro mayor de movimientos (más reciente primero), con paginación. */
-export function MovementsList({ locationId, variantId }: MovementsListProps) {
+export function MovementsList({ locationId, variantId, productId }: MovementsListProps) {
   const [page, setPage] = useState(1);
   const { data, loading, error, refetch } = useAsync(
-    () => inventoryApi.movements({ locationId, variantId, page }),
-    [locationId, variantId, page],
+    () => inventoryApi.movements({ locationId, variantId, productId, page }),
+    [locationId, variantId, productId, page],
   );
   const totalPages = data ? Math.max(1, Math.ceil(data.total / MOVEMENTS_PAGE_SIZE)) : 1;
 

@@ -17,6 +17,9 @@ import { Select } from '../components/ui/Select';
 import { TableSkeleton } from '../components/ui/Skeleton';
 import { cn } from '../lib/utils';
 
+/** Valor del selector de talla que no filtra por variante. */
+const ALL_SIZES = 'all';
+
 const BACK = { to: '/inventario', label: 'Inventario' };
 
 const MORE_OPERATIONS: Array<{ value: StockOperation; label: string; icon: typeof PackagePlus }> = [
@@ -26,7 +29,7 @@ const MORE_OPERATIONS: Array<{ value: StockOperation; label: string; icon: typeo
 
 /**
  * Detalle de un producto en el inventario: total, cantidad por talla (y color), acciones de existencias y
- * conteo con el producto ya elegido, y el historial de movimientos de una talla.
+ * conteo con el producto ya elegido, y el historial de movimientos del producto (filtrable por talla).
  */
 export default function InventoryProductPage() {
   const { productId } = useParams();
@@ -35,7 +38,7 @@ export default function InventoryProductPage() {
   const { isSeller, locations, activeLocations, selectedId, visibleIds, data: stock, loading, error, refetch } = useStockScope(locationFilter);
   const [adding, setAdding] = useState(false);
   const [operation, setOperation] = useState<StockOperation | null>(null);
-  const [movementVariant, setMovementVariant] = useState('');
+  const [movementVariant, setMovementVariant] = useState(ALL_SIZES);
 
   const product = useMemo(() => findProduct(groupStockByProduct(stock ?? [], visibleIds), id), [stock, visibleIds, id]);
 
@@ -53,7 +56,6 @@ export default function InventoryProductPage() {
   const level = productLevel(product);
   const multiColor = product.colors.length > 1 || (product.colors[0]?.color ?? '') !== '';
   const variantIds = product.variants.map((v) => v.variantId);
-  const activeVariant = movementVariant || String(product.variants[0]?.variantId ?? '');
 
   return (
     <div className="flex flex-col gap-4">
@@ -142,13 +144,18 @@ export default function InventoryProductPage() {
         {product.variants.length > 1 && (
           <Select
             label="Talla"
-            value={activeVariant}
+            value={movementVariant}
             onValueChange={setMovementVariant}
-            options={product.variants.map((v) => ({ value: String(v.variantId), label: sizeText(v, multiColor) }))}
+            options={[{ value: ALL_SIZES, label: 'Todas las tallas' }].concat(product.variants.map((v) => ({ value: String(v.variantId), label: sizeText(v, multiColor) })))}
             className="sm:max-w-64"
           />
         )}
-        <MovementsList key={activeVariant} locationId={selectedId} variantId={Number(activeVariant)} />
+        <MovementsList
+          key={movementVariant}
+          locationId={selectedId}
+          productId={id}
+          variantId={movementVariant === ALL_SIZES ? undefined : Number(movementVariant)}
+        />
       </section>
 
       {adding && (
