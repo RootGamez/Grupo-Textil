@@ -59,13 +59,13 @@ export function OrderQuickActions({ order, role, onChanged }: OrderQuickActionsP
     <div className="flex items-stretch gap-2">
       {primary &&
         (blocked ? (
-          <Button asChild size="sm" variant="outline" className="min-w-0 flex-1">
+          <Button asChild size="sm" variant="success-outline" className="min-w-0 flex-1">
             <Link to={`/pedidos/${order.id}`} title={blocked}>
               Cobrar saldo
             </Link>
           </Button>
         ) : (
-          <Button size="sm" variant="primary" className="min-w-0 flex-1" loading={change.loading} onClick={() => run(primary)}>
+          <Button size="sm" variant="success" className="min-w-0 flex-1" loading={change.loading} onClick={() => run(primary)}>
             {CARD_LABEL[primary.to] ?? primary.label}
           </Button>
         ))}
@@ -106,7 +106,7 @@ export function OrderQuickActions({ order, role, onChanged }: OrderQuickActionsP
               )}
               <Button
                 size="lg"
-                variant={cancelling ? 'danger' : 'primary'}
+                variant={cancelling ? 'danger' : pending.warnBalance ? 'warning' : 'success'}
                 loading={change.loading}
                 disabled={cancelling && reason.trim().length < 3}
                 onClick={() => void apply(pending)}
