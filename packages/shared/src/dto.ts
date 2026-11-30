@@ -156,6 +156,8 @@ export interface OrderSummaryRow
   extends Pick<Order, 'id' | 'code' | 'locationId' | 'customerName' | 'customerPhone' | 'status' | 'totalCents' | 'dueDate' | 'createdAt'> {
   paidCents: number;
   balanceCents: number;
+  /** Resumen de líneas para la tarjeta: '2× Camisa polo, Arreglo de basta'. */
+  itemsSummary: string;
 }
 
 export interface InventoryMovementRow extends InventoryMovement {

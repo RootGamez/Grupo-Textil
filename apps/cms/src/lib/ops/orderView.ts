@@ -141,3 +141,57 @@ export function ordersQuery(filter: OrderFilter, locationId: number | null, sear
 
 /** Días pasados desde `today` para pintar "hace X días" en abonos; solo usa la fecha local. */
 export const shiftDay = addLocalDays;
+
+// ── Tablero ─────────────────────────────────────────────────────────────────
+
+/** Paso "natural" siguiente de cada estado abierto: es el botón principal de la tarjeta. */
+export const PRIMARY_NEXT: Partial<Record<OrderStatus, OrderStatus>> = {
+  pending: 'in_production',
+  in_production: 'ready',
+  ready: 'delivered',
+};
+
+/** Separa la acción principal del resto (menú «Más»); la cancelación siempre queda en el resto. */
+export function splitActions(
+  actions: readonly StatusAction[],
+  status: OrderStatus,
+): { primary: StatusAction | null; rest: StatusAction[] } {
+  const target = PRIMARY_NEXT[status];
+  const primary = actions.find((action) => action.to === target) ?? null;
+  return { primary, rest: actions.filter((action) => action !== primary) };
+}
+
+export type OrdersByStatus = Record<OrderStatus, OrderSummaryRow[]>;
+
+/** Agrupa por estado; los abiertos van por urgencia (vencidos primero), los cerrados como llegan. */
+export function groupByStatus(rows: readonly OrderSummaryRow[]): OrdersByStatus {
+  const groups: OrdersByStatus = { pending: [], in_production: [], ready: [], delivered: [], cancelled: [] };
+  for (const row of rows) groups[row.status].push(row);
+  for (const status of OPEN_STATUSES) groups[status] = sortByUrgency(groups[status]);
+  return groups;
+}
+
+export interface BoardSummary {
+  openCount: number;
+  overdueCount: number;
+  /** Saldo por cobrar de pedidos abiertos. */
+  balanceCents: number;
+}
+
+export function boardSummary(rows: readonly OrderSummaryRow[], today: string): BoardSummary {
+  const { count, overdueCount, balanceCents } = summarizeOrders(
+    rows.filter((row) => OPEN_STATUSES.includes(row.status)),
+    today,
+  );
+  return { openCount: count, overdueCount, balanceCents };
+}
+
+/** Pestaña inicial: la primera columna accionable con pedidos (si no hay, Pendiente). */
+export function defaultBoardStatus(groups: OrdersByStatus): OrderStatus {
+  return OPEN_STATUSES.find((status) => groups[status].length > 0) ?? 'pending';
+}
+
+/** Copia la lista con el nuevo estado de un pedido (actualización local tras cambiar de estado). */
+export function withStatus(rows: readonly OrderSummaryRow[], id: number, status: OrderStatus): OrderSummaryRow[] {
+  return rows.map((row) => (row.id === id ? { ...row, status } : row));
+}
