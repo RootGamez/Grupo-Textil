@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { StockRow } from '@fa/shared';
-import { filterProducts, groupStockByProduct, qtyIn, stockItemsFromDraft, stockLevel } from './stockCards';
+import { filterProducts, findProduct, groupStockByProduct, productLevel, qtyIn, stockItemsFromDraft, stockLevel } from './stockCards';
 
 const row = (variantId: number, productId: number, name: string, size: string, color: string, byLocation: Record<number, number>): StockRow => ({
   variantId,
@@ -71,5 +71,25 @@ describe('filterProducts', () => {
 describe('stockItemsFromDraft', () => {
   it('descarta ceros, negativos y decimales', () => {
     assert.deepEqual(stockItemsFromDraft({ 1: 3, 2: 0, 3: -1, 4: 1.5 }), [{ variantId: 1, quantity: 3 }]);
+  });
+});
+
+describe('productLevel', () => {
+  const [polo, camisa] = groupStockByProduct(rows, [1]);
+  it('un negativo en cualquier talla marca el producto', () => {
+    assert.equal(productLevel(polo!), 'negative');
+  });
+  it('clasifica por el total cuando no hay negativos', () => {
+    assert.equal(productLevel(camisa!), 'ok');
+    assert.equal(productLevel({ ...camisa!, total: 3 }), 'low');
+    assert.equal(productLevel({ ...camisa!, total: 0 }), 'zero');
+  });
+});
+
+describe('findProduct', () => {
+  const products = groupStockByProduct(rows, [1]);
+  it('encuentra por id y devuelve undefined si no existe', () => {
+    assert.equal(findProduct(products, 20)?.name, 'Camisa Ñandú');
+    assert.equal(findProduct(products, 99), undefined);
   });
 });

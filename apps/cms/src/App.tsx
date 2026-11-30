@@ -32,6 +32,7 @@ const pageLoaders = {
   CustomersPage: () => import('./pages/CustomersPage'),
   CustomerDetailPage: () => import('./pages/CustomerDetailPage'),
   InventoryPage: () => import('./pages/InventoryPage'),
+  InventoryProductPage: () => import('./pages/InventoryProductPage'),
   PosPage: () => import('./pages/PosPage'),
   SalesHistoryPage: () => import('./pages/SalesHistoryPage'),
   CashClosuresPage: () => import('./pages/CashClosuresPage'),
@@ -61,6 +62,7 @@ const QuotesPage = lazy(pageLoaders.QuotesPage);
 const CustomersPage = lazy(pageLoaders.CustomersPage);
 const CustomerDetailPage = lazy(pageLoaders.CustomerDetailPage);
 const InventoryPage = lazy(pageLoaders.InventoryPage);
+const InventoryProductPage = lazy(pageLoaders.InventoryProductPage);
 const PosPage = lazy(pageLoaders.PosPage);
 const SalesHistoryPage = lazy(pageLoaders.SalesHistoryPage);
 const CashClosuresPage = lazy(pageLoaders.CashClosuresPage);
@@ -112,6 +114,7 @@ export default function App() {
               <Route path="/caja" element={<CashClosuresPage />} />
               <Route path="/hoy" element={<TodayIncomePage />} />
               <Route path="/inventario" element={<InventoryPage />} />
+              <Route path="/inventario/:productId" element={<InventoryProductPage />} />
               <Route path="/ajustes/perfil" element={<ProfilePage />} />
             </Route>
 

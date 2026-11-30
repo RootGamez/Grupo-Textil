@@ -63,7 +63,7 @@ export function StockOperationDialog({
   const [rows, setRows] = useState<QtyRow[]>(() =>
     initialVariantIds?.length ? initialVariantIds.map((id) => ({ ...newQtyRow(), variantId: id })) : [newQtyRow()],
   );
-  const [variantId, setVariantId] = useState('');
+  const [variantId, setVariantId] = useState(() => (operation === 'return' && initialVariantIds?.length === 1 ? String(initialVariantIds[0]) : ''));
   const [quantity, setQuantity] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +118,9 @@ export function StockOperationDialog({
             required
             value={variantId}
             onValueChange={setVariantId}
-            options={stock.map((s) => ({ value: String(s.variantId), label: variantOptionLabel(s) }))}
+            options={stock
+              .filter((s) => !initialVariantIds?.length || initialVariantIds.includes(s.variantId))
+              .map((s) => ({ value: String(s.variantId), label: variantOptionLabel(s) }))}
             placeholder="Buscar producto…"
             searchPlaceholder="Producto, talla o color"
           />

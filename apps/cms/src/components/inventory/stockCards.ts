@@ -133,3 +133,10 @@ export function stockItemsFromDraft(draft: Readonly<Record<number, number>>): St
     Number.isInteger(quantity) && quantity > 0 ? [{ variantId: Number(id), quantity }] : [],
   );
 }
+
+/** Nivel de un producto entero: un negativo en cualquier talla manda; si no, el total. */
+export const productLevel = (product: Pick<ProductStock, 'total' | 'negativeCount'>): StockLevel =>
+  product.negativeCount > 0 ? 'negative' : stockLevel(product.total);
+
+export const findProduct = (products: readonly ProductStock[], productId: number): ProductStock | undefined =>
+  products.find((p) => p.productId === productId);
