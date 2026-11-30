@@ -80,10 +80,11 @@ type MovementJoinRow = MovementRow & {
   user_name: string | null;
 };
 
-/** Libro mayor (más reciente primero), filtrable por variante y puesto. */
+/** Libro mayor (más reciente primero), filtrable por producto, variante y puesto. */
 inventoryRoutes.get('/movements', async (c) => {
   const locationId = scopeLocationId(c.get('user'), optionalIdQuery(c, 'locationId'));
   const variantId = optionalIdQuery(c, 'variantId');
+  const productId = optionalIdQuery(c, 'productId');
   const { page, pageSize } = parsePagination(c, 50);
 
   const conditions: string[] = [];
@@ -95,6 +96,10 @@ inventoryRoutes.get('/movements', async (c) => {
   if (variantId !== undefined) {
     conditions.push('m.variant_id = ?');
     binds.push(variantId);
+  }
+  if (productId !== undefined) {
+    conditions.push('m.variant_id IN (SELECT id FROM product_variants WHERE product_id = ?)');
+    binds.push(productId);
   }
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 

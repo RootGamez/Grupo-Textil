@@ -1,7 +1,7 @@
 /**
  * Inventario. Contrato real de apps/api/src/routes/inventory*.ts:
  *   · GET /inventory/stock?locationId= → StockRow[] (el vendedor recibe solo su puesto; `byLocation` por id de puesto)
- *   · GET /inventory/movements?variantId=&locationId=&page=&pageSize= → PaginatedResult<InventoryMovementRow>
+ *   · GET /inventory/movements?productId=&variantId=&locationId=&page=&pageSize= → PaginatedResult<InventoryMovementRow>
  *   · POST production | transfers | adjustments | returns (solo admin/owner) → 201 InventoryWriteResponse
  */
 import type {
@@ -22,6 +22,7 @@ export interface InventoryWriteResponse {
 }
 
 export interface MovementFilters {
+  productId?: number;
   variantId?: number;
   locationId?: number;
   page?: number;

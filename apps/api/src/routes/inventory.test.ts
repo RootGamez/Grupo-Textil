@@ -130,6 +130,32 @@ describe('routes/inventory', () => {
     expect(Object.keys(filtered.body.find((r) => r.variantId === variant)!.byLocation)).toEqual([String(san)]);
   });
 
+  it('GET /movements?productId: movimientos de todas las variantes del producto, combinable y validado', async () => {
+    const other = await seedProduct([['S', 'Azul'], ['XL', 'Azul']]);
+    const [s, xl] = other.variantIds as [number, number];
+    await addStock(s, pisco, 3);
+    await addStock(xl, pisco, 4);
+    await addStock(xl, san, 5);
+
+    const all = await api<PaginatedResult<InventoryMovementRow>>(`/inventory/movements?productId=${other.id}`, { token: admin.token });
+    expect(all.body.total).toBe(3);
+    expect(all.body.items.map((m) => m.variantLabel).sort()).toEqual(['S / Azul', 'XL / Azul', 'XL / Azul']);
+
+    const combined = await api<PaginatedResult<InventoryMovementRow>>(
+      `/inventory/movements?productId=${other.id}&variantId=${xl}&locationId=${pisco}&pageSize=1`,
+      { token: admin.token },
+    );
+    expect(combined.body.total).toBe(1);
+    expect(combined.body.items).toHaveLength(1);
+
+    const own = await api<PaginatedResult<InventoryMovementRow>>(`/inventory/movements?productId=${other.id}`, { token: seller.token });
+    expect(own.body.total).toBe(2);
+    expect(own.body.items.every((m) => m.locationId === pisco)).toBe(true);
+
+    expect((await api(`/inventory/movements?productId=abc`, { token: admin.token })).status).toBe(400);
+    expect((await api(`/inventory/movements?productId=0`, { token: admin.token })).status).toBe(400);
+  });
+
   it('GET /movements: más recientes primero, con nombres, filtrable y acotado al puesto del seller', async () => {
     const res = await api<PaginatedResult<InventoryMovementRow>>(`/inventory/movements?variantId=${variant}`, { token: admin.token });
     expect(res.body.items[0]).toMatchObject({ type: 'return', productName: expect.any(String), variantLabel: 'M / Blanco' });
