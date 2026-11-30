@@ -112,10 +112,15 @@ describe('routes/inventory', () => {
   it('GET /stock: matriz por puesto para admin; el seller solo ve su puesto', async () => {
     const all = await api<StockRow[]>('/inventory/stock', { token: admin.token });
     const row = all.body.find((r) => r.variantId === variant)!;
-    expect(row).toMatchObject({ productId: product.id, variantLabel: 'M / Blanco' });
+    expect(row).toMatchObject({ productId: product.id, variantLabel: 'M / Blanco', size: 'M', color: 'Blanco', coverImageKey: null });
     expect(row.byLocation[pisco]).toBe(12);
     expect(row.byLocation[san]).toBe(25);
     expect(row.total).toBe(37);
+
+    await env.DB.prepare("INSERT INTO product_media (product_id, type, r2_key, display_order) VALUES (?, 'image', ?, 0)")
+      .bind(product.id, `products/${product.id}-cover.jpg`).run();
+    const withCover = await api<StockRow[]>('/inventory/stock', { token: admin.token });
+    expect(withCover.body.find((r) => r.variantId === variant)!.coverImageKey).toBe(`products/${product.id}-cover.jpg`);
 
     const own = await api<StockRow[]>('/inventory/stock', { token: seller.token });
     const ownRow = own.body.find((r) => r.variantId === variant)!;

@@ -171,7 +171,12 @@ export interface StockRow {
   productId: number;
   productName: string;
   variantLabel: string;
+  /** Talla y color por separado (vacío = "única"); `variantLabel` es su unión. */
+  size: string;
+  color: string;
   sku: string | null;
+  /** Clave R2 de la portada del producto (null = sin foto). */
+  coverImageKey: string | null;
   /** locationId → cantidad (ausente = 0). */
   byLocation: Record<number, number>;
   total: number;

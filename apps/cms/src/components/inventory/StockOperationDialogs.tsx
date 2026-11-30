@@ -46,7 +46,12 @@ const CONFIG: Record<StockOperation, OperationConfig> = {
  * los esquemas compartidos (`productionSchema`, `transferSchema`, `adjustmentSchema`, `returnSchema`).
  * Todo es inmediato: no hay "en tránsito".
  */
-export function StockOperationDialog({ operation, defaultLocationId, ...common }: CommonProps & { operation: StockOperation; defaultLocationId: number | null }) {
+export function StockOperationDialog({
+  operation,
+  defaultLocationId,
+  initialVariantIds,
+  ...common
+}: CommonProps & { operation: StockOperation; defaultLocationId: number | null; /** Variantes con las que arrancan las filas (p. ej. las tallas de un producto). */ initialVariantIds?: readonly number[] }) {
   const { stock, locations, onClose, onDone } = common;
   const config = CONFIG[operation];
   const activeLocations = locations.filter((l) => l.isActive);
@@ -55,7 +60,9 @@ export function StockOperationDialog({ operation, defaultLocationId, ...common }
 
   const [locationId, setLocationId] = useState(fallback === null ? '' : String(fallback));
   const [toLocationId, setToLocationId] = useState(() => String(activeLocations.find((l) => l.id !== fallback)?.id ?? ''));
-  const [rows, setRows] = useState<QtyRow[]>([newQtyRow()]);
+  const [rows, setRows] = useState<QtyRow[]>(() =>
+    initialVariantIds?.length ? initialVariantIds.map((id) => ({ ...newQtyRow(), variantId: id })) : [newQtyRow()],
+  );
   const [variantId, setVariantId] = useState('');
   const [quantity, setQuantity] = useState<number | null>(null);
   const [note, setNote] = useState('');
