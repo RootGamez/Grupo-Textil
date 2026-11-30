@@ -153,7 +153,21 @@ export interface OrderDetail extends Order {
 
 /** Fila del dashboard de pedidos pendientes / saldos por cobrar. */
 export interface OrderSummaryRow
-  extends Pick<Order, 'id' | 'code' | 'locationId' | 'customerName' | 'customerPhone' | 'status' | 'totalCents' | 'dueDate' | 'createdAt'> {
+  extends Pick<
+    Order,
+    | 'id'
+    | 'code'
+    | 'locationId'
+    | 'customerName'
+    | 'customerPhone'
+    | 'status'
+    | 'totalCents'
+    | 'dueDate'
+    | 'createdAt'
+    | 'createdByName'
+    | 'editedAt'
+    | 'editedByName'
+  > {
   paidCents: number;
   balanceCents: number;
   /** Resumen de líneas para la tarjeta: '2× Camisa polo, Arreglo de basta'. */

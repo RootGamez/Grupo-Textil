@@ -18,10 +18,10 @@ userRoutes.use('*', requireAuth, requireRole('owner'));
 const USER_HISTORY_SQL = `SELECT (
     EXISTS (SELECT 1 FROM inventory_movements WHERE user_id = ?)
     OR EXISTS (SELECT 1 FROM sales WHERE created_by = ? OR voided_by = ?)
-    OR EXISTS (SELECT 1 FROM orders WHERE created_by = ? OR delivered_by = ? OR cancelled_by = ?)
+    OR EXISTS (SELECT 1 FROM orders WHERE created_by = ? OR updated_by = ? OR delivered_by = ? OR cancelled_by = ?)
     OR EXISTS (SELECT 1 FROM order_payments WHERE created_by = ? OR voided_by = ?)
     OR EXISTS (SELECT 1 FROM cash_sessions WHERE opened_by = ? OR closed_by = ?)
-    OR EXISTS (SELECT 1 FROM expenses WHERE created_by = ?)
+    OR EXISTS (SELECT 1 FROM expenses WHERE created_by = ? OR updated_by = ?)
   ) AS has_history`;
 
 /**

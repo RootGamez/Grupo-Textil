@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { formatPEN, type Expense, type ExpenseDayTotal } from '@fa/shared';
 import { formatLocalDay } from '../../../lib/ops/orderView';
 import { Button } from '../../ui/Button';
+import { AuditStamp } from '../../common/AuditStamp';
 
 interface ExpenseListProps {
   items: Expense[];
@@ -37,6 +38,7 @@ export function ExpenseList({ items, dayTotals, categoryLabel, stallLabel, metho
                       {categoryLabel(item.categoryId)} · {stallLabel(item.locationId)} · {methodLabel(item.paymentMethod)}
                       {item.paidFromRegister ? ' · de caja' : ''}
                     </p>
+                    <AuditStamp record={item} gender="m" className="mt-0.5" />
                   </div>
                   <span className="shrink-0 font-display text-xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(item.amountCents)}</span>
                   <Button variant="ghost" size="icon" aria-label="Editar gasto" onClick={() => onEdit(item)}>

@@ -3,6 +3,7 @@
  * los tipos de `@fa/shared` (camelCase). Cambio de esquema ⇒ migración + Row +
  * mapper + tipo compartido, juntos.
  */
+import { mapAudit, mapCreator, type AuditNameCols } from './audit';
 import type {
   CashCloseSnapshot,
   CashSession,
@@ -22,6 +23,8 @@ import type {
 } from '@fa/shared';
 
 export interface CashSessionRow {
+  opened_by_name?: string | null;
+  closed_by_name?: string | null;
   id: number;
   location_id: number;
   opened_at: string;
@@ -43,6 +46,8 @@ export const mapCashSession = (r: CashSessionRow): CashSession => ({
   openingCashCents: r.opening_cash_cents,
   closedAt: r.closed_at,
   closedBy: r.closed_by,
+  openedByName: r.opened_by_name ?? null,
+  closedByName: r.closed_by_name ?? null,
   countedCashCents: r.counted_cash_cents,
   expectedCashCents: r.expected_cash_cents,
   notes: r.notes,
@@ -52,7 +57,7 @@ export const mapCashSession = (r: CashSessionRow): CashSession => ({
 export const parseCloseSnapshot = (r: Pick<CashSessionRow, 'close_snapshot_json'>): CashCloseSnapshot | null =>
   r.close_snapshot_json ? (JSON.parse(r.close_snapshot_json) as CashCloseSnapshot) : null;
 
-export interface SaleRow {
+export interface SaleRow extends AuditNameCols {
   id: number;
   location_id: number;
   session_id: number;
@@ -76,6 +81,7 @@ export interface SaleRow {
 }
 
 export const mapSale = (r: SaleRow): Sale => ({
+  ...mapCreator(r),
   id: r.id,
   locationId: r.location_id,
   sessionId: r.session_id,
@@ -138,7 +144,7 @@ const mapLineItem = (r: LineItemRow): LineItem => ({
 export const mapSaleItem = (r: SaleItemRow): SaleItem => ({ ...mapLineItem(r), saleId: r.sale_id });
 export const mapOrderItem = (r: OrderItemRow): OrderItem => ({ ...mapLineItem(r), orderId: r.order_id });
 
-export interface OrderRow {
+export interface OrderRow extends AuditNameCols {
   id: number;
   number: number;
   code: string;
@@ -156,6 +162,7 @@ export interface OrderRow {
   created_at: string;
   created_by: number | null;
   updated_at: string;
+  updated_by: number | null;
   delivered_at: string | null;
   delivered_by: number | null;
   cancelled_at: string | null;
@@ -164,6 +171,7 @@ export interface OrderRow {
 }
 
 export const mapOrder = (r: OrderRow): Order => ({
+  ...mapAudit(r, r.updated_by === null ? null : r.updated_at),
   id: r.id,
   number: r.number,
   code: r.code,
@@ -188,7 +196,7 @@ export const mapOrder = (r: OrderRow): Order => ({
   cancelReason: r.cancel_reason,
 });
 
-export interface OrderPaymentRow {
+export interface OrderPaymentRow extends AuditNameCols {
   id: number;
   order_id: number;
   location_id: number;
@@ -205,6 +213,7 @@ export interface OrderPaymentRow {
 }
 
 export const mapOrderPayment = (r: OrderPaymentRow): OrderPayment => ({
+  ...mapCreator(r),
   id: r.id,
   orderId: r.order_id,
   locationId: r.location_id,
@@ -260,7 +269,7 @@ export const mapExpenseCategory = (r: ExpenseCategoryRow): ExpenseCategory => ({
   isActive: Boolean(r.is_active),
 });
 
-export interface ExpenseRow {
+export interface ExpenseRow extends AuditNameCols {
   id: number;
   date: string;
   amount_cents: number;
@@ -272,10 +281,13 @@ export interface ExpenseRow {
   session_id: number | null;
   created_by: number | null;
   created_at: string;
+  updated_by: number | null;
+  updated_at: string | null;
   deleted_at: string | null;
 }
 
 export const mapExpense = (r: ExpenseRow): Expense => ({
+  ...mapAudit(r, r.updated_at),
   id: r.id,
   date: r.date,
   amountCents: r.amount_cents,

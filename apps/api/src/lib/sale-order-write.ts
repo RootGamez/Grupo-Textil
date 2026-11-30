@@ -108,6 +108,7 @@ export async function replaceOrderLines(
   orderId: number,
   lines: readonly PricedLineData[],
   totals: LinesSummary,
+  userId: number,
 ): Promise<boolean> {
   const guardBinds = [orderId, totals.totalCents] as const;
   const remove = db
@@ -118,10 +119,11 @@ export async function replaceOrderLines(
   const inserts = lines.map((line) => insertLineStatement(db, 'order', line, `p.id = ? AND ${REPLACE_GUARD}`, guardBinds));
   const update = db
     .prepare(
-      `UPDATE orders SET list_total_cents = ?3, total_cents = ?4, updated_at = datetime('now')
+      `UPDATE orders SET list_total_cents = ?3, total_cents = ?4, updated_at = datetime('now'),
+              updated_by = ?5
         WHERE id = ?1 AND status IN ${OPEN_STATUSES_SQL} AND ${paidCentsSql('orders')} <= ?2`,
     )
-    .bind(orderId, totals.totalCents, totals.listTotalCents, totals.totalCents);
+    .bind(orderId, totals.totalCents, totals.listTotalCents, totals.totalCents, userId);
   const results = await db.batch([remove, ...inserts, update]);
   return results[results.length - 1]!.meta.changes > 0;
 }

@@ -4,6 +4,7 @@ import { formatPEN, type OrderStatus, type OrderSummaryRow, type Role } from '@f
 import { dueLabel, dueState, OPEN_STATUSES } from '../../lib/ops/orderView';
 import { ORDER_STATUS_STYLE } from '../../lib/orderStatus';
 import { cn } from '../../lib/utils';
+import { AuditStamp } from '../common/AuditStamp';
 import { StatusTag } from '../ops/StatusTag';
 import { Stitched } from '../ops/Stitched';
 import { OrderQuickActions } from './OrderQuickActions';
@@ -82,6 +83,7 @@ export function OrderCard({ order, today, role, stallName, compact, onStatusChan
           <Money order={order} />
         </Link>
         {open && role && onStatusChanged && <OrderQuickActions order={order} role={role} onChanged={onStatusChanged} />}
+        <AuditStamp record={order} gender="m" />
       </div>
     </Stitched>
   );

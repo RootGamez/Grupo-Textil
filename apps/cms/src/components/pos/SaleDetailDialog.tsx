@@ -6,6 +6,7 @@ import { voidSale } from '../../lib/opsApi';
 import { toastSuccess } from '../../store/toastStore';
 import { Button } from '../ui/Button';
 import { TextField } from '../ui/FormField';
+import { AuditStamp } from '../common/AuditStamp';
 import { ReceiptDialog } from '../receipt/ReceiptDialog';
 
 interface SaleDetailDialogProps {
@@ -57,7 +58,14 @@ export function SaleDetailDialog({ sale, canVoid, customerPhone, onClose, onVoid
       onClose={onClose}
       customerPhone={customerPhone}
       title={sale?.receiptNumber ?? 'Nota de venta'}
-      footer={voidable && sale ? <VoidForm sale={sale} onVoided={onVoided} /> : null}
+      footer={
+        sale ? (
+          <div className="grid gap-3">
+            {voidable && <VoidForm sale={sale} onVoided={onVoided} />}
+            <AuditStamp record={sale} gender="f" />
+          </div>
+        ) : null
+      }
     />
   );
 }

@@ -16,6 +16,7 @@ export * from './email';
 export * from './forms';
 export * from './money';
 export * from './localDate';
+export * from './auditStamp';
 export * from './reports';
 export * from './reportPeriods';
 export * from './reportProjection';

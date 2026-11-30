@@ -168,7 +168,7 @@ ordersRoutes.patch('/:id', async (c) => {
   await db
     .prepare(
       `UPDATE orders SET customer_id = ?, customer_name = ?, customer_phone = ?, due_date = ?, notes = ?,
-              updated_at = datetime('now')
+              updated_at = datetime('now'), updated_by = ?
         WHERE id = ? AND status IN ('pending', 'in_production', 'ready')`,
     )
     .bind(
@@ -177,6 +177,7 @@ ordersRoutes.patch('/:id', async (c) => {
       patch.customerPhone ?? order.customer_phone,
       patch.dueDate === undefined ? order.due_date : patch.dueDate,
       patch.notes ?? order.notes,
+      c.get('user').id,
       id,
     )
     .run();
@@ -201,7 +202,7 @@ ordersRoutes.put('/:id/lines', async (c) => {
     throw forbidden('Solo un administrador puede bajar el total de un pedido con abonos');
   }
   if (totals.totalCents < paid) throw conflict('El nuevo total no puede ser menor a lo ya abonado');
-  if (!(await replaceOrderLines(db, id, lines, totals))) throw conflict('El pedido cambió, intenta de nuevo');
+  if (!(await replaceOrderLines(db, id, lines, totals, user.id))) throw conflict('El pedido cambió, intenta de nuevo');
   return respondWithOrder(c, (await findOrderRow(db, id))!);
 });
 

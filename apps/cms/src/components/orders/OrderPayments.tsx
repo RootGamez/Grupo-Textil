@@ -7,6 +7,7 @@ import { formatLimaDateTime, paymentLabel } from '../../lib/receiptData';
 import { toastSuccess } from '../../store/toastStore';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
+import { AuditStamp } from '../common/AuditStamp';
 import { TextField } from '../ui/FormField';
 
 interface OrderPaymentsProps {
@@ -67,6 +68,7 @@ export function OrderPayments({ payments, methods, onVoided }: OrderPaymentsProp
                 {paymentLabel(payment.paymentMethod, methods)} · {formatLimaDateTime(payment.createdAt)}
               </span>
             </div>
+            <AuditStamp record={payment} gender="m" />
             {voided ? (
               <p className="text-sm font-semibold text-[#08507f]">Anulado: {payment.voidReason}</p>
             ) : (

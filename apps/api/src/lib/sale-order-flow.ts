@@ -21,7 +21,7 @@ export interface StatusChange {
 export async function changeOrderStatus(db: D1Database, change: StatusChange): Promise<boolean> {
   const update = db
     .prepare(
-      `UPDATE orders SET status = ?1, updated_at = datetime('now'),
+      `UPDATE orders SET status = ?1, updated_at = datetime('now'), updated_by = ?2,
               delivered_at = CASE WHEN ?1 = 'delivered' THEN datetime('now') END,
               delivered_by = CASE WHEN ?1 = 'delivered' THEN ?2 END,
               cancelled_at = CASE WHEN ?1 = 'cancelled' THEN datetime('now') END,
