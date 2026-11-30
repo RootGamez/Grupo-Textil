@@ -14,7 +14,7 @@ import { requireAuth } from '../middleware/auth';
 import { forbidden, notFound } from '../lib/http-error';
 import { likePattern, parsePagination, requireIdParam } from '../lib/params';
 import { buildPatch } from '../lib/sql-update';
-import { ITEMS_SUMMARY_SQL } from '../lib/sale-order-queries';
+import { mapSummary, ORDER_SUMMARY_SELECT } from '../lib/sale-order-queries';
 import { parseBody } from '../lib/validate';
 
 /** Venta resumida para la ficha del cliente. */
@@ -116,20 +116,6 @@ interface SaleRowDb {
   voided_at: string | null;
 }
 
-interface OrderRowDb {
-  id: number;
-  code: string;
-  location_id: number;
-  customer_name: string;
-  customer_phone: string;
-  status: OrderStatus;
-  total_cents: number;
-  due_date: string | null;
-  created_at: string;
-  paid_cents: number;
-  items_summary: string;
-}
-
 /** Ventas y pedidos del cliente; un vendedor solo ve los de su puesto. */
 customerRoutes.get('/:id', async (c) => {
   const id = requireIdParam(c);
@@ -146,32 +132,15 @@ customerRoutes.get('/:id', async (c) => {
       .bind(id, ...scopeBinds)
       .all<SaleRowDb>(),
     c.env.DB.prepare(
-      `SELECT o.id, o.code, o.location_id, o.customer_name, o.customer_phone, o.status, o.total_cents,
-              o.due_date, o.created_at,
-              COALESCE((SELECT SUM(p.amount_cents) FROM order_payments p
-                         WHERE p.order_id = o.id AND p.voided_at IS NULL), 0) AS paid_cents,
-              ${ITEMS_SUMMARY_SQL} AS items_summary
-         FROM orders o WHERE o.customer_id = ? ${scope.replace('location_id', 'o.location_id')}
+      `${ORDER_SUMMARY_SELECT}
+        WHERE o.customer_id = ? ${scope.replace('location_id', 'o.location_id')}
         ORDER BY o.created_at DESC, o.id DESC LIMIT ${HISTORY_LIMIT}`,
     )
       .bind(id, ...scopeBinds)
-      .all<OrderRowDb>(),
+      .all<Parameters<typeof mapSummary>[0]>(),
   ]);
 
-  const orderRows: OrderSummaryRow[] = orders.results.map((row) => ({
-    id: row.id,
-    code: row.code,
-    locationId: row.location_id,
-    customerName: row.customer_name,
-    customerPhone: row.customer_phone,
-    status: row.status,
-    totalCents: row.total_cents,
-    dueDate: row.due_date,
-    createdAt: row.created_at,
-    paidCents: row.paid_cents,
-    balanceCents: row.total_cents - row.paid_cents,
-    itemsSummary: row.items_summary,
-  }));
+  const orderRows: OrderSummaryRow[] = orders.results.map(mapSummary);
   const balanceCents = orderRows
     .filter((order) => OPEN_STATUSES.includes(order.status) && order.balanceCents > 0)
     .reduce((sum, order) => sum + order.balanceCents, 0);

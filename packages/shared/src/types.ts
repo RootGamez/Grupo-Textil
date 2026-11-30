@@ -254,7 +254,22 @@ export interface OrderItem extends LineItem {
   orderId: number;
 }
 
-export interface Sale {
+/**
+ * Firma de autoría de un registro operativo. `createdBy`/`createdAt` ya
+ * identifican al autor; aquí viaja su nombre (resuelto en la consulta, sin N+1).
+ */
+export interface CreatorStamp {
+  createdByName: string | null;
+}
+
+/** Registros editables: además, quién y cuándo hizo la ÚLTIMA edición (null = nunca se editó). */
+export interface AuditStamp extends CreatorStamp {
+  editedAt: string | null;
+  editedBy: number | null;
+  editedByName: string | null;
+}
+
+export interface Sale extends CreatorStamp {
   id: number;
   locationId: number;
   sessionId: number;
@@ -278,7 +293,7 @@ export interface Sale {
 export const ORDER_STATUSES = ['pending', 'in_production', 'ready', 'delivered', 'cancelled'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export interface Order {
+export interface Order extends AuditStamp {
   id: number;
   number: number;
   /** formatOrderCode(number): 'PED-000045'. */
@@ -305,7 +320,7 @@ export interface Order {
   cancelReason: string | null;
 }
 
-export interface OrderPayment {
+export interface OrderPayment extends CreatorStamp {
   id: number;
   orderId: number;
   locationId: number;
@@ -363,6 +378,9 @@ export interface CashSession {
   openingCashCents: number;
   closedAt: string | null;
   closedBy: number | null;
+  /** Nombres de quien abrió y de quien cerró la caja. */
+  openedByName: string | null;
+  closedByName: string | null;
   countedCashCents: number | null;
   expectedCashCents: number | null;
   notes: string;
@@ -376,7 +394,7 @@ export interface ExpenseCategory {
   isActive: boolean;
 }
 
-export interface Expense {
+export interface Expense extends AuditStamp {
   id: number;
   /** Día local de Lima, YYYY-MM-DD. */
   date: string;

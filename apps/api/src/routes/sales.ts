@@ -10,7 +10,7 @@ import { parseBody } from '../lib/validate';
 import { insertSale } from '../lib/sale-create';
 import { assertTotalWithinLimit, priceLines } from '../lib/sale-pricing';
 import { discountCapFor } from '../lib/settings';
-import { findSaleRow, findSaleRowByUuid, loadSaleDetail, snapshotCustomer } from '../lib/sale-queries';
+import { findSaleRow, findSaleRowByUuid, loadSaleDetail, SALE_SELECT, snapshotCustomer } from '../lib/sale-queries';
 import { saleVoidMovementsStatement } from '../lib/sale-statements';
 import {
   assertLocationInScope,
@@ -100,7 +100,7 @@ saleRoutes.get('/', async (c) => {
   const [count, { results }] = await Promise.all([
     db.prepare(`SELECT COUNT(*) AS total FROM sales s ${where}`).bind(...params).first<{ total: number }>(),
     db
-      .prepare(`SELECT s.* FROM sales s ${where} ORDER BY s.created_at DESC, s.id DESC LIMIT ? OFFSET ?`)
+      .prepare(`${SALE_SELECT} ${where} ORDER BY s.created_at DESC, s.id DESC LIMIT ? OFFSET ?`)
       .bind(...params, pageSize, (page - 1) * pageSize)
       .all<SaleRow>(),
   ]);

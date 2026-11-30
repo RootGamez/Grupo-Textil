@@ -7,6 +7,7 @@ import {
   type ExpenseListResult,
 } from '@fa/shared';
 import type { AppEnv } from '../env';
+import { auditNames } from '../db/audit';
 import { mapExpense, type ExpenseRow } from '../db/opsRows';
 import { assertCategoryActive, assertExpensePayment, assertLocationExists } from '../lib/expense-rules';
 import { buildExpenseFilters } from '../lib/expense-filters';
@@ -22,6 +23,9 @@ expenseRoutes.use('*', requireAuth, requireRole('owner', 'admin'));
 
 const NO_OPEN_SESSION = 'Abre la caja del puesto para registrar gastos pagados de caja';
 const DEFAULT_PAGE_SIZE = 50;
+
+/** Gasto + nombres de quien lo registró y de quien lo editó por última vez. */
+const EXPENSE_SELECT = `SELECT e.*, ${auditNames('e', { editable: true })} FROM expenses e`;
 
 /** Total diario de los días de la página (rango contiguo por el orden desc; sin `IN (...)` por el tope de D1). */
 async function loadDayTotals(
@@ -51,7 +55,7 @@ expenseRoutes.get('/', async (c) => {
       .bind(...params)
       .first<{ total: number; totalCents: number }>(),
     db
-      .prepare(`SELECT e.* FROM expenses e ${where} ORDER BY e.date DESC, e.id DESC LIMIT ? OFFSET ?`)
+      .prepare(`${EXPENSE_SELECT} ${where} ORDER BY e.date DESC, e.id DESC LIMIT ? OFFSET ?`)
       .bind(...params, pageSize, (page - 1) * pageSize)
       .all<ExpenseRow>(),
   ]);
@@ -89,7 +93,7 @@ expenseRoutes.post('/', async (c) => {
        SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7,
               CASE WHEN ?7 = 1 THEN (SELECT id FROM cash_sessions WHERE location_id = ?4 AND closed_at IS NULL) END, ?8
         WHERE ?7 = 0 OR EXISTS (SELECT 1 FROM cash_sessions WHERE location_id = ?4 AND closed_at IS NULL)
-       RETURNING *`,
+       RETURNING id`,
     )
     .bind(
       body.date,
@@ -101,13 +105,13 @@ expenseRoutes.post('/', async (c) => {
       body.paidFromRegister ? 1 : 0,
       c.get('user').id,
     )
-    .first<ExpenseRow>();
+    .first<{ id: number }>();
   if (!row) throw conflict(NO_OPEN_SESSION);
-  return c.json(mapExpense(row), 201);
+  return c.json(mapExpense(await findLiveExpense(db, row.id)), 201);
 });
 
 async function findLiveExpense(db: D1Database, id: number): Promise<ExpenseRow> {
-  const row = await db.prepare('SELECT * FROM expenses WHERE id = ? AND deleted_at IS NULL').bind(id).first<ExpenseRow>();
+  const row = await db.prepare(`${EXPENSE_SELECT} WHERE e.id = ? AND e.deleted_at IS NULL`).bind(id).first<ExpenseRow>();
   if (!row) throw notFound('Gasto no encontrado');
   return row;
 }
@@ -143,12 +147,12 @@ expenseRoutes.patch('/:id', async (c) => {
   const updated = await db
     .prepare(
       `UPDATE expenses SET date = ?1, amount_cents = ?2, category_id = ?3, location_id = ?4, description = ?5,
-              payment_method = ?6, paid_from_register = ?7,
+              payment_method = ?6, paid_from_register = ?7, updated_by = ?10, updated_at = datetime('now'),
               session_id = CASE WHEN ?7 = 0 THEN NULL WHEN ?9 = 1 THEN session_id
                                 ELSE (SELECT id FROM cash_sessions WHERE location_id = ?4 AND closed_at IS NULL) END
         WHERE id = ?8 AND deleted_at IS NULL
           AND (?7 = 0 OR ?9 = 1 OR EXISTS (SELECT 1 FROM cash_sessions WHERE location_id = ?4 AND closed_at IS NULL))
-        RETURNING *`,
+        RETURNING id`,
     )
     .bind(
       next.date,
@@ -160,10 +164,11 @@ expenseRoutes.patch('/:id', async (c) => {
       next.paidFromRegister ? 1 : 0,
       id,
       wasRegister ? 1 : 0,
+      c.get('user').id,
     )
-    .first<ExpenseRow>();
+    .first<{ id: number }>();
   if (!updated) throw conflict(NO_OPEN_SESSION);
-  return c.json(mapExpense(updated) satisfies Expense);
+  return c.json(mapExpense(await findLiveExpense(db, id)) satisfies Expense);
 });
 
 /** Borrado lógico (`deleted_at`); sale de reportes y del efectivo esperado. */

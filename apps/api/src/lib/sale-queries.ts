@@ -5,13 +5,17 @@ import {
   type SaleItemRow,
   type SaleRow,
 } from '../db/opsRows';
+import { auditNames } from '../db/audit';
 import { badRequest } from './http-error';
 
+/** Venta + nombre de quien la registró (para `mapSale`). */
+export const SALE_SELECT = `SELECT s.*, ${auditNames('s')} FROM sales s`;
+
 export const findSaleRow = (db: D1Database, id: number): Promise<SaleRow | null> =>
-  db.prepare('SELECT * FROM sales WHERE id = ?').bind(id).first<SaleRow>();
+  db.prepare(`${SALE_SELECT} WHERE s.id = ?`).bind(id).first<SaleRow>();
 
 export const findSaleRowByUuid = (db: D1Database, clientUuid: string): Promise<SaleRow | null> =>
-  db.prepare('SELECT * FROM sales WHERE client_uuid = ?').bind(clientUuid).first<SaleRow>();
+  db.prepare(`${SALE_SELECT} WHERE s.client_uuid = ?`).bind(clientUuid).first<SaleRow>();
 
 export interface CustomerSnapshot {
   customerId: number | null;

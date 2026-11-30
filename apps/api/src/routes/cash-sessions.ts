@@ -23,11 +23,19 @@ cashSessionRoutes.use('*', requireAuth);
 
 const ALREADY_OPEN = 'Ya hay una caja abierta en este puesto';
 
+type SessionNames = Pick<CashSessionRow, 'opened_by_name' | 'closed_by_name'>;
+/** Nombres de quien abrió y de quien cerró la caja (subconsultas por clave, sin N+1). */
+const SESSION_NAMES_SQL = `(SELECT u.name FROM users u WHERE u.id = s.opened_by) AS opened_by_name,
+       (SELECT u.name FROM users u WHERE u.id = s.closed_by) AS closed_by_name`;
+
 /** Sesión + resumen: el snapshot congelado si está cerrada, el cálculo en vivo si está abierta. */
 async function toDetail(db: D1Database, row: CashSessionRow): Promise<CashSessionDetail> {
   const closeSnapshot = parseCloseSnapshot(row);
-  const summary = closeSnapshot ?? (await computeSessionSummary(db, row));
-  return { ...mapCashSession(row), summary, closeSnapshot };
+  const [summary, names] = await Promise.all([
+    closeSnapshot ?? computeSessionSummary(db, row),
+    db.prepare(`SELECT ${SESSION_NAMES_SQL} FROM cash_sessions s WHERE s.id = ?`).bind(row.id).first<SessionNames>(),
+  ]);
+  return { ...mapCashSession({ ...row, ...names }), summary, closeSnapshot };
 }
 
 async function loadSessionInScope(db: D1Database, id: number, scope: number | null): Promise<CashSessionRow> {
@@ -97,7 +105,7 @@ cashSessionRoutes.get('/', async (c) => {
   const [count, { results }] = await Promise.all([
     db.prepare(`SELECT COUNT(*) AS total FROM cash_sessions ${where}`).bind(...params).first<{ total: number }>(),
     db
-      .prepare(`SELECT * FROM cash_sessions ${where} ORDER BY opened_at DESC, id DESC LIMIT ? OFFSET ?`)
+      .prepare(`SELECT s.*, ${SESSION_NAMES_SQL} FROM cash_sessions s ${where} ORDER BY s.opened_at DESC, id DESC LIMIT ? OFFSET ?`)
       .bind(...params, pageSize, (page - 1) * pageSize)
       .all<CashSessionRow>(),
   ]);

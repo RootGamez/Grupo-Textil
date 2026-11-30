@@ -27,6 +27,7 @@ const SALE: SaleDetail = {
   receiptNumber: 'NV01-00000123',
   createdAt: '2026-11-29 01:35:00',
   createdBy: 1,
+  createdByName: 'Ana',
   customerId: null,
   customerName: 'Rosa',
   customerDocument: '',
