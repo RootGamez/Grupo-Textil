@@ -56,7 +56,7 @@ export function NewServiceForm() {
         </p>
       )}
       <div className="flex justify-end">
-        <Button size="lg" loading={loading} disabled={Boolean(tiersProblem)} onClick={() => void handleSubmit()}>
+        <Button variant="success" size="lg" loading={loading} disabled={Boolean(tiersProblem)} onClick={() => void handleSubmit()}>
           Crear servicio
         </Button>
       </div>

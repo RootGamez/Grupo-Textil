@@ -53,7 +53,7 @@ export function CartPanel({ rows, maxDiscountBp, onCharge, onOrder }: CartPanelP
       <div className="flex items-center justify-between">
         <h2 className="font-display text-xl font-extrabold uppercase text-[#0a6aa8]">Ticket</h2>
         {rows.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={clear}>
+          <Button variant="danger-outline" size="sm" onClick={clear}>
             Vaciar
           </Button>
         )}
@@ -71,7 +71,7 @@ export function CartPanel({ rows, maxDiscountBp, onCharge, onOrder }: CartPanelP
       <Totals rows={rows} />
       {!ready && rows.length > 0 && <p role="status" className="text-sm font-semibold text-[#08507f]">{blockers[0]}</p>}
       <div className="grid gap-2">
-        <Button size="lg" disabled={!ready} onClick={onCharge} className="min-h-16 w-full text-xl">
+        <Button variant="success" size="lg" disabled={!ready} onClick={onCharge} className="min-h-16 w-full text-xl">
           <Wallet aria-hidden="true" /> Cobrar
         </Button>
         <Button size="lg" variant="outline" disabled={!ready} onClick={onOrder} className="w-full">

@@ -74,7 +74,7 @@ function Body({ totalCents, lines, methods, locationId, onClose, onSold }: Omit<
           )}
         </div>
       )}
-      <Button size="lg" loading={sale.loading} disabled={cashShort} onClick={confirm} className="min-h-16 w-full text-xl">
+      <Button variant="success" size="lg" loading={sale.loading} disabled={cashShort} onClick={confirm} className="min-h-16 w-full text-xl">
         Confirmar cobro
       </Button>
     </>

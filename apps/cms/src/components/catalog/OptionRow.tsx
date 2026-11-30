@@ -60,11 +60,11 @@ export function OptionRow({ option, onChanged }: OptionRowProps) {
         {isActive ? 'Activa' : <Badge variant="muted">Inactiva</Badge>}
       </label>
       <div className="col-span-2 flex gap-2 sm:col-span-1">
-        <Button size="sm" disabled={!dirty} loading={loading} onClick={() => void handleSave()} aria-label={`Guardar opción ${option.label}`}>
+        <Button variant="success" size="sm" disabled={!dirty} loading={loading} onClick={() => void handleSave()} aria-label={`Guardar opción ${option.label}`}>
           <Check aria-hidden="true" />
           Guardar
         </Button>
-        <Button variant="ghost" size="icon" onClick={() => void handleRemove()} aria-label={`Quitar opción ${option.label}`}>
+        <Button variant="danger-outline" size="icon" onClick={() => void handleRemove()} aria-label={`Quitar opción ${option.label}`}>
           <Trash2 aria-hidden="true" />
         </Button>
       </div>

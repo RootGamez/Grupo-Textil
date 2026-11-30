@@ -71,10 +71,20 @@
   --secondary-foreground: #ffffff;
   --success: #1f7a4d;
   --success-foreground: #ffffff;
+  --success-hover: #17613c;
+  --success-soft: #e4f4ea; /* fondo de botón/etiqueta "success-outline" */
   --accent: var(--tape);
   --accent-foreground: var(--ink);
   --destructive: var(--red);
   --destructive-foreground: #ffffff;
+  --destructive-hover: #8f1b12;
+  --destructive-soft: #fbe3e0; /* fondo hover de "danger-outline" */
+  /* Advertencia (ámbar): acciones reversibles pero delicadas. Texto oscuro. */
+  --warning: #f2b01e;
+  --warning-foreground: #3b2600;
+  --warning-hover: #e09f0e;
+  --warning-soft: #fff3d1;
+  --warning-ink: #7a4a00; /* texto/borde ámbar legible sobre blanco */
   --muted-bg: var(--bone-2);
   --muted-foreground: var(--muted);
   --ring: var(--blue);
@@ -145,6 +155,15 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-hover: var(--success-hover);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-hover: var(--warning-hover);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-soft: var(--destructive-soft);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
@@ -280,15 +299,32 @@
 
   /* ---------- Etiqueta tejida (botón principal): celeste de marca con trama fina ---------- */
   .tejida {
-    color: #ffffff;
-    background-color: var(--navy);
+    color: var(--tone-fg, #ffffff);
+    background-color: var(--tone-bg, var(--navy));
     background-image:
       repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 2px),
       linear-gradient(90deg, rgba(0, 0, 0, 0.1), transparent 8px, transparent calc(100% - 8px), rgba(0, 0, 0, 0.1));
-    --thread: var(--thread-light);
+    --thread: var(--tone-thread, var(--thread-light));
   }
   .tejida:hover:not(:disabled) {
-    background-color: var(--deep);
+    background-color: var(--tone-hover, var(--deep));
+  }
+  /* Tonos semánticos de la etiqueta tejida (ver docs/jerarquia-de-botones.md). */
+  .tono-success {
+    --tone-bg: var(--success);
+    --tone-hover: var(--success-hover);
+    --tone-fg: var(--success-foreground);
+  }
+  .tono-danger {
+    --tone-bg: var(--destructive);
+    --tone-hover: var(--destructive-hover);
+    --tone-fg: var(--destructive-foreground);
+  }
+  .tono-warning {
+    --tone-bg: var(--warning);
+    --tone-hover: var(--warning-hover);
+    --tone-fg: var(--warning-foreground);
+    --tone-thread: rgba(59, 38, 0, 0.45);
   }
   /* Etiqueta clara (botón secundario): celeste suave con pespunte celeste de marca. */
   .denim {

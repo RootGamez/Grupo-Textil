@@ -50,7 +50,7 @@ function Body({ target, onClose, onSaved }: { target: CategoryTarget; onClose: (
         <input type="color" value={color} onChange={(event) => setColor(event.target.value)} className="size-12 cursor-pointer rounded-lg border-2 border-border bg-transparent" />
         Color en los reportes
       </label>
-      <Button size="lg" loading={save.loading} disabled={name.trim() === ''} onClick={submit} className="w-full">
+      <Button variant="success" size="lg" loading={save.loading} disabled={name.trim() === ''} onClick={submit} className="w-full">
         Guardar
       </Button>
     </>

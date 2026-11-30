@@ -33,7 +33,7 @@ function CategoryRow({ node, onEdit, onToggle, onDelete, onAddChild }: RowProps)
       </span>
       <div className="ml-auto flex items-center gap-2">
         {onAddChild && (
-          <Button variant="ghost" size="icon" aria-label={`Agregar subcategoría a ${node.name}`} onClick={() => onAddChild(node)}>
+          <Button variant="success-outline" size="icon" aria-label={`Agregar subcategoría a ${node.name}`} onClick={() => onAddChild(node)}>
             <Plus aria-hidden="true" />
           </Button>
         )}
@@ -41,7 +41,7 @@ function CategoryRow({ node, onEdit, onToggle, onDelete, onAddChild }: RowProps)
           <Pencil aria-hidden="true" />
         </Button>
         <Switch checked={node.isActive} onCheckedChange={() => onToggle(node)} aria-label={`${node.name}: ${node.isActive ? 'activa' : 'desactivada'}`} />
-        <Button variant="ghost" size="icon" aria-label={`Eliminar ${node.name}`} onClick={() => onDelete(node)} className="text-[#c13526]">
+        <Button variant="danger-outline" size="icon" aria-label={`Eliminar ${node.name}`} onClick={() => onDelete(node)}>
           <Trash2 aria-hidden="true" />
         </Button>
       </div>
@@ -84,7 +84,7 @@ export default function ExpenseCategoriesPage() {
       <PageHeader
         title="Categorías de gastos"
         actions={
-          <Button onClick={() => setTarget('new')}>
+          <Button variant="success" onClick={() => setTarget('new')}>
             <Plus aria-hidden="true" /> Nueva categoría
           </Button>
         }

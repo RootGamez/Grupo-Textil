@@ -98,7 +98,7 @@ export function CustomerPicker({ customer, onChange, required }: CustomerPickerP
           <Button variant="outline" size="sm" onClick={() => onChange({ id: null, name: typed, phone: '', document: '' })}>
             Usar «{typed}»
           </Button>
-          <Button variant="ghost" size="sm" loading={save.loading} onClick={saveAsCustomer}>
+          <Button variant="success-outline" size="sm" loading={save.loading} onClick={saveAsCustomer}>
             <UserPlus aria-hidden="true" /> Guardar cliente
           </Button>
         </div>

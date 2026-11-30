@@ -54,12 +54,12 @@ export function OptionGroupsSection({ serviceId, groups, onChanged }: OptionGrou
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {SUGGESTED_OPTION_GROUPS.filter((name) => !used.has(name.toLowerCase())).map((name) => (
-          <Button key={name} variant="secondary" size="sm" loading={loading} onClick={() => void handleAdd(name)}>
+          <Button key={name} variant="success-outline" size="sm" loading={loading} onClick={() => void handleAdd(name)}>
             <Plus aria-hidden="true" />
             Grupo “{name}”
           </Button>
         ))}
-        <Button variant="outline" size="sm" loading={loading} onClick={() => void handleAdd(`Grupo ${groups.length + 1}`)}>
+        <Button variant="success-outline" size="sm" loading={loading} onClick={() => void handleAdd(`Grupo ${groups.length + 1}`)}>
           <Plus aria-hidden="true" />
           Otro grupo
         </Button>

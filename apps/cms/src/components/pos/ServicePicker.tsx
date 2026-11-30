@@ -74,7 +74,7 @@ function PickerBody({ service, unitsInCart, onAdd, onClose }: Omit<ServicePicker
         </div>
       </div>
       {!resolved.ok && <p className="text-sm font-semibold text-[#c13526]">{resolved.error}</p>}
-      <Button size="lg" disabled={!resolved.ok} onClick={add} className="w-full">
+      <Button variant="success" size="lg" disabled={!resolved.ok} onClick={add} className="w-full">
         Agregar al ticket
       </Button>
     </>

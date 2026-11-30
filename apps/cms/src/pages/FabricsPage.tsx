@@ -38,7 +38,7 @@ export default function FabricsPage() {
         title="Telas"
         description="Las telas que mostramos en la web. Es solo una vitrina: no lleva precio ni stock."
         actions={
-          <Button onClick={() => setCreating(true)}>
+          <Button variant="success" onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" />
             Nueva tela
           </Button>
@@ -65,7 +65,7 @@ export default function FabricsPage() {
                     <Pencil aria-hidden="true" />
                     Editar
                   </Button>
-                  <Button variant="ghost" size="icon" onClick={() => void handleDelete(fabric)} aria-label={`Eliminar ${fabric.name}`}>
+                  <Button variant="danger-outline" size="icon" onClick={() => void handleDelete(fabric)} aria-label={`Eliminar ${fabric.name}`}>
                     <Trash2 aria-hidden="true" />
                   </Button>
                 </div>

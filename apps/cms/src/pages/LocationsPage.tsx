@@ -23,7 +23,7 @@ export default function LocationsPage() {
         title="Puestos"
         description="Los puntos de venta del negocio. Cada uno lleva su propia serie y correlativo de notas de venta."
         actions={
-          <Button onClick={() => setCreating(true)}>
+          <Button variant="success" onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" />
             Nuevo puesto
           </Button>

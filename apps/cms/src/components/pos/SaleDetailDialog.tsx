@@ -33,7 +33,7 @@ function VoidForm({ sale, onVoided }: { sale: SaleDetail; onVoided: (s: SaleDeta
 
   if (!asking) {
     return (
-      <Button variant="ghost" onClick={() => setAsking(true)} className="w-full text-[#c13526]">
+      <Button variant="danger-outline" onClick={() => setAsking(true)} className="w-full">
         <Ban aria-hidden="true" /> Anular venta
       </Button>
     );

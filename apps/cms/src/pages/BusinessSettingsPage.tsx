@@ -67,7 +67,7 @@ function SettingsForm({ settings, onSaved }: { settings: BusinessSettings; onSav
           (tope {formatBasisPoints(toBasisPoints(percent))} %).
         </p>
       )}
-      <Button className="self-start" loading={loading} onClick={() => void handleSave()}>
+      <Button variant="success" className="self-start" loading={loading} onClick={() => void handleSave()}>
         Guardar
       </Button>
     </Section>

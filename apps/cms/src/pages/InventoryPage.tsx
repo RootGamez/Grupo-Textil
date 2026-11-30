@@ -77,7 +77,7 @@ export default function InventoryPage() {
         actions={
           !isSeller && (
             <>
-              <Button asChild>
+              <Button variant="success" asChild>
                 <Link to="/catalogo/productos/nuevo">
                   <Plus aria-hidden="true" />
                   Nuevo producto

@@ -5,14 +5,17 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 /**
- * Botones de la "etiqueta tejida" (propuesta D, versión calma):
- *  · primary / accent → etiqueta celeste de marca con costura clara (acción principal)
- *  · secondary        → etiqueta celeste suave con costura de marca
- *  · outline / ghost / link → sin costura, para acciones secundarias
- * Todos miden >= 44 px de alto (xs es solo para filas densas de escritorio).
+ * Botones de la "etiqueta tejida" con color semántico (ver docs/jerarquia-de-botones.md):
+ *  · success  (verde)    → confirmar, guardar, agregar, cobrar, registrar pago
+ *  · primary  (celeste)  → avanzar/navegar sin dinero ni confirmación (Ver, Siguiente, Buscar)
+ *  · danger   (rojo)     → eliminar, anular, cancelar pedido
+ *  · warning  (ámbar)    → reversible pero delicado (volver a pendiente, ajustes)
+ *  · outline / ghost / link → neutro, baja jerarquía (Cancelar, Cerrar)
+ *  · *-outline           → el mismo significado pero secundario (sin relleno)
+ * Todos miden >= 44 px de alto. Solo UN botón relleno (success/primary/danger) por pantalla o diálogo.
  */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-display font-extrabold uppercase tracking-wider transition-[transform,background-color,color] disabled:pointer-events-none disabled:opacity-50 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-display font-extrabold uppercase tracking-wider transition-[transform,background-color,color] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -22,7 +25,15 @@ const buttonVariants = cva(
         outline: 'border-2 border-navy bg-transparent text-navy hover:bg-navy hover:text-white',
         ghost: 'text-navy hover:bg-muted',
         link: 'text-blue-d underline-offset-4 hover:underline',
-        danger: 'cosido hilo-claro bg-destructive text-destructive-foreground shadow-sticker hover:bg-sky-strong',
+        success: 'tejida tono-success cosido shadow-sticker focus-visible:outline-success',
+        warning: 'tejida tono-warning cosido shadow-sticker focus-visible:outline-warning-ink',
+        danger: 'tejida tono-danger cosido shadow-sticker focus-visible:outline-destructive',
+        'success-outline':
+          'border-2 border-success bg-white text-success hover:bg-success-soft focus-visible:outline-success',
+        'warning-outline':
+          'border-2 border-warning-ink bg-white text-warning-ink hover:bg-warning-soft focus-visible:outline-warning-ink',
+        'danger-outline':
+          'border-2 border-destructive bg-white text-destructive hover:bg-destructive-soft focus-visible:outline-destructive',
       },
       size: {
         sm: 'min-h-11 px-4 text-base',

@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
               </p>
             )}
 
-            <Button type="submit" loading={loading} className="mt-6 w-full">
+            <Button type="submit" variant="success" loading={loading} className="mt-6 w-full">
               Enviar link de recuperación
             </Button>
 

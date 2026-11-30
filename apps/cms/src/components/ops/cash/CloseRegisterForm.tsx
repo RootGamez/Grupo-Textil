@@ -56,7 +56,7 @@ export function CloseRegisterForm({ sessionId, expectedCashCents, onClosed }: Cl
         </>
       )}
       <TextField label="Notas (opcional)" value={notes} maxLength={500} onChange={(event) => setNotes(event.target.value)} />
-      <Button size="lg" loading={close.loading} disabled={reconcile && counted === null} onClick={submit} className="min-h-14 w-full">
+      <Button variant="success" size="lg" loading={close.loading} disabled={reconcile && counted === null} onClick={submit} className="min-h-14 w-full">
         Cerrar caja
       </Button>
     </Stitched>

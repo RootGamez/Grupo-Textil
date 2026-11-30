@@ -99,7 +99,7 @@ export function ProductStockCard({ product, canManage, onAddStock, onOperation }
               Editar
             </Link>
           </Button>
-          <Button size="sm" className="min-w-0 flex-1 px-3" onClick={() => onAddStock(product)}>
+          <Button variant="success" size="sm" className="min-w-0 flex-1 px-3" onClick={() => onAddStock(product)}>
             <PackagePlus aria-hidden="true" />
             Existencias
           </Button>

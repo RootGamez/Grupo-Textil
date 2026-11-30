@@ -58,7 +58,7 @@ export function CatalogList(props: CatalogListProps) {
         title={props.title}
         description={props.description}
         actions={
-          <Button asChild>
+          <Button asChild variant="success">
             <Link to={`${basePath}/nuevo`}>
               <Plus aria-hidden="true" />
               {props.newLabel}

@@ -39,7 +39,7 @@ export function ItemBasicsSection<Body>({ kind, initial, schema, save, onSaved }
   return (
     <Section title="Datos">
       <ItemBasicsFields kind={kind} value={basics} onChange={setBasics} errors={errors} autoSlug={autoSlug} onAutoSlugChange={setAutoSlug} />
-      <Button className="self-start" loading={loading} onClick={() => void handleSave()}>
+      <Button variant="success" className="self-start" loading={loading} onClick={() => void handleSave()}>
         Guardar datos
       </Button>
     </Section>

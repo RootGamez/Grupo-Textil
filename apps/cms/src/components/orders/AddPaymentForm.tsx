@@ -56,7 +56,7 @@ export function AddPaymentForm({ order, methods, onPaid }: AddPaymentFormProps) 
       </div>
       <SolesField label="Monto del abono" valueCents={amount} onChange={setAmount} size="lg" error={error ?? undefined} />
       <PaymentMethodChips label="Método de pago" methods={methods} value={methodKey} onChange={setMethodKey} />
-      <Button size="lg" loading={pay.loading} disabled={amount === null || error !== null} onClick={submit} className="w-full">
+      <Button variant="success" size="lg" loading={pay.loading} disabled={amount === null || error !== null} onClick={submit} className="w-full">
         Registrar abono
       </Button>
     </Stitched>

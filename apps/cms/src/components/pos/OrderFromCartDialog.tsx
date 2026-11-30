@@ -68,7 +68,7 @@ function Body({ totalCents, lines, methods, locationId, onClose }: Omit<OrderFro
         <PaymentMethodChips label="Método del abono" methods={methods} value={methodKey} onChange={setMethodKey} />
       ) : null}
       <TextAreaField label="Notas" rows={2} value={notes} maxLength={500} onChange={(event) => setNotes(event.target.value)} />
-      <Button size="lg" loading={order.loading} disabled={!ready} onClick={submit} className="w-full">
+      <Button variant="success" size="lg" loading={order.loading} disabled={!ready} onClick={submit} className="w-full">
         Crear pedido
       </Button>
     </>

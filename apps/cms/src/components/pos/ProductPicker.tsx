@@ -93,7 +93,7 @@ function PickerBody({ product, unitsInCart, onAdd, onClose }: Omit<ProductPicker
           Con {upsell.minQty} unidades cada una baja a {formatPEN(upsell.unitPriceCents)}.
         </p>
       )}
-      <Button size="lg" disabled={!variant} onClick={add} className="w-full">
+      <Button variant="success" size="lg" disabled={!variant} onClick={add} className="w-full">
         {variant ? 'Agregar al ticket' : 'Elige talla y color'}
       </Button>
     </>
