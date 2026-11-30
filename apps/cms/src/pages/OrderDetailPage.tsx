@@ -14,6 +14,7 @@ import { usePaymentMethods } from '../lib/ops/hooks';
 import { dueLabel, formatLocalDay } from '../lib/ops/orderView';
 import { fetchOrder } from '../lib/opsApi';
 import { formatLimaDateTime } from '../lib/receiptData';
+import { AuditStamp } from '../components/common/AuditStamp';
 import { useSessionStore } from '../store/sessionStore';
 
 function Totals({ order }: { order: OrderDetail }) {
@@ -95,12 +96,12 @@ function OrderDetailView({ orderId }: { orderId: number }) {
             <Stitched className="grid gap-3 p-4">
               <Contact order={order} />
               <p className="text-sm text-text-muted">
-                Creado {formatLimaDateTime(order.createdAt)} ·{' '}
                 <b>{closed ? (order.dueDate ? `Fecha de entrega ${formatLocalDay(order.dueDate)}` : 'Sin fecha de entrega') : dueLabel(order.dueDate, today)}</b>
               </p>
               {order.notes && <p className="rounded-lg border-2 border-dashed border-[#0a6aa8]/45 bg-white px-3 py-2 text-sm text-[#08507f]">{order.notes}</p>}
               {order.status === 'cancelled' && <p className="text-sm font-semibold text-[#08507f]">Cancelado: {order.cancelReason}</p>}
               {order.status === 'delivered' && order.deliveredAt && <p className="text-sm font-semibold text-[#08507f]">Entregado {formatLimaDateTime(order.deliveredAt)}</p>}
+              <AuditStamp record={order} gender="m" className="border-t border-dashed border-[#0a6aa8]/20 pt-2" />
             </Stitched>
             <Stitched className="grid gap-3 p-4">
               <OrderLines items={order.items} />

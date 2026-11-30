@@ -3,6 +3,7 @@ import { formatPEN, type PaymentMethod } from '@fa/shared';
 import type { SaleListRow } from '../../lib/ops/types';
 import { formatLimaDateTime, paymentLabel } from '../../lib/receiptData';
 import { cn } from '../../lib/utils';
+import { AuditStamp } from '../common/AuditStamp';
 
 interface SalesListProps {
   sales: SaleListRow[];
@@ -36,6 +37,7 @@ export function SalesList({ sales, methods, onOpen }: SalesListProps) {
                   {formatLimaDateTime(sale.createdAt)} · {paymentLabel(sale.paymentMethod, methods)}
                   {sale.customerName ? ` · ${sale.customerName}` : ''}
                 </span>
+                <AuditStamp record={sale} gender="f" className="mt-0.5 truncate" />
               </span>
               <span className={cn('font-display text-xl font-extrabold tabular-nums text-[#0a6aa8]', voided && 'line-through opacity-60')}>
                 {formatPEN(sale.totalCents)}

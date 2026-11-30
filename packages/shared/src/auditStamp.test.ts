@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { auditStampLines, formatAuditDateTime } from './auditStamp';
+import { auditStampLines, cashStampLines, formatAuditDateTime } from './auditStamp';
 
 describe('formatAuditDateTime', () => {
   it('pasa UTC a la hora de Lima (UTC-5) en español', () => {
@@ -14,6 +14,21 @@ describe('formatAuditDateTime', () => {
   it('devuelve el texto original si no es una fecha de D1', () => {
     expect(formatAuditDateTime('')).toBe('');
     expect(formatAuditDateTime('ayer')).toBe('ayer');
+  });
+});
+
+describe('cashStampLines', () => {
+  const open = { openedAt: '2026-11-30 13:00:00', openedByName: 'Ana' };
+
+  it('caja abierta: solo quién la abrió', () => {
+    expect(cashStampLines({ ...open, closedAt: null, closedByName: null })).toEqual(['Abierta por Ana · 30 nov 2026, 08:00']);
+  });
+
+  it('caja cerrada: apertura y cierre con su responsable', () => {
+    expect(cashStampLines({ ...open, closedAt: '2026-12-01 01:30:00', closedByName: 'Luis' })).toEqual([
+      'Abierta por Ana · 30 nov 2026, 08:00',
+      'Cerrada por Luis · 30 nov 2026, 20:30',
+    ]);
   });
 });
 

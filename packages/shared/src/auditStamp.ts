@@ -41,6 +41,20 @@ function line(verb: string, name: string | null | undefined, at: string): string
   return `${verb}${name ? ` por ${name}` : ''} · ${formatAuditDateTime(at)}`;
 }
 
+export interface CashStampInput {
+  openedAt: string;
+  openedByName: string | null;
+  closedAt: string | null;
+  closedByName: string | null;
+}
+
+/** Cajas: "Abierta por Ana · …" y, si ya cerró, "Cerrada por Luis · …". */
+export function cashStampLines(session: CashStampInput): string[] {
+  const lines = [line('Abierta', session.openedByName, session.openedAt)];
+  if (session.closedAt) lines.push(line('Cerrada', session.closedByName, session.closedAt));
+  return lines;
+}
+
 /** Una línea por hecho: creación y, si la hubo, la última edición. */
 export function auditStampLines(input: AuditStampInput, gender: AuditGender): string[] {
   const verbs = VERBS[gender];

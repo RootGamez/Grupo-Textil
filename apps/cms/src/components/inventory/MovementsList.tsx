@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { MOVEMENT_TYPE_LABELS, type InventoryMovementRow, type MovementType } from '@fa/shared';
 import { useAsync } from '../../hooks/useAsync';
-import { formatDateTime } from '../../lib/format';
 import { inventoryApi, MOVEMENTS_PAGE_SIZE } from '../../lib/inventoryApi';
 import { cn } from '../../lib/utils';
+import { AuditStamp } from '../common/AuditStamp';
 import { Badge, type BadgeProps } from '../ui/badge';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
@@ -33,9 +33,8 @@ function MovementItem({ movement }: { movement: InventoryMovementRow }) {
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
           <Badge variant={TYPE_VARIANT[movement.type]}>{MOVEMENT_TYPE_LABELS[movement.type]}</Badge>
           <span>{movement.locationName}</span>
-          <span>{formatDateTime(movement.createdAt)}</span>
-          {movement.userName && <span>· {movement.userName}</span>}
         </p>
+        <AuditStamp record={{ createdAt: movement.createdAt, createdByName: movement.userName }} gender="m" className="mt-0.5" />
         {movement.note && <p className="mt-1 text-sm text-ink">“{movement.note}”</p>}
       </div>
       <strong className={cn('shrink-0 font-display text-2xl tabular-nums', positive ? 'text-success' : 'text-destructive')}>
