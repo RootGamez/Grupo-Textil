@@ -191,11 +191,12 @@ body {
 .bolsillo input,.bolsillo select{width:100%;border:0;background:transparent;padding:13px 14px;font:600 16px var(--font-body);color:var(--ink);min-height:48px;border-radius:8px;position:relative;z-index:1;box-sizing:border-box}
 .bolsillo input:focus,.bolsillo select:focus,.bolsillo input:focus-visible,.bolsillo select:focus-visible{outline:none}
 .ayuda{font-size:13px;color:var(--muted)}
-.cinta-range{-webkit-appearance:none;appearance:none;width:100%;height:42px;margin:0;border-radius:2px;border:1.5px solid #3aaee8;box-sizing:border-box;cursor:pointer;background-color:#fff;background-image:repeating-linear-gradient(90deg,#0a6aa8 0 1.5px,transparent 1.5px 10%),repeating-linear-gradient(90deg,#0a6aa8 0 1px,transparent 1px 2%);background-size:100% 55%,100% 30%;background-repeat:no-repeat;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.cinta-range{-webkit-appearance:none;appearance:none;width:100%;height:42px;margin:0;border-radius:2px;border:1.5px solid #3aaee8;box-sizing:border-box;cursor:pointer;background-color:#fff;background-image:repeating-linear-gradient(90deg,#0a6aa8 0 1.5px,transparent 1.5px 20%),repeating-linear-gradient(90deg,#0a6aa8 0 1px,transparent 1px 4%);background-size:calc(100% - 28px) 55%,calc(100% - 28px) 30%;background-position:14px 0,14px 0;background-repeat:no-repeat;box-shadow:0 3px 6px rgba(0,0,0,.2)}
 .cinta-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9fdcff,#3aaee8 55%,#08507f);box-shadow:0 3px 5px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
 .cinta-range::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9fdcff,#3aaee8 55%,#08507f);box-shadow:0 3px 5px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.6)}
 .cinta-range::-moz-range-track{background:transparent}
-.cinta-num{display:flex;justify-content:space-between;font-family:var(--font-head);font-weight:700;font-size:12px;color:var(--muted);margin-top:4px}
+.cinta-num{position:relative;height:1.3em;font-family:var(--font-head);font-weight:700;font-size:12px;color:var(--muted);margin-top:4px}
+.cinta-num span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .resultado{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .resultado > div{display:grid;gap:2px;min-width:0}
 .resultado small{font-family:var(--font-head);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:12px;color:var(--muted)}

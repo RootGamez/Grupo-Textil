@@ -1,16 +1,27 @@
+import {
+  TAPE_MARKS,
+  TAPE_MAX,
+  TAPE_MIN,
+  TAPE_STEPS,
+  markFraction,
+  stepsToValue,
+  thumbCenterCss,
+  valueToSteps,
+} from "@/lib/tapeScale";
+
 interface TapeRangeProps {
   id: string;
   label: string;
   value: number;
-  min?: number;
-  max?: number;
   onChange: (value: number) => void;
 }
 
-const MARKS = ["1", "12", "25", "50", "75", "100+"];
+/** Debe coincidir con el ancho de la perilla en globals.css (.cinta-range). */
+const THUMB_PX = 28;
 
 /** Selector de cantidad con forma de cinta métrica. */
-export function TapeRange({ id, label, value, min = 1, max = 100, onChange }: TapeRangeProps) {
+export function TapeRange({ id, label, value, onChange }: TapeRangeProps) {
+  const steps = valueToSteps(value);
   return (
     <div>
       <label className="ayuda" htmlFor={id}>
@@ -20,14 +31,25 @@ export function TapeRange({ id, label, value, min = 1, max = 100, onChange }: Ta
         id={id}
         className="cinta-range"
         type="range"
-        min={min}
-        max={max}
-        value={Math.min(max, Math.max(min, value))}
-        onChange={(e) => onChange(Number(e.target.value))}
+        min={0}
+        max={TAPE_STEPS}
+        step={1}
+        value={steps}
+        aria-valuemin={TAPE_MIN}
+        aria-valuemax={TAPE_MAX}
+        aria-valuenow={Math.min(value, TAPE_MAX)}
+        aria-valuetext={`${value} unidades`}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          // Si la perilla no se movió de la posición actual, no pisamos un valor exacto (p. ej. 150).
+          if (next !== steps) onChange(stepsToValue(next));
+        }}
       />
       <div className="cinta-num" aria-hidden="true">
-        {MARKS.map((m) => (
-          <span key={m}>{m}</span>
+        {TAPE_MARKS.map((mark, index) => (
+          <span key={mark.label} style={{ left: thumbCenterCss(markFraction(index), THUMB_PX) }}>
+            {mark.label}
+          </span>
         ))}
       </div>
     </div>
