@@ -6,6 +6,8 @@ import {
   type StockRow,
 } from '@fa/shared';
 import type { AppEnv } from '../env';
+import { PRODUCT_CONFIG } from '../db/catalog-config';
+import { coverKeysByItem } from '../db/covers';
 import { mapMovement, type MovementRow } from '../db/rows';
 import { scopeLocationId } from '../lib/access';
 import { optionalIdQuery, parsePagination } from '../lib/params';
@@ -46,6 +48,7 @@ inventoryRoutes.get('/stock', async (c) => {
     .bind(...(locationId === undefined ? [] : [locationId]))
     .all<StockQueryRow>();
 
+  const covers = await coverKeysByItem(c.env.DB, PRODUCT_CONFIG, [...new Set(results.map((r) => r.product_id))]);
   const byVariant = new Map<number, StockRow>();
   for (const row of results) {
     const stock = byVariant.get(row.variant_id) ?? {
@@ -53,7 +56,10 @@ inventoryRoutes.get('/stock', async (c) => {
       productId: row.product_id,
       productName: row.product_name,
       variantLabel: variantLabel(row),
+      size: row.size,
+      color: row.color,
       sku: row.sku,
+      coverImageKey: covers.get(row.product_id) ?? null,
       byLocation: {},
       total: 0,
     };
