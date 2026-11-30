@@ -24,6 +24,14 @@ const TABS = [
   { value: 'movements', label: 'Movimientos' },
 ];
 
+/** + existencias = verde; ajuste y devolución = ámbar (delicados); traslado = neutro. */
+const OPERATION_VARIANT: Record<StockOperation, 'success-outline' | 'warning-outline' | 'outline'> = {
+  production: 'success-outline',
+  transfer: 'outline',
+  adjustment: 'warning-outline',
+  return: 'warning-outline',
+};
+
 const OPERATIONS: Array<{ value: StockOperation; label: string; icon: typeof PackagePlus }> = [
   { value: 'production', label: 'Ingreso de producción', icon: PackagePlus },
   { value: 'transfer', label: 'Traslado', icon: ArrowLeftRight },
@@ -72,7 +80,7 @@ export default function InventoryPage() {
       {!isSeller && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Operaciones de stock">
           {OPERATIONS.map(({ value, label, icon: Icon }) => (
-            <Button key={value} variant="secondary" size="sm" disabled={!stock} onClick={() => setOperation(value)}>
+            <Button key={value} variant={OPERATION_VARIANT[value]} size="sm" disabled={!stock} onClick={() => setOperation(value)}>
               <Icon aria-hidden="true" />
               {label}
             </Button>

@@ -77,7 +77,7 @@ function Body({ expense, categories, locations, methods, defaultLocationId, onCl
       <PaymentMethodChips label="Método de pago" methods={methods} value={methodKey} onChange={setMethodKey} />
       {canRegister && <SwitchField label="Pagado con efectivo de la caja" description="Descuenta del efectivo esperado de la caja abierta." checked={fromRegister} onCheckedChange={setFromRegister} variant="card" />}
       <TextField label="Detalle (opcional)" value={description} maxLength={200} onChange={(event) => setDescription(event.target.value)} />
-      <Button size="lg" loading={save.loading} disabled={!ready} onClick={submit} className="w-full">
+      <Button variant="success" size="lg" loading={save.loading} disabled={!ready} onClick={submit} className="w-full">
         {expense ? 'Guardar cambios' : 'Registrar gasto'}
       </Button>
     </>

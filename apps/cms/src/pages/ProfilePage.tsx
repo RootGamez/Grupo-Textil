@@ -119,7 +119,7 @@ export default function ProfilePage() {
               onChange={(e) => setName(e.target.value)}
               onBlur={() => nameFields.touch('name')}
             />
-            <Button type="submit" loading={savingName} className="self-start">
+            <Button type="submit" variant="success" loading={savingName} className="self-start">
               Guardar
             </Button>
           </form>
@@ -170,7 +170,7 @@ export default function ProfilePage() {
             <p className="text-xs text-text-muted">
               Al cambiar la contraseña se cierran todas tus demás sesiones abiertas.
             </p>
-            <Button type="submit" loading={changingPassword} className="self-start">
+            <Button type="submit" variant="success" loading={changingPassword} className="self-start">
               Cambiar contraseña
             </Button>
           </form>

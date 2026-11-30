@@ -53,7 +53,7 @@ export default function UsersPage() {
         title="Usuarios"
         description="Quién entra al panel, con qué rol y en qué puesto vende."
         actions={
-          <Button onClick={() => setCreating(true)}>
+          <Button variant="success" onClick={() => setCreating(true)}>
             <UserPlus aria-hidden="true" />
             Nuevo usuario
           </Button>
@@ -95,7 +95,7 @@ export default function UsersPage() {
                         Editar
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant={user.isActive ? 'warning-outline' : 'success-outline'}
                         size="sm"
                         onClick={() => void toggleActive(user)}
                         aria-label={`${user.isActive ? 'Desactivar' : 'Activar'} a ${user.name}`}

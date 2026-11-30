@@ -51,7 +51,7 @@ function ConfirmBody({ order, action, onChanged, onClose }: { order: OrderDetail
       {cancelling && <TextField label="Motivo de la cancelación" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} />}
       <Button
         size="lg"
-        variant={cancelling ? 'danger' : 'primary'}
+        variant={cancelling ? 'danger' : 'success'}
         loading={change.loading}
         disabled={cancelling && reason.trim().length < 3}
         onClick={submit}
@@ -63,12 +63,20 @@ function ConfirmBody({ order, action, onChanged, onClose }: { order: OrderDetail
   );
 }
 
+/** Jerarquía: avanzar = verde, volver atrás = ámbar, cancelar = rojo (docs/jerarquia-de-botones.md). */
+function actionVariant(action: StatusAction, isFirstForward: boolean): 'danger-outline' | 'success' | 'success-outline' | 'warning-outline' {
+  if (action.to === 'cancelled') return 'danger-outline';
+  if (action.to === 'pending') return 'warning-outline';
+  return isFirstForward ? 'success' : 'success-outline';
+}
+
 /** Transiciones válidas del pedido. El vendedor no entrega con saldo (bloqueado y explicado). */
 export function OrderStatusActions({ order, role, onChanged }: OrderStatusActionsProps) {
   const [pending, setPending] = useState<PendingAction | null>(null);
   const change = useMutation(changeOrderStatus);
   const actions = statusActions(order.status, order.balanceCents, role);
   if (actions.length === 0) return null;
+  const firstForward = actions.find((a) => a.to !== 'cancelled' && a.to !== 'pending');
 
   async function run(action: StatusAction) {
     if (action.needsReason || action.warnBalance) {
@@ -88,11 +96,10 @@ export function OrderStatusActions({ order, role, onChanged }: OrderStatusAction
         <div key={action.to} className="grid gap-1">
           <Button
             size="lg"
-            variant={action.to === 'cancelled' ? 'ghost' : action.to === 'delivered' ? 'primary' : 'outline'}
+            variant={actionVariant(action, action === firstForward)}
             disabled={action.blockedReason !== null}
             loading={change.loading}
             onClick={() => run(action)}
-            className={action.to === 'cancelled' ? 'text-[#c13526]' : undefined}
           >
             {action.label}
           </Button>

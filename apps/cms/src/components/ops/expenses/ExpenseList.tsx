@@ -42,7 +42,7 @@ export function ExpenseList({ items, dayTotals, categoryLabel, stallLabel, metho
                   <Button variant="ghost" size="icon" aria-label="Editar gasto" onClick={() => onEdit(item)}>
                     <Pencil aria-hidden="true" />
                   </Button>
-                  <Button variant="ghost" size="icon" aria-label="Eliminar gasto" onClick={() => onDelete(item)} className="text-[#c13526]">
+                  <Button variant="danger-outline" size="icon" aria-label="Eliminar gasto" onClick={() => onDelete(item)}>
                     <Trash2 aria-hidden="true" />
                   </Button>
                 </li>

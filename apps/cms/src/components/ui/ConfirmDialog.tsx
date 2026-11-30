@@ -40,10 +40,10 @@ export function ConfirmDialog({
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription>{description}</DialogDescription> : null}
         <div className="flex flex-wrap justify-end gap-3">
-          <Button variant="ghost" onClick={onCancel} disabled={loading}>
+          <Button variant="outline" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm} loading={loading}>
+          <Button variant={tone === 'danger' ? 'danger' : 'success'} onClick={onConfirm} loading={loading}>
             {confirmLabel}
           </Button>
         </div>

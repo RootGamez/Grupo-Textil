@@ -30,7 +30,7 @@ function VoidRow({ payment, onVoided }: { payment: OrderPayment; onVoided: (o: O
 
   if (!asking) {
     return (
-      <Button variant="ghost" size="sm" onClick={() => setAsking(true)} className="text-[#c13526]">
+      <Button variant="danger-outline" size="sm" onClick={() => setAsking(true)}>
         <Ban aria-hidden="true" /> Anular
       </Button>
     );
@@ -39,7 +39,7 @@ function VoidRow({ payment, onVoided }: { payment: OrderPayment; onVoided: (o: O
     <div className="grid w-full gap-2">
       <TextField label="Motivo" value={reason} maxLength={200} onChange={(event) => setReason(event.target.value)} />
       <div className="flex gap-2">
-        <Button variant="ghost" size="sm" onClick={() => setAsking(false)}>
+        <Button variant="outline" size="sm" onClick={() => setAsking(false)}>
           Cancelar
         </Button>
         <Button variant="danger" size="sm" loading={voiding.loading} disabled={reason.trim().length < 3} onClick={submit}>

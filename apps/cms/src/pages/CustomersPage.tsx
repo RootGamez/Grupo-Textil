@@ -29,7 +29,7 @@ export default function CustomersPage() {
         title="Clientes"
         description="Quién compra, qué pidió y cuánto debe."
         actions={
-          <Button onClick={() => setCreating(true)}>
+          <Button variant="success" onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" />
             Nuevo cliente
           </Button>

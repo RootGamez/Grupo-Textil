@@ -58,10 +58,10 @@ export function FormDialog({
             )}
           </div>
           <div className="flex flex-col-reverse gap-2 border-t border-border px-5 py-3 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={onClose} disabled={saving}>
+            <Button variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
-            <Button type="submit" loading={saving}>
+            <Button type="submit" variant="success" loading={saving}>
               {submitLabel}
             </Button>
           </div>

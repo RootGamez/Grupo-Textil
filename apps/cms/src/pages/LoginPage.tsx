@@ -78,7 +78,7 @@ export default function LoginPage() {
           </p>
         )}
 
-        <Button type="submit" loading={loading} size="lg" className="w-full">
+        <Button type="submit" variant="success" loading={loading} size="lg" className="w-full">
           Ingresar
         </Button>
 

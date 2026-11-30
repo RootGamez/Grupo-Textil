@@ -64,7 +64,7 @@ export function ChipListInput({ label, values, onChange, placeholder, suggestion
           }}
         />
         <Button
-          variant="secondary"
+          variant="success-outline"
           size="icon"
           aria-label={`Agregar ${label.toLowerCase()}`}
           onClick={() => {

@@ -95,7 +95,7 @@ export function TierEditor({ drafts, onChange, extraPerUnitCents, emptyHint }: T
               onChangeCents={(unitPriceCents) => update(draft.key, { unitPriceCents })}
             />
             <Button
-              variant="ghost"
+              variant="danger-outline"
               size="icon"
               aria-label={`Quitar escala ${index + 1}`}
               onClick={() => onChange(drafts.filter((d) => d.key !== draft.key))}
@@ -111,7 +111,7 @@ export function TierEditor({ drafts, onChange, extraPerUnitCents, emptyHint }: T
         </p>
       )}
       <Button
-        variant="secondary"
+        variant="success-outline"
         size="sm"
         className="self-start"
         disabled={!canAddTier(drafts)}

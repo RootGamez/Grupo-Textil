@@ -92,7 +92,7 @@ export function MediaManager({ resource, itemId, media, onChange }: MediaManager
               <Button variant="ghost" size="icon" disabled={index === 0} aria-label="Mover antes" onClick={() => void handleMove(index, -1)}>
                 <ArrowLeft aria-hidden="true" />
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Quitar archivo" onClick={() => void handleRemove(item)}>
+              <Button variant="danger-outline" size="icon" aria-label="Quitar archivo" onClick={() => void handleRemove(item)}>
                 <Trash2 aria-hidden="true" />
               </Button>
               <Button variant="ghost" size="icon" disabled={index === sorted.length - 1} aria-label="Mover después" onClick={() => void handleMove(index, 1)}>

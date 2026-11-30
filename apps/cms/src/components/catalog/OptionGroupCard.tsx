@@ -51,7 +51,7 @@ function AddOption({ groupId, onAdded }: { groupId: number; onAdded: () => void 
     <div className="grid grid-cols-2 items-end gap-2 border-t border-dashed border-input pt-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
       <TextField label="Nueva opción" placeholder="Ej. Bordado" value={label} onChange={(e) => setLabel(e.target.value)} className="col-span-2 sm:col-span-1" />
       <MoneyField label="Recargo por unidad" valueCents={surchargeCents} onChangeCents={setSurchargeCents} />
-      <Button variant="secondary" size="sm" loading={loading} onClick={() => void handleAdd()}>
+      <Button variant="success-outline" size="sm" loading={loading} onClick={() => void handleAdd()}>
         <Plus aria-hidden="true" />
         Agregar
       </Button>
@@ -116,10 +116,10 @@ export function OptionGroupCard({ group, onChanged }: OptionGroupCardProps) {
         </p>
       )}
       <div className="flex gap-2">
-        <Button size="sm" disabled={!dirty} loading={loading} onClick={() => void handleSave()}>
+        <Button variant="success" size="sm" disabled={!dirty} loading={loading} onClick={() => void handleSave()}>
           Guardar grupo
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => void handleRemove()}>
+        <Button variant="danger-outline" size="sm" onClick={() => void handleRemove()}>
           <Trash2 aria-hidden="true" />
           Quitar grupo
         </Button>

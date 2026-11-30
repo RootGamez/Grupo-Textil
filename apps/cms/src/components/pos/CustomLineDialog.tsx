@@ -31,7 +31,7 @@ function Body({ onAdd, onClose }: Omit<CustomLineDialogProps, 'open'>) {
       <TextField label="Descripción" value={description} maxLength={200} placeholder="Ej. Dobladillo de pantalón" onChange={(event) => setDescription(event.target.value)} />
       <SolesField label="Precio por unidad" valueCents={priceCents} onChange={setPriceCents} size="lg" />
       <QtyStepper value={quantity} onChange={setQuantity} label="Cantidad" />
-      <Button size="lg" disabled={!ready} onClick={add} className="w-full">
+      <Button variant="success" size="lg" disabled={!ready} onClick={add} className="w-full">
         Agregar al ticket
       </Button>
     </>

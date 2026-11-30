@@ -71,7 +71,7 @@ function WhatsappForm({ config, onSaved }: { config: WhatsappConfig; onSaved: ()
         <p className="text-xs font-bold uppercase tracking-wider text-info-fg">Así se verá (con datos de ejemplo)</p>
         <p className="mt-1 whitespace-pre-wrap text-sm text-ink">{previewHeader(messageTemplate) || '—'}</p>
       </div>
-      <Button className="self-start" loading={loading} onClick={() => void handleSave()}>
+      <Button variant="success" className="self-start" loading={loading} onClick={() => void handleSave()}>
         Guardar
       </Button>
     </Section>

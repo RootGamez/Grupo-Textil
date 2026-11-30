@@ -51,7 +51,7 @@ export default function CategoriesPage() {
         title="Categorías"
         description="Cómo se agrupa el catálogo en la web y en el POS."
         actions={
-          <Button onClick={() => setCreating(true)}>
+          <Button variant="success" onClick={() => setCreating(true)}>
             <Plus aria-hidden="true" />
             Nueva categoría
           </Button>
@@ -86,7 +86,7 @@ export default function CategoriesPage() {
                   Editar
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="danger-outline"
                   size="icon"
                   disabled={category.itemCount > 0}
                   title={category.itemCount > 0 ? 'Tiene ítems: muévelos o desactiva la categoría' : undefined}

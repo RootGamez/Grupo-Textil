@@ -74,7 +74,7 @@ export default function ExpensesPage() {
             <Button variant="outline" asChild>
               <Link to="/gastos/categorias">Categorías</Link>
             </Button>
-            <Button onClick={() => setTarget('new')}>
+            <Button variant="success" onClick={() => setTarget('new')}>
               <Plus aria-hidden="true" /> Nuevo gasto
             </Button>
           </>

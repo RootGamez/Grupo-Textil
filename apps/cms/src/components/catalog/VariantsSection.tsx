@@ -53,7 +53,7 @@ export function VariantsSection({ productId, variants, onSaved }: VariantsSectio
             {error}
           </p>
         )}
-        <Button variant="secondary" className="self-start" loading={loading} disabled={isEmpty} onClick={() => void handleAdd()}>
+        <Button variant="success" className="self-start" loading={loading} disabled={isEmpty} onClick={() => void handleAdd()}>
           Agregar variantes
         </Button>
       </div>

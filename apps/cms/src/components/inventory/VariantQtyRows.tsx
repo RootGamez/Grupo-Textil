@@ -61,13 +61,13 @@ export function VariantQtyRows({ rows, onChange, stock, quantityLabel, hint, all
               value={row.quantity}
               onValueChange={(quantity) => update(row.key, { quantity })}
             />
-            <Button variant="ghost" size="icon" aria-label={`Quitar fila ${index + 1}`} disabled={rows.length === 1} onClick={() => onChange(rows.filter((r) => r.key !== row.key))}>
+            <Button variant="danger-outline" size="icon" aria-label={`Quitar fila ${index + 1}`} disabled={rows.length === 1} onClick={() => onChange(rows.filter((r) => r.key !== row.key))}>
               <Trash2 aria-hidden="true" />
             </Button>
           </li>
         ))}
       </ul>
-      <Button variant="secondary" size="sm" className="self-start" onClick={() => onChange([...rows, newQtyRow()])}>
+      <Button variant="success-outline" size="sm" className="self-start" onClick={() => onChange([...rows, newQtyRow()])}>
         <Plus aria-hidden="true" />
         Agregar otra
       </Button>

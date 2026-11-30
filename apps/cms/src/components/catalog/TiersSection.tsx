@@ -34,7 +34,7 @@ export function TiersSection({ initialTiers, save, onSaved, description, extraPe
   return (
     <Section title="Precios" description={description}>
       <TierEditor drafts={drafts} onChange={setDrafts} extraPerUnitCents={extraPerUnitCents} />
-      <Button className="self-start" loading={loading} disabled={Boolean(error)} onClick={() => void handleSave()}>
+      <Button variant="success" className="self-start" loading={loading} disabled={Boolean(error)} onClick={() => void handleSave()}>
         Guardar precios
       </Button>
     </Section>

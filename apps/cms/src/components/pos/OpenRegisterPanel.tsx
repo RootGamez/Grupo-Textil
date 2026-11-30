@@ -37,7 +37,7 @@ export function OpenRegisterPanel({ stallName, locationId, onOpened }: OpenRegis
         </div>
       </div>
       <SolesField label="Efectivo con el que abres" valueCents={opening} onChange={setOpening} size="lg" hint="Si no hay sencillo, deja 0." />
-      <Button size="lg" loading={open.loading} onClick={submit} className="w-full">
+      <Button variant="success" size="lg" loading={open.loading} onClick={submit} className="w-full">
         Abrir caja
       </Button>
     </Stitched>

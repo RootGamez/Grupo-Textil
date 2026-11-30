@@ -35,7 +35,7 @@ export default function PedidosPage() {
         title="Pedidos"
         subtitle="Confecciones con adelanto: cobra el saldo antes de entregar."
         actions={
-          <Button asChild>
+          <Button asChild variant="success">
             <Link to="/pos">
               <Plus aria-hidden="true" /> Nuevo pedido
             </Link>
