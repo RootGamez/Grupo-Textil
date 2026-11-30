@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../../ui/
 import { TextField } from '../../ui/FormField';
 import { Select } from '../../ui/Select';
 import { SwitchField } from '../../ui/Switch';
-import { Chip } from '../shared';
+import { PaymentMethodChips } from '../shared';
 
 interface ExpenseDialogProps {
   /** null = cerrado; `{}` = nuevo; un gasto = editar. */
@@ -74,13 +74,7 @@ function Body({ expense, categories, locations, methods, defaultLocationId, onCl
       <Select label="Categoría" value={categoryId} onValueChange={setCategoryId} placeholder="Elige una categoría" options={options.map((c) => ({ value: String(c.id), label: c.label }))} />
       <Select label="Puesto" value={stall} onValueChange={setStall} options={[{ value: GENERAL, label: 'General (todo el negocio)' }, ...locations.map((l) => ({ value: String(l.id), label: l.name }))]} />
       <DatePicker label="Fecha" value={date} onValueChange={setDate} max={todayLocal()} />
-      <section aria-label="Método de pago" className="flex flex-wrap gap-2">
-        {methods.map((method) => (
-          <Chip key={method.key} selected={method.key === methodKey} onClick={() => setMethodKey(method.key)} className="flex-1">
-            {method.label}
-          </Chip>
-        ))}
-      </section>
+      <PaymentMethodChips label="Método de pago" methods={methods} value={methodKey} onChange={setMethodKey} />
       {canRegister && <SwitchField label="Pagado con efectivo de la caja" description="Descuenta del efectivo esperado de la caja abierta." checked={fromRegister} onCheckedChange={setFromRegister} variant="card" />}
       <TextField label="Detalle (opcional)" value={description} maxLength={200} onChange={(event) => setDescription(event.target.value)} />
       <Button size="lg" loading={save.loading} disabled={!ready} onClick={submit} className="w-full">

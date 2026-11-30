@@ -32,7 +32,7 @@ export function StockTable({ rows, locations }: StockTableProps) {
     groups.set(row.productId, group);
   }
   const single = locations.length === 1;
-  const columns: CSSProperties = { gridTemplateColumns: `1fr repeat(${locations.length + 1}, 5.5rem)` };
+  const columns: CSSProperties = { gridTemplateColumns: `minmax(0, 1fr) repeat(${locations.length + 1}, 5.5rem)` };
   const quantityIn = (row: StockRow, location: Location) => row.byLocation[location.id] ?? 0;
   const totalOf = (row: StockRow) => locations.reduce((sum, l) => sum + quantityIn(row, l), 0);
 

@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { PaymentMethod } from '@fa/shared';
 import { cn } from '../../lib/utils';
 import type { ActiveLocation } from '../../lib/ops/hooks';
 import { ErrorState } from '../ui/ErrorState';
@@ -46,12 +47,17 @@ const TONE: Record<NonNullable<StatTileProps['tone']>, string> = {
   bad: 'text-[#c13526]',
 };
 
-/** Cifra grande con etiqueta condensada. */
+/**
+ * Cifra grande con etiqueta condensada. El tamaño de la cifra depende del ancho
+ * de la tarjeta (container query), no de la pantalla: en la grilla de 2 columnas
+ * de un celular de 360 px "S/ 12,345.00" no entra en `text-3xl` y Intl separa
+ * "S/" con un espacio duro, así que no puede partirse.
+ */
 export function StatTile({ label, value, hint, tone = 'default' }: StatTileProps) {
   return (
-    <Stitched className="flex min-w-0 flex-col gap-1 p-4">
+    <Stitched className="@container flex min-w-0 flex-col gap-1 p-4">
       <span className="font-display text-xs font-bold uppercase tracking-[0.1em] text-text-muted">{label}</span>
-      <span className={cn('font-display text-3xl font-extrabold leading-none tabular-nums', TONE[tone])}>{value}</span>
+      <span className={cn('font-display text-xl font-extrabold leading-none tabular-nums @[8.5rem]:text-2xl @[11rem]:text-3xl', TONE[tone])}>{value}</span>
       {hint && <span className="text-xs text-text-muted">{hint}</span>}
     </Stitched>
   );
@@ -136,5 +142,32 @@ export function Chip({
     >
       {children}
     </button>
+  );
+}
+
+interface PaymentMethodChipsProps {
+  methods: readonly PaymentMethod[];
+  value: string;
+  onChange: (key: string) => void;
+  /** Nombre accesible del grupo (p. ej. "Método de pago"). */
+  label: string;
+}
+
+/**
+ * Métodos de pago como chips. `flex-auto` (no `flex-1`): cada chip parte de su
+ * ancho natural y la fila se parte cuando no entra; con `flex-1` la base era 0 y
+ * en el celular los cinco se apretaban en una línea ("EFECTIV", "TRANSFE") y el
+ * último se salía de la tarjeta. Los métodos vienen de la base, así que el
+ * largo de las etiquetas no es fijo.
+ */
+export function PaymentMethodChips({ methods, value, onChange, label }: PaymentMethodChipsProps) {
+  return (
+    <section aria-label={label} className="flex flex-wrap gap-2">
+      {methods.map((method) => (
+        <Chip key={method.key} selected={method.key === value} onClick={() => onChange(method.key)} className="flex-auto">
+          {method.label}
+        </Chip>
+      ))}
+    </section>
   );
 }

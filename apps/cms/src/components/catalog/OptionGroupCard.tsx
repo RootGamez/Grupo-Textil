@@ -48,7 +48,7 @@ function AddOption({ groupId, onAdded }: { groupId: number; onAdded: () => void 
   }
 
   return (
-    <div className="grid grid-cols-2 items-end gap-2 border-t border-dashed border-input pt-3 sm:grid-cols-[1.4fr_1fr_auto]">
+    <div className="grid grid-cols-2 items-end gap-2 border-t border-dashed border-input pt-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
       <TextField label="Nueva opción" placeholder="Ej. Bordado" value={label} onChange={(e) => setLabel(e.target.value)} className="col-span-2 sm:col-span-1" />
       <MoneyField label="Recargo por unidad" valueCents={surchargeCents} onChangeCents={setSurchargeCents} />
       <Button variant="secondary" size="sm" loading={loading} onClick={() => void handleAdd()}>

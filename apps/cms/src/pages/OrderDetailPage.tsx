@@ -23,9 +23,11 @@ function Totals({ order }: { order: OrderDetail }) {
     ['Saldo', Math.max(0, order.balanceCents)],
   ];
   return (
-    <dl className="grid grid-cols-3 gap-2 text-center">
+    // Celular: una fila por cifra (etiqueta a la izquierda, monto a la derecha); tres
+    // columnas de `text-2xl` no entran en 360–430 px. Desde `sm`, las tres columnas.
+    <dl className="grid gap-1 sm:grid-cols-3 sm:gap-2 sm:text-center">
       {cells.map(([label, cents]) => (
-        <div key={label}>
+        <div key={label} className="flex items-baseline justify-between gap-3 sm:block">
           <dt className="font-display text-xs font-bold uppercase tracking-wide text-text-muted">{label}</dt>
           <dd className="font-display text-2xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(cents)}</dd>
         </div>

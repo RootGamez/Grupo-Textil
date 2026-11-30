@@ -24,23 +24,27 @@ interface RowProps {
 
 function CategoryRow({ node, onEdit, onToggle, onDelete, onAddChild }: RowProps) {
   return (
-    <div className="flex items-center gap-2 py-1.5">
+    // En el celular el nombre conserva al menos 10rem y las acciones bajan a una
+    // segunda línea (a la derecha) en vez de aplastarlo a una palabra por línea.
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
       <span className="size-4 shrink-0 rounded-full border-2 border-white shadow ring-1 ring-black/10" style={{ backgroundColor: node.color ?? '#3aaee8' }} aria-hidden="true" />
-      <span className={node.isActive ? 'min-w-0 flex-1 truncate font-semibold' : 'min-w-0 flex-1 truncate text-text-muted line-through'}>
+      <span className={node.isActive ? 'min-w-0 flex-1 basis-40 break-words font-semibold' : 'min-w-0 flex-1 basis-40 break-words text-text-muted line-through'}>
         {node.name} <span className="text-xs font-normal text-text-muted">({node.expenseCount})</span>
       </span>
-      {onAddChild && (
-        <Button variant="ghost" size="icon" aria-label={`Agregar subcategoría a ${node.name}`} onClick={() => onAddChild(node)}>
-          <Plus aria-hidden="true" />
+      <div className="ml-auto flex items-center gap-2">
+        {onAddChild && (
+          <Button variant="ghost" size="icon" aria-label={`Agregar subcategoría a ${node.name}`} onClick={() => onAddChild(node)}>
+            <Plus aria-hidden="true" />
+          </Button>
+        )}
+        <Button variant="ghost" size="icon" aria-label={`Editar ${node.name}`} onClick={() => onEdit(node)}>
+          <Pencil aria-hidden="true" />
         </Button>
-      )}
-      <Button variant="ghost" size="icon" aria-label={`Editar ${node.name}`} onClick={() => onEdit(node)}>
-        <Pencil aria-hidden="true" />
-      </Button>
-      <Switch checked={node.isActive} onCheckedChange={() => onToggle(node)} aria-label={`${node.name}: ${node.isActive ? 'activa' : 'desactivada'}`} />
-      <Button variant="ghost" size="icon" aria-label={`Eliminar ${node.name}`} onClick={() => onDelete(node)} className="text-[#c13526]">
-        <Trash2 aria-hidden="true" />
-      </Button>
+        <Switch checked={node.isActive} onCheckedChange={() => onToggle(node)} aria-label={`${node.name}: ${node.isActive ? 'activa' : 'desactivada'}`} />
+        <Button variant="ghost" size="icon" aria-label={`Eliminar ${node.name}`} onClick={() => onDelete(node)} className="text-[#c13526]">
+          <Trash2 aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   );
 }

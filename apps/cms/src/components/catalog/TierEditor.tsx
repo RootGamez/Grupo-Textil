@@ -81,7 +81,7 @@ export function TierEditor({ drafts, onChange, extraPerUnitCents, emptyHint }: T
       )}
       <ul className="flex flex-col gap-3">
         {drafts.map((draft, index) => (
-          <li key={draft.key} className="grid grid-cols-[1fr_1.4fr_auto] items-end gap-2">
+          <li key={draft.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] items-end gap-2">
             <NumberField
               label={index === 0 ? 'Desde (unidades)' : `Desde ${index + 1}`}
               inputMode="numeric"

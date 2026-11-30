@@ -206,6 +206,17 @@
   textarea {
     touch-action: manipulation;
   }
+  /*
+   * Grillas sin columnas explícitas (la mayoría en celular: `grid gap-3 md:grid-cols-2`):
+   * la columna implícita `auto` crece hasta el min-content de sus hijos, y una fila con
+   * texto largo o `truncate` estiraba toda la pantalla más allá del ancho del teléfono
+   * (quedaba cortada por el `overflow-x-hidden` del <main>). Con `minmax(0, 1fr)` la
+   * columna nunca pasa del contenedor. Está en `base`, así que cualquier `grid-cols-*`
+   * (también con breakpoint) la reemplaza.
+   */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   :focus-visible {
     outline: 3px solid var(--blue);
     outline-offset: 2px;

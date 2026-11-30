@@ -9,7 +9,7 @@ import { buildSaleInput } from '../../lib/posCartInput';
 import type { CartLine } from '../../lib/posCart';
 import { Button } from '../ui/Button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
-import { Chip } from '../ops/shared';
+import { Chip, PaymentMethodChips } from '../ops/shared';
 import { SolesField } from '../ops/SolesField';
 
 interface PaymentDialogProps {
@@ -56,13 +56,7 @@ function Body({ totalCents, lines, methods, locationId, onClose, onSold }: Omit<
       <DialogTitle>Cobrar</DialogTitle>
       <DialogDescription className="sr-only">Elige cómo paga el cliente.</DialogDescription>
       <p className="text-center font-display text-5xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(totalCents)}</p>
-      <section aria-label="Método de pago" className="flex flex-wrap gap-2">
-        {methods.map((method) => (
-          <Chip key={method.key} selected={method.key === methodKey} onClick={() => setMethodKey(method.key)} className="flex-1">
-            {method.label}
-          </Chip>
-        ))}
-      </section>
+      <PaymentMethodChips label="Método de pago" methods={methods} value={methodKey} onChange={setMethodKey} />
       {isCash && (
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-2">

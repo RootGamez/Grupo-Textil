@@ -72,7 +72,7 @@ export default function ReportsPage() {
             <ul className="grid gap-1.5">
               {(reports.negative.data ?? []).map((row) => (
                 <li key={`${row.variantId}-${row.locationId}`} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="min-w-0 truncate">
+                  <span className="min-w-0 break-words">
                     <AlertTriangle className="mr-1.5 inline size-4 text-[#08507f]" aria-hidden="true" />
                     {row.productName} {row.variantLabel && `· ${row.variantLabel}`} <span className="text-text-muted">({stallName(row.locationId)})</span>
                   </span>

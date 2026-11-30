@@ -11,7 +11,7 @@ import { Button } from '../ui/Button';
 import { DatePicker } from '../ui/DatePicker';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { TextAreaField, TextField } from '../ui/FormField';
-import { Chip } from '../ops/shared';
+import { PaymentMethodChips } from '../ops/shared';
 import { SolesField } from '../ops/SolesField';
 import { CustomerPicker } from './CustomerPicker';
 
@@ -65,13 +65,7 @@ function Body({ totalCents, lines, methods, locationId, onClose }: Omit<OrderFro
       <DatePicker label="Fecha de entrega" value={dueDate} onValueChange={setDueDate} clearable placeholder="Sin fecha" />
       <SolesField label="Abono inicial (opcional)" valueCents={advance} onChange={setAdvance} error={overpay ? 'El abono supera el total' : undefined} />
       {advance ? (
-        <section aria-label="Método del abono" className="flex flex-wrap gap-2">
-          {methods.map((method) => (
-            <Chip key={method.key} selected={method.key === methodKey} onClick={() => setMethodKey(method.key)} className="flex-1">
-              {method.label}
-            </Chip>
-          ))}
-        </section>
+        <PaymentMethodChips label="Método del abono" methods={methods} value={methodKey} onChange={setMethodKey} />
       ) : null}
       <TextAreaField label="Notas" rows={2} value={notes} maxLength={500} onChange={(event) => setNotes(event.target.value)} />
       <Button size="lg" loading={order.loading} disabled={!ready} onClick={submit} className="w-full">

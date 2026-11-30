@@ -31,13 +31,14 @@ export function ExpenseList({ items, dayTotals, categoryLabel, stallLabel, metho
               .map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#0a6aa8]/20 bg-card px-4 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{item.description || categoryLabel(item.categoryId)}</p>
-                    <p className="truncate text-sm text-text-muted">
+                    <p className="break-words font-semibold">{item.description || categoryLabel(item.categoryId)}</p>
+                    {/* Envuelve en vez de cortar: en el celular se perdían el puesto y el método. */}
+                    <p className="break-words text-sm text-text-muted">
                       {categoryLabel(item.categoryId)} · {stallLabel(item.locationId)} · {methodLabel(item.paymentMethod)}
                       {item.paidFromRegister ? ' · de caja' : ''}
                     </p>
                   </div>
-                  <span className="font-display text-xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(item.amountCents)}</span>
+                  <span className="shrink-0 font-display text-xl font-extrabold tabular-nums text-[#0a6aa8]">{formatPEN(item.amountCents)}</span>
                   <Button variant="ghost" size="icon" aria-label="Editar gasto" onClick={() => onEdit(item)}>
                     <Pencil aria-hidden="true" />
                   </Button>

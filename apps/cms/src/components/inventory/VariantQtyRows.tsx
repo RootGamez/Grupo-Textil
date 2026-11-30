@@ -38,7 +38,7 @@ export function VariantQtyRows({ rows, onChange, stock, quantityLabel, hint, all
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col gap-3">
         {rows.map((row, index) => (
-          <li key={row.key} className="grid grid-cols-[1fr_6.5rem_auto] items-end gap-2">
+          <li key={row.key} className="grid grid-cols-[minmax(0,1fr)_6.5rem_auto] items-end gap-2">
             <Combobox
               label={index === 0 ? 'Producto y talla' : undefined}
               aria-label={`Producto y talla ${index + 1}`}

@@ -4,7 +4,7 @@ import { useMutation } from '../../hooks/useMutation';
 import { addOrderPayment } from '../../lib/opsApi';
 import { toastSuccess } from '../../store/toastStore';
 import { Button } from '../ui/Button';
-import { Chip } from '../ops/shared';
+import { Chip, PaymentMethodChips } from '../ops/shared';
 import { SolesField } from '../ops/SolesField';
 import { Stitched } from '../ops/Stitched';
 
@@ -55,13 +55,7 @@ export function AddPaymentForm({ order, methods, onPaid }: AddPaymentFormProps) 
         )}
       </div>
       <SolesField label="Monto del abono" valueCents={amount} onChange={setAmount} size="lg" error={error ?? undefined} />
-      <section aria-label="Método de pago" className="flex flex-wrap gap-2">
-        {methods.map((method) => (
-          <Chip key={method.key} selected={method.key === methodKey} onClick={() => setMethodKey(method.key)} className="flex-1">
-            {method.label}
-          </Chip>
-        ))}
-      </section>
+      <PaymentMethodChips label="Método de pago" methods={methods} value={methodKey} onChange={setMethodKey} />
       <Button size="lg" loading={pay.loading} disabled={amount === null || error !== null} onClick={submit} className="w-full">
         Registrar abono
       </Button>

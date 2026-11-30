@@ -42,9 +42,9 @@ export function OrderCard({ order, today, stallName }: OrderCardProps) {
             ['Abonado', order.paidCents],
             ['Saldo', Math.max(0, order.balanceCents)],
           ].map(([label, cents]) => (
-            <div key={label as string}>
+            <div key={label as string} className="@container min-w-0">
               <dt className="font-display text-xs font-bold uppercase tracking-wide text-text-muted">{label}</dt>
-              <dd className={cn('font-display text-lg font-extrabold tabular-nums', label === 'Saldo' && (cents as number) > 0 ? 'text-[#08507f] underline decoration-2 underline-offset-4' : 'text-[#0a6aa8]')}>
+              <dd className={cn('font-display text-base font-extrabold tabular-nums @[6rem]:text-lg', label === 'Saldo' && (cents as number) > 0 ? 'text-[#08507f] underline decoration-2 underline-offset-4' : 'text-[#0a6aa8]')}>
                 {formatPEN(cents as number)}
               </dd>
             </div>

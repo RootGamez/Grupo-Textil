@@ -1,5 +1,6 @@
 import { formatPEN, type TimeseriesReport } from '@fa/shared';
 import { barPercent, bucketLabel } from '../../lib/ops/reportView';
+import { cn } from '../../lib/utils';
 import { Stitched } from '../ops/Stitched';
 
 export interface BarRow {
@@ -38,24 +39,31 @@ export function RankedBars({ rows, empty = 'Sin datos en este período.' }: { ro
 export function TimeseriesBars({ report }: { report: TimeseriesReport }) {
   const max = Math.max(0, ...report.points.flatMap((point) => [point.incomeCents, point.expensesCents]));
   if (report.points.length === 0) return <p className="text-sm text-text-muted">Sin datos en este período.</p>;
+  // Barras y fechas comparten UN contenedor con scroll horizontal: en el celular
+  // 30 días no entran y, con el scroll solo en las barras, las fechas quedaban
+  // cortadas y desalineadas. `w-max min-w-full`: crece con los puntos, o llena.
   return (
     <div>
-      <div className="flex h-40 items-end gap-1 overflow-x-auto" role="img" aria-label="Ingresos y gastos en el tiempo">
-        {report.points.map((point) => (
-          <div key={point.bucket} className="flex h-full min-w-5 flex-1 flex-col justify-end" title={`${bucketLabel(point.bucket, report.granularity)}: ingresos ${formatPEN(point.incomeCents)}, gastos ${formatPEN(point.expensesCents)}`}>
-            <div className="flex flex-1 items-end gap-0.5">
-              <div className="w-1/2 rounded-t bg-[#1279bb]" style={{ height: `${barPercent(point.incomeCents, max)}%` }} />
-              <div className="w-1/2 rounded-t border border-[#08507f] bg-[repeating-linear-gradient(45deg,#cfeafb_0_3px,#fff_3px_6px)]" style={{ height: `${barPercent(point.expensesCents, max)}%` }} />
-            </div>
+      <div className="overflow-x-auto">
+        <div className="w-max min-w-full">
+          <div className="flex h-40 items-end gap-1" role="img" aria-label="Ingresos y gastos en el tiempo">
+            {report.points.map((point) => (
+              <div key={point.bucket} className="flex h-full min-w-5 flex-1 flex-col justify-end" title={`${bucketLabel(point.bucket, report.granularity)}: ingresos ${formatPEN(point.incomeCents)}, gastos ${formatPEN(point.expensesCents)}`}>
+                <div className="flex flex-1 items-end gap-0.5">
+                  <div className="w-1/2 rounded-t bg-[#1279bb]" style={{ height: `${barPercent(point.incomeCents, max)}%` }} />
+                  <div className="w-1/2 rounded-t border border-[#08507f] bg-[repeating-linear-gradient(45deg,#cfeafb_0_3px,#fff_3px_6px)]" style={{ height: `${barPercent(point.expensesCents, max)}%` }} />
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <div className="mt-1 flex gap-1 overflow-hidden text-[10px] text-text-muted">
-        {report.points.map((point, index) => (
-          <span key={point.bucket} className="min-w-5 flex-1 truncate text-center">
-            {index % Math.ceil(report.points.length / 8) === 0 ? bucketLabel(point.bucket, report.granularity) : ''}
-          </span>
-        ))}
+          <div className="mt-1 flex gap-1 text-[10px] text-text-muted" aria-hidden="true">
+            {report.points.map((point, index) => (
+              <span key={point.bucket} className={cn('flex min-w-5 flex-1 whitespace-nowrap', index === 0 ? 'justify-start' : 'justify-center')}>
+                {index % Math.ceil(report.points.length / 8) === 0 ? bucketLabel(point.bucket, report.granularity) : ''}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
       <p className="mt-2 flex gap-4 text-xs text-text-muted">
         <span className="flex items-center gap-1"><span className="inline-block size-3 rounded-sm bg-[#1279bb]" /> Ingresos</span>

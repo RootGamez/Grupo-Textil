@@ -35,7 +35,7 @@ function VariantRow({ variant, onSaved }: VariantRowProps) {
   }
 
   return (
-    <li className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 rounded-md border border-border bg-white p-3 sm:grid-cols-[1.2fr_1fr_auto]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-md border border-border bg-white p-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
       <p className="flex items-center gap-2 font-semibold text-ink">
         {label}
         {!variant.isActive && <Badge variant="muted">Inactiva</Badge>}

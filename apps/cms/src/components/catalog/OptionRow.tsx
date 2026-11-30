@@ -52,7 +52,7 @@ export function OptionRow({ option, onChanged }: OptionRowProps) {
   }
 
   return (
-    <li className="grid grid-cols-2 items-end gap-2 rounded-md border border-border bg-white p-3 sm:grid-cols-[1.4fr_1fr_auto_auto]">
+    <li className="grid grid-cols-2 items-end gap-2 rounded-md border border-border bg-white p-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_auto]">
       <TextField label="Opción" value={label} onChange={(e) => setLabel(e.target.value)} className="col-span-2 sm:col-span-1" />
       <MoneyField label="Recargo por unidad" valueCents={surchargeCents} onChangeCents={setSurchargeCents} />
       <label className="flex min-h-12 items-center gap-2 text-sm text-text-muted">
