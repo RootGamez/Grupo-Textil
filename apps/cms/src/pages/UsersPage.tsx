@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pencil, Power, UserPlus } from 'lucide-react';
+import { Pencil, Power, Trash2, UserPlus } from 'lucide-react';
 import type { User } from '@fa/shared';
 import { useLocations, useUsers } from '../hooks/useCmsData';
-import { useMutation } from '../hooks/useMutation';
+import { useAction, useMutation } from '../hooks/useMutation';
 import { usersApi } from '../lib/adminApi';
 import { formatDateTime } from '../lib/format';
 import { ROLE_LABELS } from '../lib/roles';
@@ -17,6 +17,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState } from '../components/ui/ErrorState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { TableSkeleton } from '../components/ui/Skeleton';
+import { SwitchField } from '../components/ui/Switch';
 
 /** Solo owner: cuentas del panel, su rol y el puesto del vendedor. */
 export default function UsersPage() {
@@ -27,9 +28,27 @@ export default function UsersPage() {
 
   const [editing, setEditing] = useState<User | null>(null);
   const [creating, setCreating] = useState(false);
+  const [showInactive, setShowInactive] = useState(false);
   const { mutate: setActive } = useMutation((id: number, isActive: boolean) => usersApi.update(id, { isActive }));
+  const { run: remove } = useAction((id: number) => usersApi.remove(id));
 
   const locationName = (id: number | null) => locations.find((l) => l.id === id)?.name ?? null;
+  const inactiveCount = users?.filter((u) => !u.isActive).length ?? 0;
+  const visibleUsers = users?.filter((u) => showInactive || u.isActive) ?? [];
+
+  async function handleDelete(user: User) {
+    const ok = await confirm({
+      title: `¿Eliminar a ${user.name}?`,
+      description:
+        'Si nunca operó (ventas, pedidos, caja, inventario o gastos) se borra por completo y el correo queda libre. Si ya tiene historial, solo se desactiva para conservar la auditoría.',
+      confirmLabel: 'Eliminar',
+    });
+    if (!ok) return;
+    const result = await remove(user.id);
+    if (!result.ok) return;
+    toastSuccess(result.data?.deactivated ? 'Tenía historial: quedó desactivado' : 'Usuario eliminado');
+    refetch();
+  }
 
   async function toggleActive(user: User) {
     if (user.isActive) {
@@ -63,9 +82,17 @@ export default function UsersPage() {
       {loading && <TableSkeleton />}
       {error && <ErrorState message={error} onRetry={refetch} />}
       {users && users.length === 0 && <EmptyState title="Todavía no hay usuarios" />}
+      {inactiveCount > 0 && (
+        <SwitchField
+          variant="inline"
+          label={`Mostrar desactivados (${inactiveCount})`}
+          checked={showInactive}
+          onCheckedChange={setShowInactive}
+        />
+      )}
       {users && (
         <ul className="flex flex-col gap-2">
-          {users.map((user) => {
+          {visibleUsers.map((user) => {
             const isSelf = user.id === currentUserId;
             const place = locationName(user.locationId);
             return (
@@ -102,6 +129,14 @@ export default function UsersPage() {
                       >
                         <Power aria-hidden="true" />
                         {user.isActive ? 'Desactivar' : 'Activar'}
+                      </Button>
+                      <Button
+                        variant="danger-outline"
+                        size="icon"
+                        onClick={() => void handleDelete(user)}
+                        aria-label={`Eliminar a ${user.name}`}
+                      >
+                        <Trash2 aria-hidden="true" />
                       </Button>
                     </div>
                   )}
