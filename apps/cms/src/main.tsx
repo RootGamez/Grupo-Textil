@@ -17,3 +17,12 @@ createRoot(rootElement).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+// PWA: el service worker hace el panel instalable. Solo en producción.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+      console.warn('No se pudo registrar el service worker', error);
+    });
+  });
+}
