@@ -1,6 +1,7 @@
 import { WhatsAppIcon } from "@/components/fabric/icons";
 import { WovenButton } from "@/components/fabric/WovenButton";
 import { Appear, Stagger, StaggerItem } from "@/components/motion/Appear";
+import { CatalogLink } from "./CatalogLink";
 import { STEPS, STEPS_NOTE } from "@/lib/landingContent";
 import { siteConfig } from "@/lib/siteConfig";
 
@@ -39,9 +40,10 @@ export function Steps() {
           {STEPS_NOTE}
         </Appear>
 
-        <div className="mt-6 md:max-w-[340px]">
-          <WovenButton href={siteConfig.whatsapp.url} external variant="blanca" block>
-            <WhatsAppIcon /> Empezar mi pedido
+        <div className="mt-6 flex flex-col gap-3 min-[480px]:flex-row">
+          <CatalogLink variant="blanca">Armar mi cotización en el catálogo</CatalogLink>
+          <WovenButton href={siteConfig.whatsapp.url} external variant="denim">
+            <WhatsAppIcon /> Empezar por WhatsApp
           </WovenButton>
         </div>
       </div>

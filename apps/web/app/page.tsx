@@ -9,6 +9,7 @@ import { Products } from "@/components/landing/Products";
 import { Services } from "@/components/landing/Services";
 import { Stats } from "@/components/landing/Stats";
 import { Steps } from "@/components/landing/Steps";
+import { MobileActionBar } from "@/components/motion/MobileActionBar";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ScrollThread } from "@/components/motion/ScrollThread";
 import { SeamDivider } from "@/components/motion/SeamDivider";
@@ -27,20 +28,21 @@ export default function HomePage() {
         </noscript>
         <ScrollThread />
         <Nav />
-        <main>
+        <main className="overflow-x-clip">
           <Hero />
           <Stats />
+          <SeamDivider />
+          <About />
           <SeamDivider />
           <Services />
           <Embroidery />
           <Products />
-          <SeamDivider />
-          <About />
           <Steps />
           <Contact />
           <FinalCta />
         </main>
         <Footer />
+        <MobileActionBar />
       </div>
     </MotionProvider>
   );

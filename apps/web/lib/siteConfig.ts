@@ -57,10 +57,10 @@ export const siteConfig = {
   ],
 
   navLinks: [
+    { label: "Nosotros", href: "/#nosotros" },
     { label: "Servicios", href: "/#servicios" },
     { label: "Bordado", href: "/#bordado" },
     { label: "Productos", href: "/#productos" },
-    { label: "Nosotros", href: "/#nosotros" },
     { label: "Contacto", href: "/#contacto" },
   ] satisfies NavLink[],
 

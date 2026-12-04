@@ -1,9 +1,8 @@
+import { WhatsAppIcon } from "@/components/fabric/icons";
 import { WovenButton } from "@/components/fabric/WovenButton";
 import { ActiveNavLinks } from "@/components/motion/ActiveNavLinks";
 import { siteConfig } from "@/lib/siteConfig";
-
-const CATALOG_LINK_CLASS =
-  "inline-flex min-h-11 items-center rounded px-3 font-head text-[16px] font-bold uppercase tracking-[.06em] text-[var(--ink)] no-underline transition-colors hover:bg-[#cfeafb]/60 hover:text-[var(--navy)]";
+import { CatalogLink } from "./CatalogLink";
 
 export function Nav() {
   return (
@@ -12,23 +11,26 @@ export function Nav() {
         <a href="#inicio" className="flex min-h-11 items-center gap-2.5 text-[var(--navy)] no-underline" aria-label="F&A Grupo Textil, inicio">
           <img src={siteConfig.media.logoSmallWebp} alt="" width={44} height={44} className="size-11 rounded-full" />
           <span className="leading-none">
-            <strong className="block font-head text-[20px] font-extrabold uppercase tracking-[.05em]">F&amp;A Grupo Textil</strong>
+            <strong className="block font-head text-[18px] font-extrabold uppercase tracking-[.05em] min-[400px]:text-[20px]">F&amp;A Grupo Textil</strong>
             <small className="hidden font-head text-[12px] uppercase tracking-[.16em] text-[var(--muted)] min-[400px]:block">
               Pisco · Ica
             </small>
           </span>
         </a>
 
-        <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-0.5 xl:flex">
           <ActiveNavLinks links={siteConfig.navLinks} />
-          <a href="/catalogo/" className={CATALOG_LINK_CLASS}>
-            Catálogo
-          </a>
         </nav>
 
-        <WovenButton href={siteConfig.whatsapp.url} external mini>
-          Cotizar
-        </WovenButton>
+        <div className="flex items-center gap-2">
+          <CatalogLink mini>Catálogo</CatalogLink>
+          {/* En móvil, WhatsApp vive en la barra inferior; aquí solo cabe el catálogo. */}
+          <span className="hidden md:block">
+            <WovenButton href={siteConfig.whatsapp.url} external variant="blanca" mini>
+              <WhatsAppIcon /> WhatsApp
+            </WovenButton>
+          </span>
+        </div>
       </div>
     </header>
   );

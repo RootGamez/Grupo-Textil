@@ -1,5 +1,6 @@
 import { WhatsAppIcon } from "@/components/fabric/icons";
 import { WovenButton } from "@/components/fabric/WovenButton";
+import { CatalogLink } from "./CatalogLink";
 import { Appear } from "@/components/motion/Appear";
 import { Parallax } from "@/components/motion/Parallax";
 import { siteConfig } from "@/lib/siteConfig";
@@ -33,11 +34,9 @@ export function Hero() {
           </p>
 
           <div style={{ ["--d" as string]: "280ms" }} className="enter flex flex-col gap-3 min-[480px]:flex-row">
-            <WovenButton href={siteConfig.whatsapp.url} external className="min-[480px]:min-w-[230px]">
+            <CatalogLink className="min-[480px]:min-w-[200px]">Ver catálogo</CatalogLink>
+            <WovenButton href={siteConfig.whatsapp.url} external variant="blanca">
               <WhatsAppIcon /> Cotizar por WhatsApp
-            </WovenButton>
-            <WovenButton href="/catalogo/" variant="hilo">
-              Ver catálogo
             </WovenButton>
           </div>
 

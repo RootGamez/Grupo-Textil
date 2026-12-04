@@ -5,7 +5,7 @@ const LINKS = [...siteConfig.navLinks, { label: "Catálogo", href: "/catalogo/" 
 
 export function Footer() {
   return (
-    <footer className="tx-deep text-[#e3f2fc]">
+    <footer className="tx-deep pb-[calc(76px+env(safe-area-inset-bottom))] text-[#e3f2fc] md:pb-0">
       <div className="container-fa grid gap-5 py-8 text-[15px] md:grid-cols-[1.3fr_1fr_1fr]">
         <div className="flex items-start gap-3">
           <img src={siteConfig.media.logoSmallWebp} alt="" width={56} height={56} className="size-14 rounded-full bg-white" />

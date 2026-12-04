@@ -34,7 +34,7 @@ export function About() {
         </Appear>
 
         <Appear>
-          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">04 · Nosotros</p>
+          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">01 · Nosotros</p>
           <h2 id="nosotros-title" className="m-0 mb-3 font-head text-[34px] font-extrabold uppercase leading-none text-[var(--navy)] md:text-[48px]">
             Una historia familiar cosida a mano
           </h2>

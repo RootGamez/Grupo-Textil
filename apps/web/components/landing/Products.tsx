@@ -1,6 +1,9 @@
 import { WovenButton } from "@/components/fabric/WovenButton";
+import { siteConfig } from "@/lib/siteConfig";
 import { Appear, Stagger, StaggerItem } from "@/components/motion/Appear";
 import { PRODUCTS, PRODUCTS_NOTE } from "@/lib/landingContent";
+import { WhatsAppIcon } from "@/components/fabric/icons";
+import { CatalogLink } from "./CatalogLink";
 import { Icon } from "./Icon";
 
 export function Products() {
@@ -12,7 +15,7 @@ export function Products() {
     >
       <div className="container-fa">
         <Appear as="header" className="mb-6 max-w-2xl">
-          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">03 · Productos</p>
+          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">04 · Productos</p>
           <h2 id="productos-title" className="m-0 font-head text-[34px] font-extrabold uppercase leading-none text-[var(--navy)] md:text-[48px]">
             Ropa lista para vestir
           </h2>
@@ -42,11 +45,12 @@ export function Products() {
 
         <p className="mt-4 text-[15px] text-[var(--ink)]">{PRODUCTS_NOTE}</p>
 
-        <div className="mt-5 md:max-w-[340px]">
-          <WovenButton href="/catalogo/" block>
-            Ver el catálogo
+        <Appear className="mt-5 flex flex-col gap-3 min-[480px]:flex-row">
+          <CatalogLink className="min-[480px]:min-w-[200px]">Ver el catálogo</CatalogLink>
+          <WovenButton href={siteConfig.whatsapp.url} external variant="blanca">
+            <WhatsAppIcon /> ¿No lo ves? Escríbenos
           </WovenButton>
-        </div>
+        </Appear>
       </div>
     </section>
   );

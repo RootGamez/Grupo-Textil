@@ -2,6 +2,7 @@ import { WovenButton } from "@/components/fabric/WovenButton";
 import { Appear, Stagger, StaggerItem } from "@/components/motion/Appear";
 import { SERVICES, type ServiceItem } from "@/lib/landingContent";
 import { siteConfig } from "@/lib/siteConfig";
+import { CatalogLink } from "./CatalogLink";
 import { Icon } from "./Icon";
 
 const CARD_CLASS = "cosido relieve lift flex h-full gap-4 border border-[var(--line)] bg-white p-4 md:p-5";
@@ -30,7 +31,7 @@ export function Services() {
   return (
     <section id="servicios" aria-labelledby="servicios-title" className="container-fa py-12 md:py-16">
       <Appear as="header" className="mb-6 max-w-2xl">
-        <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">01 · Servicios</p>
+        <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">02 · Servicios</p>
         <h2 id="servicios-title" className="m-0 font-head text-[34px] font-extrabold uppercase leading-none text-[var(--navy)] md:text-[48px]">
           Del diseño a la prenda terminada
         </h2>
@@ -56,8 +57,9 @@ export function Services() {
         ))}
       </Stagger>
 
-      <Appear className="mt-6 md:max-w-[340px]">
-        <WovenButton href={siteConfig.whatsapp.url} external block>
+      <Appear className="mt-6 flex flex-col gap-3 min-[480px]:flex-row">
+        <CatalogLink className="min-[480px]:min-w-[200px]">Ver el catálogo</CatalogLink>
+        <WovenButton href={siteConfig.whatsapp.url} external variant="blanca">
           Cotizar un servicio
         </WovenButton>
       </Appear>

@@ -11,6 +11,7 @@ import {
   EMBROIDERY_TECHNIQUES,
 } from "@/lib/landingContent";
 import { siteConfig } from "@/lib/siteConfig";
+import { CatalogLink } from "./CatalogLink";
 import { Icon } from "./Icon";
 
 const CARD_STYLE = { ["--r" as string]: "12px", ["--thread" as string]: "rgba(10,106,168,.35)" };
@@ -37,7 +38,7 @@ export function Embroidery() {
       <div className="container-fa">
         <Appear as="header" className="mb-8 grid items-center gap-4 md:grid-cols-[1fr_auto] md:gap-10">
           <div className="max-w-2xl">
-            <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[#cfeafb]">02 · Bordado computarizado</p>
+            <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[#cfeafb]">03 · Bordado computarizado</p>
             <h2 id="bordado-title" className="m-0 font-head text-[34px] font-extrabold uppercase leading-none md:text-[52px]">
               Tu diseño, bordado hilo a hilo
             </h2>
@@ -112,10 +113,13 @@ export function Embroidery() {
                 Para cotizar tu bordado, ten a la mano
               </h3>
               <p className="mt-2 text-[16px] text-[var(--ink)]">{EMBROIDERY_BRIEF_NOTE}</p>
-              <div className="mt-4 md:max-w-[320px]">
+              <div className="mt-4 grid gap-2 md:max-w-[320px]">
                 <WovenButton href={siteConfig.whatsapp.url} external block>
                   <WhatsAppIcon /> Cotizar mi bordado
                 </WovenButton>
+                <CatalogLink variant="hilo" block>
+                  Ver prendas en el catálogo
+                </CatalogLink>
               </div>
             </div>
             <ol className="m-0 grid list-none gap-2 p-0">
