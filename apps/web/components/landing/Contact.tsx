@@ -21,7 +21,7 @@ export function Contact() {
     <section id="contacto" aria-labelledby="contacto-title" className="container-fa py-12 md:py-16">
       <div className="grid gap-6 md:grid-cols-2 md:gap-10">
         <div>
-          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">Contacto</p>
+          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">06 · Contacto</p>
           <h2 id="contacto-title" className="m-0 mb-3 font-head text-[34px] font-extrabold uppercase leading-none text-[var(--navy)] md:text-[48px]">
             Estamos aquí para vestir tus ideas
           </h2>

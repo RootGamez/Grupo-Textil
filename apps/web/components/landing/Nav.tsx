@@ -1,7 +1,8 @@
 import { WovenButton } from "@/components/fabric/WovenButton";
+import { ActiveNavLinks } from "@/components/motion/ActiveNavLinks";
 import { siteConfig } from "@/lib/siteConfig";
 
-const LINK_CLASS =
+const CATALOG_LINK_CLASS =
   "inline-flex min-h-11 items-center rounded px-3 font-head text-[16px] font-bold uppercase tracking-[.06em] text-[var(--ink)] no-underline transition-colors hover:bg-[#cfeafb]/60 hover:text-[var(--navy)]";
 
 export function Nav() {
@@ -19,12 +20,8 @@ export function Nav() {
         </a>
 
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
-          {siteConfig.navLinks.map((link) => (
-            <a key={link.href} href={link.href} className={LINK_CLASS}>
-              {link.label}
-            </a>
-          ))}
-          <a href="/catalogo/" className={LINK_CLASS}>
+          <ActiveNavLinks links={siteConfig.navLinks} />
+          <a href="/catalogo/" className={CATALOG_LINK_CLASS}>
             Catálogo
           </a>
         </nav>

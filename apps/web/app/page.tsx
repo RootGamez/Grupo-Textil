@@ -1,5 +1,6 @@
 import { About } from "@/components/landing/About";
 import { Contact } from "@/components/landing/Contact";
+import { Embroidery } from "@/components/landing/Embroidery";
 import { FinalCta } from "@/components/landing/FinalCta";
 import { Footer } from "@/components/landing/Footer";
 import { Hero } from "@/components/landing/Hero";
@@ -8,22 +9,39 @@ import { Products } from "@/components/landing/Products";
 import { Services } from "@/components/landing/Services";
 import { Stats } from "@/components/landing/Stats";
 import { Steps } from "@/components/landing/Steps";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { ScrollThread } from "@/components/motion/ScrollThread";
+import { SeamDivider } from "@/components/motion/SeamDivider";
 
+/**
+ * Recorrido de la página: cada bloque es una pieza de tela distinta (blanca, denim, drill),
+ * unidas por costuras. Los bloques claros se cosen con una aguja animada; los oscuros se
+ * separan con borde picado.
+ */
 export default function HomePage() {
   return (
-    <div className="tx-blanca min-h-dvh">
-      <Nav />
-      <main>
-        <Hero />
-        <Stats />
-        <Services />
-        <Products />
-        <About />
-        <Steps />
-        <Contact />
-        <FinalCta />
-      </main>
-      <Footer />
-    </div>
+    <MotionProvider>
+      <div className="tx-blanca min-h-dvh">
+        <noscript>
+          <style>{"[data-scrub]{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        <ScrollThread />
+        <Nav />
+        <main>
+          <Hero />
+          <Stats />
+          <SeamDivider />
+          <Services />
+          <Embroidery />
+          <Products />
+          <SeamDivider />
+          <About />
+          <Steps />
+          <Contact />
+          <FinalCta />
+        </main>
+        <Footer />
+      </div>
+    </MotionProvider>
   );
 }

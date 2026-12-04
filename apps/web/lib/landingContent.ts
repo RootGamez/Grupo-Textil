@@ -7,6 +7,8 @@ export interface ServiceItem {
   icon: IconName;
   title: string;
   blurb: string;
+  /** Si existe, la tarjeta lleva a un bloque con más detalle. */
+  href?: string;
 }
 
 export const SERVICES: readonly ServiceItem[] = [
@@ -27,6 +29,7 @@ export const SERVICES: readonly ServiceItem[] = [
     icon: "needle",
     title: "Bordados personalizados",
     blurb: "Logos, nombres y escudos con acabado profesional.",
+    href: "#bordado",
   },
   {
     id: "estampados",
@@ -127,3 +130,98 @@ export const STATS: readonly StatItem[] = [
   { value: "3", label: "puestos en Pisco y San Clemente" },
   { value: "100%", label: "personalizado a tu medida" },
 ];
+
+/** Bloque "Bordado computarizado". */
+
+export interface EmbroiderySegment {
+  id: string;
+  icon: IconName;
+  title: string;
+  items: readonly string[];
+}
+
+export const EMBROIDERY_SEGMENTS: readonly EmbroiderySegment[] = [
+  {
+    id: "empresas",
+    icon: "users",
+    title: "Empresas y negocios",
+    items: ["Logotipos y distintivos", "Polos, camisas y casacas", "Uniformes de trabajo", "Mandiles y chalecos"],
+  },
+  {
+    id: "colegios",
+    icon: "cap",
+    title: "Colegios e instituciones",
+    items: ["Insignias y escudos", "Uniformes escolares", "Nombres de estudiantes", "Casacas de promoción"],
+  },
+  {
+    id: "deportes",
+    icon: "shield",
+    title: "Equipos deportivos",
+    items: ["Escudos y nombres de equipo", "Números y nombres de jugadores", "Polos, buzos y casacas", "Fútbol, vóley y básquet"],
+  },
+  {
+    id: "accesorios",
+    icon: "layers",
+    title: "Gorras y accesorios",
+    items: ["Gorras con tu logo", "Gorros de invierno", "Bolsos y mochilas", "Cartucheras y neceseres"],
+  },
+  {
+    id: "prendas",
+    icon: "shirt",
+    title: "Prendas de vestir",
+    items: ["Polos, camisas y blusas", "Casacas, chompas y polerones", "Jeans y pantalones", "Vestidos y ropa infantil"],
+  },
+  {
+    id: "hoteles",
+    icon: "heart",
+    title: "Hoteles, restaurantes y clínicas",
+    items: ["Toallas, batas y sábanas", "Mandiles y uniformes de chef", "Uniformes médicos", "Nombres y logos institucionales"],
+  },
+  {
+    id: "decorativos",
+    icon: "sparkles",
+    title: "Bordados decorativos",
+    items: ["Nombres, iniciales y frases", "Flores, mariposas y corazones", "Diseños infantiles", "Parches y diseños por encargo"],
+  },
+];
+
+export const EMBROIDERY_TECHNIQUES: readonly string[] = [
+  "Relleno",
+  "Satinado",
+  "Lineal",
+  "Letras",
+  "Multicolor",
+  "Relieve 3D",
+  "Parches",
+  "Decorativo",
+  "Aplicaciones textiles",
+];
+
+export const EMBROIDERY_MATERIALS: readonly string[] = [
+  "Algodón",
+  "Poliéster",
+  "Dril",
+  "Jean",
+  "Franela",
+  "Polar",
+  "Microfibra",
+  "Piqué",
+  "Gabardina",
+  "Lona",
+  "Telas deportivas",
+  "Toallas",
+];
+
+export const EMBROIDERY_MATERIALS_NOTE = "Revisamos cada tela según su grosor y elasticidad para asegurar un buen acabado.";
+
+export const EMBROIDERY_BRIEF: readonly string[] = [
+  "Foto o referencia del diseño",
+  "Prenda o material a bordar",
+  "Medida aproximada del bordado",
+  "Cantidad de prendas",
+  "Colores de hilo",
+  "Ubicación del bordado",
+  "Fecha en que lo necesitas",
+];
+
+export const EMBROIDERY_BRIEF_NOTE = "Con estos datos te confirmamos medidas, precio y plazo de entrega.";

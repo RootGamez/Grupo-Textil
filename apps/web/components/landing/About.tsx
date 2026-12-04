@@ -1,3 +1,4 @@
+import { Appear, Stagger, StaggerItem } from "@/components/motion/Appear";
 import { VALUES } from "@/lib/landingContent";
 import { Icon } from "./Icon";
 
@@ -7,7 +8,7 @@ export function About() {
   return (
     <section id="nosotros" aria-labelledby="nosotros-title" className="container-fa py-12 md:py-16">
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
-        <div className="grid gap-2.5">
+        <Appear className="grid gap-2.5">
           <figure className="cosido relieve m-0 border border-[var(--line)] bg-white p-1.5" style={FRAME_STYLE}>
             <img
               src="/img/taller-maquina.jpg"
@@ -30,10 +31,10 @@ export function About() {
               className="aspect-[16/7] w-full rounded-lg object-cover"
             />
           </figure>
-        </div>
+        </Appear>
 
-        <div>
-          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">Nosotros</p>
+        <Appear>
+          <p className="m-0 font-head text-[14px] font-bold uppercase tracking-[.16em] text-[var(--blue-d)]">04 · Nosotros</p>
           <h2 id="nosotros-title" className="m-0 mb-3 font-head text-[34px] font-extrabold uppercase leading-none text-[var(--navy)] md:text-[48px]">
             Una historia familiar cosida a mano
           </h2>
@@ -46,17 +47,17 @@ export function About() {
           </p>
           <p className="hand mb-5 -rotate-1 text-[26px] leading-tight text-[var(--navy)]">¡Tú imaginas, nosotros lo hacemos realidad!</p>
 
-          <ul className="m-0 grid list-none gap-2.5 p-0 min-[480px]:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
+          <Stagger as="ul" className="m-0 grid list-none gap-2.5 p-0 min-[480px]:grid-cols-3 md:grid-cols-1 lg:grid-cols-3">
             {VALUES.map((v) => (
-              <li key={v.title} className="flex items-center gap-3 rounded-lg border-2 border-dashed border-[var(--navy)]/45 bg-white px-3 py-3 text-[15px] font-semibold text-[var(--ink)]">
+              <StaggerItem key={v.title} className="flex items-center gap-3 rounded-lg border-2 border-dashed border-[var(--navy)]/45 bg-white px-3 py-3 text-[15px] font-semibold text-[var(--ink)]">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--navy)] text-white">
                   <Icon name={v.icon} className="size-5" />
                 </span>
                 {v.title}
-              </li>
+              </StaggerItem>
             ))}
-          </ul>
-        </div>
+          </Stagger>
+        </Appear>
       </div>
     </section>
   );
